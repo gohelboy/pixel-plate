@@ -1,4 +1,4 @@
-# Pixel Plate 🍽️
+# pexelplate 🍽️
 
 AI-powered menu digitization platform that transforms physical menus into beautiful, interactive digital experiences.
 

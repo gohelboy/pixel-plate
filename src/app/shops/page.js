@@ -293,7 +293,7 @@ export default function ShopsPage() {
               <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-md">
                 <Menu className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
-              <span className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Pixel Plate</span>
+              <span className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
             </Link>
             <div className="flex items-center gap-2 sm:gap-4">
               <Link href="/login">
@@ -424,7 +424,7 @@ export default function ShopsPage() {
                 <Menu className="h-4 w-4 text-white" />
               </div>
               <div className="text-left">
-                <div className="text-base font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Pixel Plate</div>
+                <div className="text-base font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</div>
                 <div className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Visual Menu Platform</div>
               </div>
             </Link>
@@ -446,7 +446,7 @@ export default function ShopsPage() {
           {/* Copyright */}
           <div className="mt-6 pt-6 border-t border-orange-200/50 dark:border-orange-900/30 text-center">
             <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-              © {new Date().getFullYear()} Pixel Plate. All rights reserved.
+              © {new Date().getFullYear()} pexelplate. All rights reserved.
             </p>
           </div>
         </div>

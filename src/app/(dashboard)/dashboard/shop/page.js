@@ -421,7 +421,7 @@ export default function ShopPage() {
             </h1>
           </div>
           <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] ml-11">
-            {shop ? 'Manage your shop information and branding' : 'Create your shop to get started with Pixel Plate'}
+            {shop ? 'Manage your shop information and branding' : 'Create your shop to get started with pexelplate'}
           </p>
         </div>
         {shop && menuUrl && (

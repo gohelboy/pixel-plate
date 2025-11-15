@@ -100,7 +100,7 @@ export default function SignupPage() {
             <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg">
               <Menu className="h-6 w-6 text-white" />
             </div>
-            <span className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Pixel Plate</span>
+            <span className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
           </Link>
         </div>
 

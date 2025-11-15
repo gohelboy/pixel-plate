@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Pixel Plate - Visual Menu Platform",
+  title: "pexelplate - Visual Menu Platform",
   description: "Transform your menu into a visual experience with AI-generated food images",
 };
 

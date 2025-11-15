@@ -386,7 +386,7 @@ export default function PublicMenuPage() {
       <footer className="mt-16 sm:mt-20 py-8 sm:py-12 border-t border-orange-200/50 dark:border-orange-900/30 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-            Powered by <span className="font-semibold text-orange-600 dark:text-orange-500">Pixel Plate</span>
+            Powered by <span className="font-semibold text-orange-600 dark:text-orange-500">pexelplate</span>
           </p>
         </div>
       </footer>

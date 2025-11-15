@@ -74,7 +74,7 @@ export default function DashboardLayout({ children }) {
             <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
               <MenuIcon className="h-5 w-5 text-white" />
             </div>
-            <span className="text-lg font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Pixel Plate</span>
+            <span className="text-lg font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
           </Link>
           <Button
             variant="ghost"
@@ -109,7 +109,7 @@ export default function DashboardLayout({ children }) {
                     <Sparkles className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <h1 className="text-lg font-bold text-[#2C2C2C] dark:text-[#FAF8F3] leading-tight">Pixel Plate</h1>
+                    <h1 className="text-lg font-bold text-[#2C2C2C] dark:text-[#FAF8F3] leading-tight">pexelplate</h1>
                     <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Menu Manager</p>
                   </div>
                 </Link>
@@ -209,7 +209,7 @@ export default function DashboardLayout({ children }) {
                     <Sparkles className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <h1 className="text-lg font-bold text-[#2C2C2C] dark:text-[#FAF8F3] leading-tight">Pixel Plate</h1>
+                    <h1 className="text-lg font-bold text-[#2C2C2C] dark:text-[#FAF8F3] leading-tight">pexelplate</h1>
                     <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Menu Manager</p>
                   </div>
                 </Link>

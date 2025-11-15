@@ -96,7 +96,7 @@ export default function LoginPage() {
             <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg">
               <Menu className="h-6 w-6 text-white" />
             </div>
-            <span className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Pixel Plate</span>
+            <span className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
           </Link>
         </div>
 
@@ -181,7 +181,7 @@ export default function LoginPage() {
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-white dark:bg-zinc-900 px-2 text-[#6B6B6B] dark:text-[#A3A3A3]">
-                New to Pixel Plate?
+                New to pexelplate?
               </span>
             </div>
           </div>

@@ -140,7 +140,7 @@ export default function Home() {
               <div className="h-8 w-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-md">
                 <Menu className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Pixel Plate</span>
+              <span className="text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
             </Link>
             <div className="flex items-center gap-2 sm:gap-4">
               <Link href="/shops">
@@ -356,7 +356,7 @@ export default function Home() {
             <AnimatedSection>
               <div className="text-center mb-12 sm:mb-16">
                 <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 text-[#2C2C2C] dark:text-[#FAF8F3]">
-                  Why Choose Pixel Plate?
+                  Why Choose pexelplate?
                 </h2>
                 <p className="text-lg sm:text-xl text-[#4A4A4A] dark:text-[#D4D4D4] px-4">
                   Solve menu anxiety and help customers make better decisions
@@ -443,7 +443,7 @@ export default function Home() {
                 Ready to Transform Your Menu?
               </h2>
               <p className="text-lg sm:text-xl text-orange-50">
-                Join restaurants and food vendors who are already using Pixel Plate to delight their customers.
+                Join restaurants and food vendors who are already using pexelplate to delight their customers.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
                 <Link href="/signup" className="w-full sm:w-auto">
@@ -483,7 +483,7 @@ export default function Home() {
                 <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-md">
                   <Menu className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
                 </div>
-                <span className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Pixel Plate</span>
+                <span className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
               </div>
               <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] leading-relaxed">
                 Transform your menu into a visual experience with AI-powered food images.
@@ -519,7 +519,7 @@ export default function Home() {
           </div>
 
           <div className="border-t border-orange-200/50 dark:border-orange-900/30 pt-6 sm:pt-8 text-center text-xs sm:text-sm text-[#6B6B6B] dark:text-[#A3A3A3]">
-            <p>&copy; {new Date().getFullYear()} Pixel Plate. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} pexelplate. All rights reserved.</p>
           </div>
         </div>
       </footer>

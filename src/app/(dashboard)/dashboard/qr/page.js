@@ -153,7 +153,7 @@ export default function QRCodePage() {
       ctx.fillStyle = '#EA580C'
       ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
       ctx.textAlign = 'center'
-      ctx.fillText('Pixel Plate', size / 2, size - 20)
+      ctx.fillText('pexelplate', size / 2, size - 20)
 
       // Download
       canvas.toBlob((blob) => {
@@ -313,7 +313,7 @@ export default function QRCodePage() {
               </div>
             </div>
             <div class="brand">
-              <p class="brand-text">Pixel Plate</p>
+              <p class="brand-text">pexelplate</p>
             </div>
             <p>Scan to view menu</p>
           </div>
@@ -429,7 +429,7 @@ export default function QRCodePage() {
                   {/* Branding Badge */}
                   <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 bg-white dark:bg-zinc-900 px-4 py-1.5 rounded-full shadow-lg border-2 border-orange-200 dark:border-orange-900/50">
                     <p className="text-xs font-semibold text-orange-600 dark:text-orange-500">
-                      Pixel Plate
+                      pexelplate
                     </p>
                   </div>
                 </div>
