@@ -60,37 +60,6 @@ function ShopCard({ shop, index }) {
   const [ref, isVisible] = useIntersectionObserver()
   const router = useRouter()
 
-  // Get menu items count for this shop
-  const [itemsCount, setItemsCount] = useState(0)
-  const supabase = createClient()
-
-  useEffect(() => {
-    async function loadItemsCount() {
-      try {
-        // Get completed menus
-        const { data: menus } = await supabase
-          .from('menus')
-          .select('id')
-          .eq('shop_id', shop.id)
-          .eq('status', 'completed')
-
-        if (menus && menus.length > 0) {
-          const menuIds = menus.map(m => m.id)
-          const { count } = await supabase
-            .from('menu_items')
-            .select('*', { count: 'exact', head: true })
-            .in('menu_id', menuIds)
-            .eq('is_active', true)
-
-          setItemsCount(count || 0)
-        }
-      } catch (error) {
-        console.error('Error loading items count:', error)
-      }
-    }
-    loadItemsCount()
-  }, [shop.id])
-
   return (
     <div
       ref={ref}
@@ -149,12 +118,12 @@ function ShopCard({ shop, index }) {
           )}
 
           {/* Items Count Badge */}
-          {itemsCount > 0 && (
+          {shop.items_count > 0 && (
             <div className="absolute top-3 right-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg border border-orange-200/50 dark:border-orange-900/50">
               <div className="flex items-center gap-1.5">
                 <Utensils className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500" />
                 <span className="text-xs font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
-                  {itemsCount}
+                  {shop.items_count}
                 </span>
               </div>
             </div>
@@ -252,7 +221,8 @@ export default function ShopsPage() {
 
   const loadShops = async () => {
     try {
-      const { data, error } = await supabase
+      // Fetch shops
+      const { data: shopsData, error } = await supabase
         .from('shops')
         .select('*')
         .order('created_at', { ascending: false })
@@ -263,8 +233,63 @@ export default function ShopsPage() {
         return
       }
 
-      setShops(data || [])
-      setFilteredShops(data || [])
+      if (!shopsData || shopsData.length === 0) {
+        setShops([])
+        setFilteredShops([])
+        setLoading(false)
+        return
+      }
+
+      // Fetch item counts efficiently
+      // We need to get all menus for these shops, then all items for those menus
+      const shopIds = shopsData.map(s => s.id)
+      
+      // 1. Get completed menus for all shops
+      const { data: menus } = await supabase
+        .from('menus')
+        .select('id, shop_id')
+        .in('shop_id', shopIds)
+        .eq('status', 'completed')
+
+      let shopsWithCounts = shopsData
+
+      if (menus && menus.length > 0) {
+        const menuIds = menus.map(m => m.id)
+        
+        // 2. Get active items count grouped by menu_id
+        // Since Supabase JS client doesn't support complex GROUP BY with count easily in one go without RPC,
+        // we fetch the items with just menu_id to count them in JS (efficient enough for < 10k items)
+        // Alternatively, we could use a .rpc() call if we had a SQL function
+        
+        const { data: items } = await supabase
+          .from('menu_items')
+          .select('menu_id')
+          .in('menu_id', menuIds)
+          .eq('is_active', true)
+
+        // 3. Aggregate counts
+        const menuCounts = {} // menu_id -> count
+        items?.forEach(item => {
+          menuCounts[item.menu_id] = (menuCounts[item.menu_id] || 0) + 1
+        })
+
+        const shopCounts = {} // shop_id -> total count
+        menus.forEach(menu => {
+          const count = menuCounts[menu.id] || 0
+          shopCounts[menu.shop_id] = (shopCounts[menu.shop_id] || 0) + count
+        })
+
+        // 4. Merge counts into shops
+        shopsWithCounts = shopsData.map(shop => ({
+          ...shop,
+          items_count: shopCounts[shop.id] || 0
+        }))
+      } else {
+        shopsWithCounts = shopsData.map(shop => ({ ...shop, items_count: 0 }))
+      }
+
+      setShops(shopsWithCounts)
+      setFilteredShops(shopsWithCounts)
     } catch (error) {
       console.error('Error:', error)
     } finally {
@@ -454,4 +479,3 @@ export default function ShopsPage() {
     </div>
   )
 }
-

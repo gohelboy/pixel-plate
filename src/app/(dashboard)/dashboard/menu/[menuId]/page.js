@@ -1,28 +1,25 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter, useParams } from 'next/navigation'
-import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
-import { 
-  Loader2, 
-  Edit,
-  Trash2,
-  Eye,
-  EyeOff,
-  Save,
-  X,
-  Image as ImageIcon,
-  Upload as UploadIcon
-} from 'lucide-react'
-import { toast } from 'sonner'
+import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import { formatPrice } from '@/lib/currency'
+import { createClient } from '@/lib/supabase/client'
+import {
+  Edit,
+  Image as ImageIcon,
+  Loader2,
+  Save,
+  Trash2,
+  X
+} from 'lucide-react'
+import Link from 'next/link'
+import { useParams, useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 
 export default function MenuDetailPage() {
   const router = useRouter()
