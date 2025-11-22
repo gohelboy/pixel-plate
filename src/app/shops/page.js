@@ -124,7 +124,11 @@ export default function ShopsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FFF8F0] via-[#FAF8F3] to-[#FFF8F0] dark:from-[#1A1A1A] dark:via-[#2C2C2C] dark:to-[#1A1A1A]">
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A]">
+      {/* Background Pattern */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+      </div>
       {/* Navigation Bar with Branding */}
       <nav className="border-b border-orange-200/50 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm sticky top-0 z-20 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
