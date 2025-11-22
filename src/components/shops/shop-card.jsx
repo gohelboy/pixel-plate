@@ -1,0 +1,141 @@
+"use client";
+
+import { Card } from "@/components/ui/card";
+import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
+import { MapPin, Phone, Store, Utensils } from "lucide-react";
+import { useRouter } from "next/navigation";
+
+export function ShopCard({ shop, index }) {
+  const [ref, isVisible] = useIntersectionObserver();
+  const router = useRouter();
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+      }`}
+      style={{ transitionDelay: `${index * 50}ms` }}
+    >
+      <Card
+        className="group overflow-hidden bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm p-0 border border-orange-100 dark:border-white/10 hover:border-orange-300 dark:hover:border-orange-500/50 hover:shadow-xl transition-all duration-300 cursor-pointer h-full flex flex-col transform hover:-translate-y-1"
+        onClick={() => router.push(`/menu/${shop.slug}`)}
+      >
+        {/* Image Section - Modern Hero Image Style */}
+        <div className="relative w-full h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30">
+          {shop.banner_url ? (
+            <>
+              <img
+                src={shop.banner_url}
+                alt={`${shop.name} banner`}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+            </>
+          ) : shop.image_url ? (
+            <div className="w-full h-full flex items-center justify-center p-8">
+              <div className="relative rounded-2xl overflow-hidden border-4 border-white dark:border-zinc-900 shadow-2xl w-32 h-32 sm:w-40 sm:h-40 transition-transform duration-300 group-hover:scale-105">
+                <img
+                  src={shop.image_url}
+                  alt={shop.name}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <Store className="h-20 w-20 text-orange-400 dark:text-orange-500" />
+            </div>
+          )}
+
+          {/* Logo Badge - Floating on Image */}
+          {shop.image_url && shop.banner_url && (
+            <div className="absolute bottom-4 left-4">
+              <div className="relative rounded-full overflow-hidden border-[3px] border-white dark:border-zinc-900 shadow-xl w-16 h-16 sm:w-20 sm:h-20 ring-2 ring-orange-200/50 dark:ring-orange-900/50">
+                <img
+                  src={shop.image_url}
+                  alt={shop.name}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Items Count Badge */}
+          {shop.items_count > 0 && (
+            <div className="absolute top-3 right-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg border border-orange-200/50 dark:border-orange-900/50">
+              <div className="flex items-center gap-1.5">
+                <Utensils className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500" />
+                <span className="text-xs font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
+                  {shop.items_count}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Content Section - Clean & Spacious */}
+        <div className="p-5 sm:p-6 flex-1 flex flex-col">
+          {/* Shop Name - Prominent */}
+          <h3 className="text-xl sm:text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-2 group-hover:text-orange-600 dark:group-hover:text-orange-500 transition-colors line-clamp-1">
+            {shop.name}
+          </h3>
+
+          {/* Description - Subtle */}
+          {shop.description && (
+            <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3] line-clamp-2 mb-4 flex-1 leading-relaxed">
+              {shop.description}
+            </p>
+          )}
+
+          {/* Info Pills - Modern Badge Style */}
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            {shop.address && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50">
+                <MapPin className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
+                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate max-w-[140px]">
+                  {shop.address}
+                </span>
+              </div>
+            )}
+            {shop.phone && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50">
+                <Phone className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
+                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4]">
+                  {shop.phone}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* CTA Button - Modern & Clear */}
+          <div className="mt-auto pt-4 border-t border-orange-200/50 dark:border-orange-900/30">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-orange-600 dark:text-orange-500 group-hover:text-orange-700 dark:group-hover:text-orange-400 transition-colors">
+                View Menu
+              </span>
+              <div className="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-950/30 flex items-center justify-center group-hover:bg-orange-200 dark:group-hover:bg-orange-900/50 transition-colors">
+                <svg
+                  className="w-4 h-4 text-orange-600 dark:text-orange-500 transform group-hover:translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+}

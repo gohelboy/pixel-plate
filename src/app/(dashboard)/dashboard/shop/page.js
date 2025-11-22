@@ -547,19 +547,16 @@ export default function ShopPage() {
                           type="button"
                           onClick={handleImageUpload}
                           disabled={isUploadingImage}
+                          isLoading={isUploadingImage}
                           className="bg-orange-500 hover:bg-orange-600 text-white"
                         >
-                          {isUploadingImage ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Uploading...
-                            </>
-                          ) : (
+                          {!isUploadingImage && (
                             <>
                               <CheckCircle2 className="mr-2 h-4 w-4" />
                               Save Logo
                             </>
                           )}
+                          {isUploadingImage && 'Uploading...'}
                         </Button>
                       )}
                     </div>
@@ -624,19 +621,16 @@ export default function ShopPage() {
                         type="button"
                         onClick={handleBannerUpload}
                         disabled={isUploadingBanner}
+                        isLoading={isUploadingBanner}
                         className="bg-orange-500 hover:bg-orange-600 text-white"
                       >
-                        {isUploadingBanner ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Uploading...
-                          </>
-                        ) : (
+                        {!isUploadingBanner && (
                           <>
                             <CheckCircle2 className="mr-2 h-4 w-4" />
                             Save Banner
                           </>
                         )}
+                        {isUploadingBanner && 'Uploading...'}
                       </Button>
                     )}
                   </div>
@@ -837,15 +831,11 @@ export default function ShopPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
+                isLoading={isLoading}
                 size="lg"
                 className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white shadow-lg hover:shadow-xl transition-all"
               >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : shop ? (
+                {!isLoading && (shop ? (
                   <>
                     <CheckCircle2 className="mr-2 h-4 w-4" />
                     Update Shop
@@ -855,7 +845,8 @@ export default function ShopPage() {
                     <Store className="mr-2 h-4 w-4" />
                     Create Shop
                   </>
-                )}
+                ))}
+                {isLoading && 'Saving...'}
               </Button>
             </div>
           </form>

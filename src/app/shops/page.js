@@ -1,225 +1,32 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Loader2, Search, Utensils, MapPin, Phone, X, Store, Menu } from 'lucide-react'
+import { Loader2, Search, X, Store, Menu, ArrowRight, Sparkles } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
+import { ShopCard } from '@/components/shops/shop-card'
+import { Button } from '@/components/ui/button'
 
-// Intersection Observer hook for animations
-function useIntersectionObserver(options = {}) {
-  const [isIntersecting, setIsIntersecting] = useState(false)
-  const [hasIntersected, setHasIntersected] = useState(false)
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const element = ref.current
-    if (!element || typeof window === 'undefined') return
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    
-    if (prefersReducedMotion) {
-      setIsIntersecting(true)
-      setHasIntersected(true)
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsIntersecting(true)
-            setHasIntersected(true)
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      {
-        threshold: 0.1,
-        rootMargin: '50px',
-        ...options,
-      }
-    )
-
-    observer.observe(element)
-
-    return () => {
-      if (element) {
-        observer.unobserve(element)
-      }
-    }
-  }, [])
-
-  return [ref, isIntersecting || hasIntersected]
-}
-
-// Shop Card Component - Modern UX Design
-function ShopCard({ shop, index }) {
-  const [ref, isVisible] = useIntersectionObserver()
-  const router = useRouter()
-
-  // Get menu items count for this shop
-  const [itemsCount, setItemsCount] = useState(0)
-  const supabase = createClient()
+// Animation wrapper
+function AnimatedSection({ children, delay = 0, className = '' }) {
+  const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    async function loadItemsCount() {
-      try {
-        // Get completed menus
-        const { data: menus } = await supabase
-          .from('menus')
-          .select('id')
-          .eq('shop_id', shop.id)
-          .eq('status', 'completed')
-
-        if (menus && menus.length > 0) {
-          const menuIds = menus.map(m => m.id)
-          const { count } = await supabase
-            .from('menu_items')
-            .select('*', { count: 'exact', head: true })
-            .in('menu_id', menuIds)
-            .eq('is_active', true)
-
-          setItemsCount(count || 0)
-        }
-      } catch (error) {
-        console.error('Error loading items count:', error)
-      }
-    }
-    loadItemsCount()
-  }, [shop.id])
+    const timer = setTimeout(() => setIsVisible(true), delay)
+    return () => clearTimeout(timer)
+  }, [delay])
 
   return (
     <div
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${
+      className={`transition-all duration-1000 cubic-bezier(0.22, 1, 0.36, 1) ${
         isVisible
-          ? 'opacity-100 translate-y-0'
-          : 'opacity-0 translate-y-8'
-      }`}
-      style={{ transitionDelay: `${index * 50}ms` }}
+          ? 'opacity-100 translate-y-0 scale-100'
+          : 'opacity-0 translate-y-12 scale-95'
+      } ${className}`}
     >
-      <Card
-        className="group overflow-hidden bg-white dark:bg-zinc-900 p-0 border border-orange-200/50 dark:border-orange-900/30 hover:border-orange-400 dark:hover:border-orange-600 hover:shadow-2xl transition-all duration-300 cursor-pointer h-full flex flex-col transform hover:-translate-y-1"
-        onClick={() => router.push(`/menu/${shop.slug}`)}
-      >
-        {/* Image Section - Modern Hero Image Style */}
-        <div className="relative w-full h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30">
-          {shop.banner_url ? (
-            <>
-              <img
-                src={shop.banner_url}
-                alt={`${shop.name} banner`}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-            </>
-          ) : shop.image_url ? (
-            <div className="w-full h-full flex items-center justify-center p-8">
-              <div className="relative rounded-2xl overflow-hidden border-4 border-white dark:border-zinc-900 shadow-2xl w-32 h-32 sm:w-40 sm:h-40 transition-transform duration-300 group-hover:scale-105">
-                <img
-                  src={shop.image_url}
-                  alt={shop.name}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Store className="h-20 w-20 text-orange-400 dark:text-orange-500" />
-            </div>
-          )}
-          
-          {/* Logo Badge - Floating on Image */}
-          {shop.image_url && shop.banner_url && (
-            <div className="absolute bottom-4 left-4">
-              <div className="relative rounded-full overflow-hidden border-[3px] border-white dark:border-zinc-900 shadow-xl w-16 h-16 sm:w-20 sm:h-20 ring-2 ring-orange-200/50 dark:ring-orange-900/50">
-                <img
-                  src={shop.image_url}
-                  alt={shop.name}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Items Count Badge */}
-          {itemsCount > 0 && (
-            <div className="absolute top-3 right-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg border border-orange-200/50 dark:border-orange-900/50">
-              <div className="flex items-center gap-1.5">
-                <Utensils className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500" />
-                <span className="text-xs font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
-                  {itemsCount}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Content Section - Clean & Spacious */}
-        <div className="p-5 sm:p-6 flex-1 flex flex-col">
-          {/* Shop Name - Prominent */}
-          <h3 className="text-xl sm:text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-2 group-hover:text-orange-600 dark:group-hover:text-orange-500 transition-colors line-clamp-1">
-            {shop.name}
-          </h3>
-          
-          {/* Description - Subtle */}
-          {shop.description && (
-            <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3] line-clamp-2 mb-4 flex-1 leading-relaxed">
-              {shop.description}
-            </p>
-          )}
-          
-          {/* Info Pills - Modern Badge Style */}
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            {shop.address && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50">
-                <MapPin className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
-                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate max-w-[140px]">
-                  {shop.address}
-                </span>
-              </div>
-            )}
-            {shop.phone && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50">
-                <Phone className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
-                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4]">
-                  {shop.phone}
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* CTA Button - Modern & Clear */}
-          <div className="mt-auto pt-4 border-t border-orange-200/50 dark:border-orange-900/30">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-orange-600 dark:text-orange-500 group-hover:text-orange-700 dark:group-hover:text-orange-400 transition-colors">
-                View Menu
-              </span>
-              <div className="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-950/30 flex items-center justify-center group-hover:bg-orange-200 dark:group-hover:bg-orange-900/50 transition-colors">
-                <svg
-                  className="w-4 h-4 text-orange-600 dark:text-orange-500 transform group-hover:translate-x-1 transition-transform"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Card>
+      {children}
     </div>
   )
 }
@@ -230,10 +37,17 @@ export default function ShopsPage() {
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const supabase = createClient()
+  const [user, setUser] = useState(null)
 
   useEffect(() => {
     loadShops()
+    checkUser()
   }, [])
+
+  const checkUser = async () => {
+    const { data: { user } } = await supabase.auth.getUser()
+    setUser(user)
+  }
 
   useEffect(() => {
     if (searchQuery.trim() === '') {
@@ -252,7 +66,8 @@ export default function ShopsPage() {
 
   const loadShops = async () => {
     try {
-      const { data, error } = await supabase
+      // Fetch shops
+      const { data: shopsData, error } = await supabase
         .from('shops')
         .select('*')
         .order('created_at', { ascending: false })
@@ -263,8 +78,55 @@ export default function ShopsPage() {
         return
       }
 
-      setShops(data || [])
-      setFilteredShops(data || [])
+      if (!shopsData || shopsData.length === 0) {
+        setShops([])
+        setFilteredShops([])
+        setLoading(false)
+        return
+      }
+
+      // Fetch item counts efficiently
+      const shopIds = shopsData.map(s => s.id)
+      
+      // 1. Get completed menus for all shops
+      const { data: menus } = await supabase
+        .from('menus')
+        .select('id, shop_id')
+        .in('shop_id', shopIds)
+        .eq('status', 'completed')
+
+      let shopsWithCounts = shopsData
+
+      if (menus && menus.length > 0) {
+        const menuIds = menus.map(m => m.id)
+        
+        const { data: items } = await supabase
+          .from('menu_items')
+          .select('menu_id')
+          .in('menu_id', menuIds)
+          .eq('is_active', true)
+
+        const menuCounts = {} 
+        items?.forEach(item => {
+          menuCounts[item.menu_id] = (menuCounts[item.menu_id] || 0) + 1
+        })
+
+        const shopCounts = {} 
+        menus.forEach(menu => {
+          const count = menuCounts[menu.id] || 0
+          shopCounts[menu.shop_id] = (shopCounts[menu.shop_id] || 0) + count
+        })
+
+        shopsWithCounts = shopsData.map(shop => ({
+          ...shop,
+          items_count: shopCounts[shop.id] || 0
+        }))
+      } else {
+        shopsWithCounts = shopsData.map(shop => ({ ...shop, items_count: 0 }))
+      }
+
+      setShops(shopsWithCounts)
+      setFilteredShops(shopsWithCounts)
     } catch (error) {
       console.error('Error:', error)
     } finally {
@@ -274,184 +136,141 @@ export default function ShopsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FFF8F0] via-[#FAF8F3] to-[#FFF8F0] dark:from-[#1A1A1A] dark:via-[#2C2C2C] dark:to-[#1A1A1A] flex items-center justify-center">
+      <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-12 w-12 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-[#4A4A4A] dark:text-[#D4D4D4] text-lg">Loading shops...</p>
+          <p className="text-[#4A4A4A] dark:text-[#D4D4D4] text-lg font-medium">Curating best places...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FFF8F0] via-[#FAF8F3] to-[#FFF8F0] dark:from-[#1A1A1A] dark:via-[#2C2C2C] dark:to-[#1A1A1A]">
-      {/* Navigation Bar with Branding */}
-      <nav className="border-b border-orange-200/50 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm sticky top-0 z-20 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-md">
-                <Menu className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] selection:bg-orange-500/20">
+      {/* Background Pattern */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 -z-10 h-[500px] w-[500px] rounded-full bg-orange-400/10 blur-[120px] dark:bg-orange-900/10"></div>
+      </div>
+
+      {/* Floating Navigation */}
+      <nav className="fixed top-4 left-0 right-0 z-50 flex justify-center px-4">
+        <div className="w-full max-w-3xl bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl border border-orange-100 dark:border-white/10 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.04)] dark:shadow-none transition-all duration-300 hover:shadow-lg hover:bg-white/90 dark:hover:bg-zinc-900/90">
+          <div className="px-4 py-2.5 flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-md ring-2 ring-white dark:ring-zinc-900">
+                <Menu className="h-4 w-4 text-white" />
               </div>
-              <span className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
+              <span className="text-base font-bold tracking-tight text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
             </Link>
-            <div className="flex items-center gap-2 sm:gap-4">
-              <Link href="/login">
-                <button className="hidden sm:inline-flex text-sm text-[#2C2C2C] dark:text-[#FAF8F3] hover:text-orange-600 dark:hover:text-orange-500 px-3 py-1.5 rounded-md hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-colors">
-                  Sign In
-                </button>
-              </Link>
-              <Link href="/signup">
-                <button className="text-sm bg-orange-500 hover:bg-orange-600 text-white px-4 py-1.5 rounded-md shadow-md transition-colors">
-                  Get Started
-                </button>
-              </Link>
+            
+            <div className="flex items-center gap-2">
+              {!user ? (
+                <>
+                  <Link href="/login">
+                    <Button variant="ghost" size="sm" className="rounded-full text-zinc-600 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-500">
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link href="/signup">
+                    <Button size="sm" className="rounded-full bg-[#2C2C2C] dark:bg-white text-white dark:text-[#2C2C2C] hover:bg-orange-600 dark:hover:bg-orange-100 shadow-lg px-4">
+                      Get Started
+                    </Button>
+                  </Link>
+                </>
+              ) : (
+                <Link href="/dashboard">
+                  <Button size="sm" className="rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-md px-4">
+                    Dashboard
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>
       </nav>
 
-      {/* Header - Optimized Layout */}
-      <div className="border-b border-orange-200/50 dark:border-orange-900/30 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm sticky top-[57px] sm:top-[65px] z-10 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            {/* Title Section - Left Side */}
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-lg shrink-0">
-                <Store className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] leading-tight truncate">
-                  Explore Restaurants
-                </h1>
-                <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] mt-0.5 hidden sm:block">
-                  Find your next favorite meal
-                </p>
-              </div>
+      {/* Hero Search Section */}
+      <div className="relative pt-32 pb-12 sm:pt-40 sm:pb-16 overflow-hidden z-10">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <AnimatedSection delay={0}>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-orange-600 dark:text-orange-400 text-xs font-medium mb-6">
+              <Store className="h-3 w-3" />
+              <span>Discover Local Gems</span>
             </div>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-6 tracking-tight">
+              Find your next <br className="hidden sm:block" />
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-amber-500">
+                favorite meal
+              </span>
+            </h1>
+          </AnimatedSection>
 
-            {/* Search Bar - Right Side */}
-            <div className="flex-1 lg:max-w-md xl:max-w-lg">
-              <div className="relative">
-                <Search className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 sm:h-5 sm:w-5 text-[#6B6B6B] dark:text-[#A3A3A3]" />
-                <Input
+          <AnimatedSection delay={100}>
+            <div className="max-w-2xl mx-auto relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 to-amber-500 rounded-2xl opacity-20 group-hover:opacity-40 blur transition duration-500"></div>
+              <div className="relative flex items-center bg-white dark:bg-zinc-900 rounded-xl shadow-xl border border-orange-100 dark:border-white/10 overflow-hidden h-14 sm:h-16">
+                <div className="pl-4 sm:pl-6 text-zinc-400">
+                  <Search className="h-5 w-5 sm:h-6 sm:w-6" />
+                </div>
+                <input
                   type="text"
-                  placeholder="Search restaurants..."
+                  placeholder="Search for restaurants, cafes, or cuisines..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 sm:pl-12 pr-10 sm:pr-12 h-11 sm:h-12 text-sm text-[#2C2C2C] dark:text-[#FAF8F3] bg-white dark:bg-zinc-900 border-2 border-orange-200 dark:border-orange-900/50 focus:border-orange-500 dark:focus:border-orange-500 shadow-sm hover:shadow-md transition-shadow rounded-xl"
+                  className="w-full h-full px-4 sm:px-6 bg-transparent border-none focus:outline-none text-[#2C2C2C] dark:text-[#FAF8F3] placeholder:text-zinc-400 text-base sm:text-lg"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 p-1.5 hover:bg-orange-50 dark:hover:bg-orange-950/30 rounded-lg transition-colors"
-                    aria-label="Clear search"
+                    className="p-2 mr-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
                   >
-                    <X className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#4A4A4A] dark:text-[#D4D4D4]" />
+                    <X className="h-5 w-5 text-zinc-400" />
                   </button>
                 )}
               </div>
-              {searchQuery && (
-                <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] mt-1.5 ml-1">
-                  {filteredShops.length} {filteredShops.length === 1 ? 'result' : 'results'} found
-                </p>
-              )}
             </div>
-          </div>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-4">
+              {filteredShops.length} {filteredShops.length === 1 ? 'restaurant' : 'restaurants'} available near you
+            </p>
+          </AnimatedSection>
         </div>
       </div>
 
       {/* Shops Grid */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-24 relative z-10">
         {filteredShops.length === 0 ? (
-          <Card className="p-8 sm:p-12 text-center bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
-            {searchQuery ? (
-              <>
-                <Search className="h-12 w-12 mx-auto mb-4 text-orange-400" />
-                <h3 className="text-lg sm:text-xl font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">No shops found</h3>
-                <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] mb-4">
-                  Try a different search term
-                </p>
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="text-sm text-orange-600 dark:text-orange-500 hover:underline"
-                >
-                  Clear search
-                </button>
-              </>
-            ) : (
-              <>
-                <Store className="h-16 w-16 mx-auto mb-4 text-orange-500" />
-                <h2 className="text-xl sm:text-2xl font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">No Shops Available</h2>
-                <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4]">
-                  No restaurants have been added yet.
-                </p>
-              </>
-            )}
-          </Card>
+          <AnimatedSection delay={200}>
+            <EmptyState
+              icon={searchQuery ? Search : Store}
+              title={searchQuery ? "No restaurants found" : "No restaurants yet"}
+              description={searchQuery ? `We couldn't find anything matching "${searchQuery}"` : "Be the first to join our platform!"}
+              className="bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm border-dashed"
+            />
+          </AnimatedSection>
         ) : (
-          <>
-            <div className="mb-6 flex items-center justify-between">
-              <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4]">
-                {searchQuery ? (
-                  <>
-                    {filteredShops.length} {filteredShops.length === 1 ? 'shop' : 'shops'} found
-                  </>
-                ) : (
-                  <>
-                    {shops.length} {shops.length === 1 ? 'shop' : 'shops'} available
-                  </>
-                )}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-              {filteredShops.map((shop, index) => (
-                <ShopCard key={shop.id} shop={shop} index={index} />
-              ))}
-            </div>
-          </>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {filteredShops.map((shop, index) => (
+              <ShopCard key={shop.id} shop={shop} index={index} />
+            ))}
+          </div>
         )}
       </div>
 
       {/* Footer */}
-      <footer className="mt-16 sm:mt-20 py-8 sm:py-12 border-t border-orange-200/50 dark:border-orange-900/30 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            {/* Brand Section */}
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-md">
-                <Menu className="h-4 w-4 text-white" />
-              </div>
-              <div className="text-left">
-                <div className="text-base font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</div>
-                <div className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Visual Menu Platform</div>
-              </div>
-            </Link>
-
-            {/* Links */}
-            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-              <Link href="/" className="hover:text-orange-600 dark:hover:text-orange-500 transition-colors">
-                Home
-              </Link>
-              <Link href="/shops" className="hover:text-orange-600 dark:hover:text-orange-500 transition-colors">
-                Restaurants
-              </Link>
-              <Link href="/signup" className="hover:text-orange-600 dark:hover:text-orange-500 transition-colors">
-                Get Started
-              </Link>
+      <footer className="border-t border-zinc-200/50 dark:border-zinc-800/50 bg-white/40 dark:bg-zinc-950/40 backdrop-blur-sm py-12 relative z-10">
+        <div className="container mx-auto px-4 text-center">
+          <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-sm transition-transform group-hover:scale-110">
+              <Menu className="h-4 w-4 text-white" />
             </div>
-          </div>
-          
-          {/* Copyright */}
-          <div className="mt-6 pt-6 border-t border-orange-200/50 dark:border-orange-900/30 text-center">
-            <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-              © {new Date().getFullYear()} pexelplate. All rights reserved.
-            </p>
-          </div>
+            <span className="font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
+          </Link>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            © {new Date().getFullYear()} pexelplate. All rights reserved.
+          </p>
         </div>
       </footer>
     </div>
   )
 }
-

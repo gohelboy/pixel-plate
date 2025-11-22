@@ -1,28 +1,26 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter, useParams } from 'next/navigation'
-import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
-import { 
-  Loader2, 
-  Edit,
-  Trash2,
-  Eye,
-  EyeOff,
-  Save,
-  X,
-  Image as ImageIcon,
-  Upload as UploadIcon
-} from 'lucide-react'
-import { toast } from 'sonner'
+import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import { formatPrice } from '@/lib/currency'
+import { createClient } from '@/lib/supabase/client'
+import { EmptyState } from '@/components/ui/empty-state'
+import {
+  Edit,
+  Image as ImageIcon,
+  Loader2,
+  Save,
+  Trash2,
+  X
+} from 'lucide-react'
+import Link from 'next/link'
+import { useParams, useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 
 export default function MenuDetailPage() {
   const router = useRouter()
@@ -31,6 +29,8 @@ export default function MenuDetailPage() {
   const [menuItems, setMenuItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [editingId, setEditingId] = useState(null)
+  const [isSaving, setIsSaving] = useState(false)
+  const [deletingId, setDeletingId] = useState(null)
   const [editForm, setEditForm] = useState({ name: '', description: '', price: '' })
   const [shopCurrency, setShopCurrency] = useState('USD')
   const supabase = createClient()
@@ -102,6 +102,7 @@ export default function MenuDetailPage() {
   }
 
   const handleSaveEdit = async (itemId) => {
+    setIsSaving(true)
     try {
       const updateData = {
         name: editForm.name,
@@ -122,6 +123,8 @@ export default function MenuDetailPage() {
     } catch (error) {
       console.error('Error updating item:', error)
       toast.error('Failed to update menu item')
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -130,6 +133,7 @@ export default function MenuDetailPage() {
       return
     }
 
+    setDeletingId(itemId)
     try {
       const { error } = await supabase
         .from('menu_items')
@@ -143,6 +147,8 @@ export default function MenuDetailPage() {
     } catch (error) {
       console.error('Error deleting item:', error)
       toast.error('Failed to delete menu item')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -186,13 +192,12 @@ export default function MenuDetailPage() {
       </div>
 
       {menuItems.length === 0 ? (
-        <Card className="p-8 sm:p-12 text-center bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
-          <ImageIcon className="h-16 w-16 mx-auto mb-4 text-orange-500" />
-          <h2 className="text-xl sm:text-2xl font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">No Menu Items</h2>
-          <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] mb-6">
-            This menu doesn't have any items yet.
-          </p>
-        </Card>
+        <EmptyState
+          icon={ImageIcon}
+          title="No Menu Items"
+          description="This menu doesn't have any items yet."
+          iconClassName="text-orange-500"
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {menuItems.map((item) => (
@@ -239,6 +244,7 @@ export default function MenuDetailPage() {
                       size="sm"
                       onClick={() => handleSaveEdit(item.id)}
                       className="flex-1 bg-orange-500 hover:bg-orange-600"
+                      isLoading={isSaving}
                     >
                       <Save className="mr-2 h-4 w-4" />
                       Save
@@ -248,6 +254,7 @@ export default function MenuDetailPage() {
                       variant="outline"
                       onClick={handleCancelEdit}
                       className="border-orange-300 dark:border-orange-700"
+                      disabled={isSaving}
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -306,8 +313,9 @@ export default function MenuDetailPage() {
                         variant="ghost"
                         onClick={() => handleDelete(item.id)}
                         className="h-8 w-8 p-0 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
+                        isLoading={deletingId === item.id}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        {!deletingId && <Trash2 className="h-4 w-4" />}
                       </Button>
                     </div>
                   </div>

@@ -13,8 +13,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "pexelplate - Visual Menu Platform",
-  description: "Transform your menu into a visual experience with AI-generated food images",
+  title: {
+    default: "pexelplate - Visual Menu Platform",
+    template: "%s | pexelplate",
+  },
+  description: "Transform your menu into a visual experience with AI-generated food images. Create beautiful, mobile-friendly digital menus in minutes.",
+  keywords: ["digital menu", "QR code menu", "restaurant menu", "AI food images", "visual menu", "contactless menu"],
+  authors: [{ name: "pexelplate" }],
+  creator: "pexelplate",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://pexelplate.vercel.app"),
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    title: "pexelplate - Visual Menu Platform",
+    description: "Transform your menu into a visual experience with AI-generated food images.",
+    siteName: "pexelplate",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "pexelplate - Visual Menu Platform",
+    description: "Transform your menu into a visual experience with AI-generated food images.",
+    creator: "@pexelplate",
+  },
 };
 
 export default function RootLayout({ children }) {
