@@ -148,7 +148,7 @@ export default function Home() {
             <AnimatedSection delay={0}>
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 dark:bg-zinc-800/50 backdrop-blur-md border border-orange-200/60 dark:border-orange-500/20 text-orange-700 dark:text-orange-400 text-sm font-medium shadow-sm mb-4 hover:scale-105 transition-transform cursor-default">
                 <Sparkles className="h-4 w-4 animate-pulse" />
-                <span>AI-Powered Menu Transformation</span>
+                <span>AI-Powered</span>
               </div>
               
               <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.1] text-[#2C2C2C] dark:text-[#FAF8F3] mb-6">

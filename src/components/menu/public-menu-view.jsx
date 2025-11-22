@@ -3,10 +3,43 @@
 import { MenuItemCard } from "@/components/menu/menu-item-card";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
-import { Loader2, MapPin, Phone, Search, Utensils, X } from "lucide-react";
+import {
+  Loader2,
+  MapPin,
+  Phone,
+  Search,
+  Utensils,
+  X,
+  ChevronLeft,
+  Menu,
+  Store,
+} from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+
+// Animation wrapper
+function AnimatedSection({ children, delay = 0, className = "" }) {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsVisible(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay]);
+
+  return (
+    <div
+      className={`transition-all duration-1000 cubic-bezier(0.22, 1, 0.36, 1) ${
+        isVisible
+          ? "opacity-100 translate-y-0 scale-100"
+          : "opacity-0 translate-y-12 scale-95"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function PublicMenuView({ slug }) {
   const [shop, setShop] = useState(null);
@@ -99,10 +132,10 @@ export function PublicMenuView({ slug }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FFF8F0] via-[#FAF8F3] to-[#FFF8F0] dark:from-[#1A1A1A] dark:via-[#2C2C2C] dark:to-[#1A1A1A] flex items-center justify-center">
+      <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-12 w-12 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-[#4A4A4A] dark:text-[#D4D4D4] text-lg">
+          <p className="text-[#4A4A4A] dark:text-[#D4D4D4] text-lg font-medium">
             Loading menu...
           </p>
         </div>
@@ -112,168 +145,175 @@ export function PublicMenuView({ slug }) {
 
   if (error || !shop) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#FFF8F0] via-[#FAF8F3] to-[#FFF8F0] dark:from-[#1A1A1A] dark:via-[#2C2C2C] dark:to-[#1A1A1A] flex items-center justify-center p-4">
-        <Card className="p-8 sm:p-12 text-center bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30 max-w-md">
-          <Utensils className="h-16 w-16 mx-auto mb-4 text-orange-500" />
-          <h1 className="text-2xl sm:text-3xl font-bold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">
+      <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+        <Card className="relative p-8 sm:p-12 text-center bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30 max-w-md shadow-xl">
+          <div className="w-20 h-20 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Utensils className="h-10 w-10 text-orange-500" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold mb-3 text-[#2C2C2C] dark:text-[#FAF8F3]">
             Menu Not Found
           </h1>
-          <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4]">
-            {error || "This menu is not available"}
+          <p className="text-zinc-500 dark:text-zinc-400 mb-6">
+            {error ||
+              "The menu you are looking for is not available or has been removed."}
           </p>
+          <Link href="/shops">
+            <Button className="rounded-full bg-orange-500 hover:bg-orange-600">
+              Browse Other Restaurants
+            </Button>
+          </Link>
         </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FFF8F0] via-[#FAF8F3] to-[#FFF8F0] dark:from-[#1A1A1A] dark:via-[#2C2C2C] dark:to-[#1A1A1A]">
-      {/* Banner */}
-      {shop.banner_url && (
-        <div className="w-full h-32 sm:h-40 lg:h-48 overflow-hidden relative">
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] selection:bg-orange-500/20 pb-20">
+      {/* Background Pattern */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+      </div>
+
+      {/* Banner / Hero Section */}
+      <div className="relative h-[300px] sm:h-[400px] w-full overflow-hidden z-10">
+        {shop.banner_url ? (
           <img
             src={shop.banner_url}
             alt={`${shop.name} banner`}
             className="w-full h-full object-cover"
-            loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-        </div>
-      )}
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-orange-100 to-orange-200 dark:from-zinc-800 dark:to-zinc-900" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F3] dark:from-[#0A0A0A] via-transparent to-transparent opacity-90" />
 
-      {/* Compact Header */}
-      <div
-        className={`border-b border-orange-200/50 dark:border-orange-900/30 sticky top-0 z-10 backdrop-blur-sm bg-white/95 dark:bg-zinc-900/95 shadow-sm ${
-          shop.banner_url ? "" : "pt-4"
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 py-3 sm:py-4">
-            {/* Logo and Name */}
-            <div className="flex items-center justify-center gap-3 flex-1 min-w-0 w-full sm:w-auto">
-              {shop.image_url && (
-                <div
-                  className={`relative rounded-full overflow-hidden border-2 border-white dark:border-zinc-900 shadow-lg transition-transform hover:scale-105 shrink-0 self-center w-12 h-12 sm:w-14 sm:h-14`}
-                >
-                  <img
-                    src={shop.image_url}
-                    alt={shop.name}
-                    className="w-full h-full object-cover"
-                    loading="eager"
-                  />
+        {/* Back Button */}
+        <Link href="/shops" className="absolute top-6 left-6 z-20">
+          <div className="h-10 w-10 rounded-full bg-white/20 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-all hover:scale-105 shadow-lg cursor-pointer">
+            <ChevronLeft className="h-6 w-6" />
+          </div>
+        </Link>
+      </div>
+
+      {/* Sticky Header Group */}
+      <div className="container mx-auto px-4 z-20 -mt-32 sm:-mt-40 sticky top-0 transition-all duration-300 pt-4">
+        <AnimatedSection delay={0}>
+          {/* Shop Info Card */}
+          <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl p-4 sm:p-8 border border-white/20 dark:border-zinc-700/30 shadow-2xl max-w-4xl mx-auto mb-4 sm:mb-8">
+            <div className="flex flex-row items-start gap-4 text-left">
+              {/* Logo */}
+              <div className="relative shrink-0">
+                <div className="w-20 h-20 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-4 border-white dark:border-zinc-800 shadow-lg bg-white dark:bg-zinc-950">
+                  {shop.image_url ? (
+                    <img
+                      src={shop.image_url}
+                      alt={shop.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Store className="h-8 w-8 sm:h-10 sm:w-10 text-orange-500" />
+                    </div>
+                  )}
                 </div>
-              )}
-              <div className="min-w-0 flex-1 flex flex-col justify-center">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] truncate leading-tight">
+              </div>
+
+              {/* Details */}
+              <div className="flex-1 min-w-0 pt-1 sm:pt-2">
+                <h1 className="text-2xl sm:text-4xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-1 sm:mb-2 tracking-tight line-clamp-1">
                   {shop.name}
                 </h1>
-                {shop.description && (
-                  <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] line-clamp-1 mt-0.5 truncate">
-                    {shop.description}
-                  </p>
-                )}
+                <p className="text-zinc-600 dark:text-zinc-400 mb-2 sm:mb-4 leading-relaxed max-w-2xl text-sm sm:text-base line-clamp-2">
+                  {shop.description ||
+                    "Welcome to our digital menu. Browse our selection of delicious items below."}
+                </p>
+
+                <div className="hidden sm:flex flex-wrap items-center justify-start gap-3">
+                  {shop.address && (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-sm text-orange-700 dark:text-orange-400">
+                      <MapPin className="h-4 w-4" />
+                      <span>{shop.address}</span>
+                    </div>
+                  )}
+                  {shop.phone && (
+                    <a
+                      href={`tel:${shop.phone}`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                    >
+                      <Phone className="h-4 w-4" />
+                      <span>{shop.phone}</span>
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Contact Info */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Mobile Contact Info - Below */}
+            <div className="flex sm:hidden flex-wrap items-center gap-2 mt-4">
               {shop.address && (
-                <div className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900/50 hover:bg-orange-100 dark:hover:bg-orange-950/50 transition-colors">
-                  <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-orange-500 shrink-0" />
-                  <span className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] hidden sm:inline truncate max-w-[120px]">
-                    {shop.address}
-                  </span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-xs text-orange-700 dark:text-orange-400 max-w-full truncate">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{shop.address}</span>
                 </div>
               )}
               {shop.phone && (
                 <a
                   href={`tel:${shop.phone}`}
-                  className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-900/50 hover:bg-orange-100 dark:hover:bg-orange-950/50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-700 dark:text-zinc-300"
                 >
-                  <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-orange-500 shrink-0" />
-                  <span className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] hover:text-orange-600 dark:hover:text-orange-400 transition-colors">
-                    {shop.phone}
-                  </span>
+                  <Phone className="h-3 w-3 shrink-0" />
+                  <span>{shop.phone}</span>
                 </a>
               )}
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Menu Items */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {menuItems.length === 0 ? (
-          <EmptyState
-            icon={Utensils}
-            title="No Menu Items"
-            description="Menu items will appear here once they are added."
-            className="animate-fade-in-up"
-          />
-        ) : (
-          <>
-            {/* Search Bar and Menu Header - Combined */}
-            <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-1">
-                  Menu
-                </h2>
-                <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-                  {searchQuery ? (
-                    <>
-                      {filteredItems.length}{" "}
-                      {filteredItems.length === 1 ? "result" : "results"} found
-                    </>
-                  ) : (
-                    <>
-                      {menuItems.length}{" "}
-                      {menuItems.length === 1 ? "item" : "items"}
-                    </>
-                  )}
-                </p>
-              </div>
-              {menuItems.length > 3 && (
-                <div className="w-full sm:w-auto sm:min-w-[280px]">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[#4A4A4A] dark:text-[#D4D4D4]" />
-                    <Input
-                      type="text"
-                      placeholder="Search items..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-9 pr-9 h-10 text-sm text-[#2C2C2C] dark:text-[#FAF8F3] bg-white dark:bg-zinc-900 border-orange-200 dark:border-orange-900/50 focus:border-orange-500 dark:focus:border-orange-500"
-                    />
-                    {searchQuery && (
-                      <button
-                        onClick={() => setSearchQuery("")}
-                        className="absolute right-2 top-1/2 transform -translate-y-1/2 p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
-                      >
-                        <X className="h-3.5 w-3.5 text-[#4A4A4A] dark:text-[#D4D4D4]" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Menu Items Grid */}
-            {filteredItems.length === 0 ? (
-              <EmptyState
-                icon={Search}
-                title="No results found"
-                description="Try a different search term"
-                action={
+          {/* Search & Stats Bar - Sticky inside the wrapper */}
+          {menuItems.length > 0 && (
+            <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-lg rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-lg p-2 flex items-center gap-2 max-w-4xl mx-auto">
+              <div className="flex-1 relative group">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 group-focus-within:text-orange-500 transition-colors" />
+                <input
+                  type="text"
+                  placeholder="Search menu items..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full h-10 pl-10 pr-4 bg-transparent rounded-xl focus:outline-none text-[#2C2C2C] dark:text-[#FAF8F3] placeholder:text-zinc-400"
+                />
+                {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="text-sm text-orange-600 dark:text-orange-500 hover:underline"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full transition-colors"
                   >
-                    Clear search
+                    <X className="h-3.5 w-3.5 text-zinc-500" />
                   </button>
-                }
-                iconClassName="text-orange-400"
+                )}
+              </div>
+              <div className="hidden sm:flex items-center px-4 text-sm font-medium text-zinc-500 border-l border-zinc-200 dark:border-zinc-700 h-6">
+                {filteredItems.length} Items
+              </div>
+            </div>
+          )}
+        </AnimatedSection>
+      </div>
+
+      {/* Menu Content */}
+      <div className="container mx-auto px-4 mt-8 relative z-10">
+        <div className="max-w-4xl mx-auto">
+          {menuItems.length === 0 ? (
+            <AnimatedSection delay={200}>
+              <EmptyState
+                icon={Utensils}
+                title="No Menu Items"
+                description="This menu is currently empty. Please check back later."
+                className="bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm border-dashed mt-8"
               />
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            </AnimatedSection>
+          ) : (
+            <>
+              {/* Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {filteredItems.map((item, index) => (
                   <MenuItemCard
                     key={item.id}
@@ -283,21 +323,46 @@ export function PublicMenuView({ slug }) {
                   />
                 ))}
               </div>
-            )}
-          </>
-        )}
+
+              {filteredItems.length === 0 && (
+                <div className="text-center py-20">
+                  <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 mb-4">
+                    <Search className="h-8 w-8 text-zinc-400" />
+                  </div>
+                  <h3 className="text-lg font-medium text-[#2C2C2C] dark:text-[#FAF8F3]">
+                    No items found
+                  </h3>
+                  <p className="text-zinc-500 dark:text-zinc-400 mt-1">
+                    Try searching for something else
+                  </p>
+                  <Button
+                    variant="link"
+                    onClick={() => setSearchQuery("")}
+                    className="mt-2 text-orange-600 dark:text-orange-500"
+                  >
+                    Clear Search
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Footer */}
-      <footer className="mt-16 sm:mt-20 py-8 sm:py-12 border-t border-orange-200/50 dark:border-orange-900/30 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-            Powered by{" "}
-            <span className="font-semibold text-orange-600 dark:text-orange-500">
-              pexelplate
-            </span>
-          </p>
-        </div>
+      {/* Branding Footer */}
+      <footer className="mt-20 py-8 text-center relative z-10">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 opacity-50 hover:opacity-100 transition-opacity"
+        >
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Powered by
+          </span>
+          <span className="text-sm font-bold text-[#2C2C2C] dark:text-[#FAF8F3] flex items-center gap-1">
+            <Menu className="h-3 w-3" />
+            pexelplate
+          </span>
+        </Link>
       </footer>
     </div>
   );

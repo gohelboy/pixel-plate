@@ -18,7 +18,7 @@ export function ShopCard({ shop, index }) {
       style={{ transitionDelay: `${index * 50}ms` }}
     >
       <Card
-        className="group overflow-hidden bg-white dark:bg-zinc-900 p-0 border border-orange-200/50 dark:border-orange-900/30 hover:border-orange-400 dark:hover:border-orange-600 hover:shadow-2xl transition-all duration-300 cursor-pointer h-full flex flex-col transform hover:-translate-y-1"
+        className="group overflow-hidden bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm p-0 border border-orange-100 dark:border-white/10 hover:border-orange-300 dark:hover:border-orange-500/50 hover:shadow-xl transition-all duration-300 cursor-pointer h-full flex flex-col transform hover:-translate-y-1"
         onClick={() => router.push(`/menu/${shop.slug}`)}
       >
         {/* Image Section - Modern Hero Image Style */}
