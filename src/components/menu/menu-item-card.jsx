@@ -1,0 +1,68 @@
+"use client";
+
+import { Card } from "@/components/ui/card";
+import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
+import { formatPrice } from "@/lib/currency";
+import { Loader2, Utensils } from "lucide-react";
+import { useState } from "react";
+
+export function MenuItemCard({ item, index, currency }) {
+  const [ref, isVisible] = useIntersectionObserver();
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageError, setImageError] = useState(false);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-700 ease-out ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+      }`}
+      style={{ transitionDelay: `${index * 50}ms` }}
+    >
+      <Card className="group overflow-hidden bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30 hover:border-orange-300 dark:hover:border-orange-700 hover:shadow-xl transition-all duration-300 cursor-pointer h-full flex flex-col">
+        <div className="relative w-full h-48 sm:h-56 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+          {item.image_url && !imageError ? (
+            <>
+              {!imageLoaded && (
+                <div className="absolute inset-0 flex items-center justify-center bg-zinc-100 dark:bg-zinc-800">
+                  <Loader2 className="h-8 w-8 animate-spin text-orange-400" />
+                </div>
+              )}
+              <img
+                src={item.image_url}
+                alt={item.name}
+                className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 ${
+                  imageLoaded ? "opacity-100" : "opacity-0"
+                }`}
+                onLoad={() => setImageLoaded(true)}
+                onError={() => setImageError(true)}
+                loading="lazy"
+              />
+            </>
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30 flex items-center justify-center">
+              <Utensils className="h-16 w-16 text-orange-400 dark:text-orange-500" />
+            </div>
+          )}
+          {item.price && (
+            <div className="absolute top-3 right-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg">
+              <span className="text-lg font-bold text-orange-600 dark:text-orange-500">
+                {formatPrice(item.price, currency)}
+              </span>
+            </div>
+          )}
+        </div>
+        <div className="p-4 sm:p-6 flex-1 flex flex-col">
+          <h3 className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-2 group-hover:text-orange-600 dark:group-hover:text-orange-500 transition-colors">
+            {item.name}
+          </h3>
+          {item.description && (
+            <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] line-clamp-3 flex-1">
+              {item.description}
+            </p>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+}
