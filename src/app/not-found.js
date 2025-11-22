@@ -6,8 +6,14 @@ import { Menu, Home, ArrowLeft, Search } from 'lucide-react'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FAF8F3] via-orange-50/30 to-[#FAF8F3] dark:from-[#1A1A1A] dark:via-orange-950/10 dark:to-[#1A1A1A] flex items-center justify-center px-4 py-12">
-      <div className="max-w-2xl mx-auto text-center space-y-8">
+    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] relative overflow-hidden flex items-center justify-center px-4 py-12">
+      {/* Background Pattern */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -z-10 h-[400px] w-[400px] rounded-full bg-orange-400/20 blur-[100px] dark:bg-orange-900/20"></div>
+      </div>
+
+      <div className="relative z-10 max-w-2xl mx-auto text-center space-y-8">
         {/* Logo */}
         <div className="flex flex-col items-center gap-3 mb-8">
           <Link href="/" className="flex items-center gap-2 group">
@@ -21,7 +27,7 @@ export default function NotFound() {
         {/* 404 Content */}
         <div className="space-y-6">
           <div className="space-y-4">
-            <h1 className="text-8xl sm:text-9xl font-bold text-orange-500 dark:text-orange-600 leading-none">
+            <h1 className="text-8xl sm:text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600 leading-none select-none">
               404
             </h1>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">
@@ -47,7 +53,7 @@ export default function NotFound() {
               <Button 
                 size="lg" 
                 variant="outline"
-                className="w-full sm:w-auto border-2 border-[#2C2C2C] dark:border-[#FAF8F3] text-[#2C2C2C] dark:text-[#FAF8F3] hover:bg-[#2C2C2C] hover:text-[#FAF8F3] dark:hover:bg-[#FAF8F3] dark:hover:text-[#2C2C2C]"
+                className="w-full sm:w-auto border-2 border-[#2C2C2C] dark:border-[#FAF8F3] text-[#2C2C2C] dark:text-[#FAF8F3] hover:bg-[#2C2C2C] hover:text-[#FAF8F3] dark:hover:bg-[#FAF8F3] dark:hover:text-[#2C2C2C] bg-transparent"
               >
                 <Search className="mr-2 h-4 w-4" />
                 Browse Shops
@@ -101,4 +107,3 @@ export default function NotFound() {
     </div>
   )
 }
-

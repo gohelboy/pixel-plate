@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Upload, Image as ImageIcon, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Upload, Image as ImageIcon, Loader2, CheckCircle2, AlertCircle, ArrowRight, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 
 export default function MenuUploadPage() {
@@ -38,8 +38,7 @@ export default function MenuUploadPage() {
 
         if (error && error.code !== 'PGRST116') {
           console.error('Error loading shop:', error)
-          toast.error('Failed to load shop. Please create a shop first.')
-          router.push('/dashboard/shop')
+          toast.error('Failed to load shop.')
           return
         }
 
@@ -110,7 +109,7 @@ export default function MenuUploadPage() {
         // Handle quota errors with helpful message
         if (response.status === 429 || data.error?.includes('quota')) {
           toast.error(
-            'Google AI API quota exceeded. Please wait a few minutes and try again. You can check your usage at https://ai.dev/usage',
+            'Google AI API quota exceeded. Please wait a few minutes and try again.',
             { duration: 8000 }
           )
         } else {
@@ -119,19 +118,12 @@ export default function MenuUploadPage() {
         return
       }
 
-      toast.success(`Menu uploaded successfully! ${data.menu.itemsCount} items extracted.`)
+      toast.success(`Success! ${data.menu.itemsCount} items extracted.`)
       router.push('/dashboard/menu')
       router.refresh()
     } catch (error) {
       console.error('Upload error:', error)
-      if (error.message?.includes('quota') || error.message?.includes('429')) {
-        toast.error(
-          'Google AI API quota exceeded. Please wait a few minutes and try again.',
-          { duration: 8000 }
-        )
-      } else {
-        toast.error(error.message || 'Failed to upload menu. Please try again.')
-      }
+      toast.error(error.message || 'Failed to upload menu. Please try again.')
     } finally {
       setIsUploading(false)
     }
@@ -160,173 +152,175 @@ export default function MenuUploadPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">Loading...</p>
+          <p className="text-zinc-500 dark:text-zinc-400">Loading...</p>
         </div>
       </div>
     )
   }
 
   if (!shop) {
-    return (
-      <Card className="p-6 sm:p-8 text-center bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
-        <AlertCircle className="h-12 w-12 mx-auto mb-4 text-orange-500" />
-        <h2 className="text-xl font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">No Shop Found</h2>
-        <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] mb-6">
-          Please create a shop first before uploading a menu
-        </p>
-        <Button 
-          onClick={() => router.push('/dashboard/shop')}
-          className="bg-orange-500 hover:bg-orange-600"
-        >
-          Create Shop
-        </Button>
-      </Card>
-    )
+    return null // Router will redirect
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Upload Menu</h1>
-        <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] mt-2">
-          Upload a photo of your menu and let AI extract all items automatically
-        </p>
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+           <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
+            Upload Menu
+          </h1>
+          <p className="text-zinc-500 dark:text-zinc-400 mt-1">
+            Let our AI analyze your menu photo and extract items automatically.
+          </p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Upload Section */}
-        <Card className="p-4 sm:p-6 bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
-          <h2 className="text-lg sm:text-xl font-semibold mb-4 text-[#2C2C2C] dark:text-[#FAF8F3]">Select Menu Image</h2>
-          
-          <div
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-            className="border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-lg p-6 sm:p-8 text-center hover:border-orange-400 dark:hover:border-orange-600 transition-colors cursor-pointer"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            
-            {preview ? (
-              <div className="space-y-4">
-                <img
-                  src={preview}
-                  alt="Menu preview"
-                  className="max-h-48 sm:max-h-64 w-full object-contain mx-auto rounded-lg shadow-md"
+        <div className="lg:col-span-2">
+          <Card className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+            <div className="p-6 sm:p-8 border-b border-zinc-100 dark:border-zinc-800">
+               <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">Menu Image</h2>
+               
+               <div
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
+                className={`
+                  relative border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer
+                  ${preview 
+                    ? 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900' 
+                    : 'border-zinc-300 dark:border-zinc-700 hover:border-orange-500 dark:hover:border-orange-500 hover:bg-orange-50/50 dark:hover:bg-orange-900/10'
+                  }
+                `}
+                onClick={() => !preview && fileInputRef.current?.click()}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
                 />
-                <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] break-all px-2">
-                  {file?.name}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setFile(null)
-                    setPreview(null)
-                    if (fileInputRef.current) {
-                      fileInputRef.current.value = ''
-                    }
-                  }}
-                  className="border-orange-300 dark:border-orange-700"
-                >
-                  Remove
-                </Button>
+                
+                {preview ? (
+                  <div className="space-y-6">
+                    <div className="relative rounded-lg overflow-hidden shadow-md max-h-[400px] inline-block">
+                       <img
+                        src={preview}
+                        alt="Menu preview"
+                        className="max-w-full h-auto object-contain mx-auto"
+                      />
+                    </div>
+                    <div className="flex items-center justify-center gap-4">
+                        <Button
+                          variant="outline"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setFile(null)
+                            setPreview(null)
+                            if (fileInputRef.current) {
+                              fileInputRef.current.value = ''
+                            }
+                          }}
+                          className="border-zinc-200 dark:border-zinc-700"
+                        >
+                          Remove & Select Different
+                        </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="py-8 space-y-4">
+                    <div className="mx-auto h-16 w-16 rounded-full bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center mb-4">
+                      <Upload className="h-8 w-8 text-orange-600 dark:text-orange-500" />
+                    </div>
+                    <div>
+                      <p className="text-lg font-medium text-zinc-900 dark:text-white mb-1">
+                        Drag & Drop your menu here
+                      </p>
+                      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                        or click to browse files (PNG, JPG up to 10MB)
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="space-y-3 sm:space-y-4">
-                <div className="mx-auto h-12 w-12 sm:h-16 sm:w-16 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
-                  <Upload className="h-6 w-6 sm:h-8 sm:w-8 text-orange-600 dark:text-orange-500" />
-                </div>
+            </div>
+            
+            <div className="p-6 sm:p-8 bg-zinc-50/50 dark:bg-zinc-900/50 flex justify-end">
+               <Button
+                onClick={handleUpload}
+                disabled={!file || isUploading}
+                className="w-full sm:w-auto bg-orange-600 hover:bg-orange-700 text-white shadow-sm h-12 px-8 text-base"
+              >
+                {isUploading ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Analyzing Menu...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="mr-2 h-5 w-5" />
+                    Analyze & Extract Items
+                  </>
+                )}
+              </Button>
+            </div>
+          </Card>
+        </div>
+
+        {/* Instructions / Sidebar */}
+        <div className="space-y-6">
+          <Card className="p-6 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
+            <h3 className="font-semibold text-zinc-900 dark:text-white mb-4">How it works</h3>
+            <div className="space-y-6 relative">
+               {/* Connecting Line */}
+               <div className="absolute left-[15px] top-8 bottom-8 w-0.5 bg-zinc-100 dark:bg-zinc-800" />
+
+               <div className="relative flex gap-4">
+                  <div className="h-8 w-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 z-10 border border-white dark:border-zinc-900 ring-4 ring-white dark:ring-zinc-900">
+                    <span className="text-sm font-bold text-zinc-600 dark:text-zinc-400">1</span>
+                  </div>
+                  <div>
+                     <h4 className="text-sm font-medium text-zinc-900 dark:text-white">Upload Photo</h4>
+                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Take a clear photo of your menu or upload a PDF/Image.</p>
+                  </div>
+               </div>
+
+                <div className="relative flex gap-4">
+                  <div className="h-8 w-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center shrink-0 z-10 border border-white dark:border-zinc-900 ring-4 ring-white dark:ring-zinc-900">
+                    <Sparkles className="h-4 w-4 text-orange-600 dark:text-orange-500" />
+                  </div>
+                  <div>
+                     <h4 className="text-sm font-medium text-zinc-900 dark:text-white">AI Processing</h4>
+                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Our AI reads the text, identifies items, prices, and descriptions.</p>
+                  </div>
+               </div>
+
+               <div className="relative flex gap-4">
+                  <div className="h-8 w-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 z-10 border border-white dark:border-zinc-900 ring-4 ring-white dark:ring-zinc-900">
+                    <CheckCircle2 className="h-4 w-4 text-zinc-400" />
+                  </div>
+                  <div>
+                     <h4 className="text-sm font-medium text-zinc-900 dark:text-white">Review Results</h4>
+                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Check the extracted items and publish your digital menu.</p>
+                  </div>
+               </div>
+            </div>
+          </Card>
+
+          <Card className="p-6 bg-blue-50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/20 shadow-sm">
+             <div className="flex gap-3">
+                <AlertCircle className="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0" />
                 <div>
-                  <p className="text-sm sm:text-base font-medium text-[#2C2C2C] dark:text-[#FAF8F3] mb-1">
-                    Click to upload or drag and drop
-                  </p>
-                  <p className="text-xs sm:text-sm text-[#6B6B6B] dark:text-[#A3A3A3]">
-                    PNG, JPG, or JPEG (max. 10MB)
-                  </p>
+                   <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-1">Best Practices</h4>
+                   <p className="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+                     Ensure good lighting and avoid glare. Make sure all text is readable in the photo. Cropping the image to just the menu helps.
+                   </p>
                 </div>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-4 sm:mt-6">
-            <Button
-              onClick={handleUpload}
-              disabled={!file || isUploading}
-              className="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white"
-              size="lg"
-            >
-              {isUploading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                <>
-                  <ImageIcon className="mr-2 h-4 w-4" />
-                  Upload & Analyze Menu
-                </>
-              )}
-            </Button>
-          </div>
-        </Card>
-
-        {/* Instructions */}
-        <Card className="p-4 sm:p-6 bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
-          <h2 className="text-lg sm:text-xl font-semibold mb-4 text-[#2C2C2C] dark:text-[#FAF8F3]">How It Works</h2>
-          
-          <div className="space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="h-8 w-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center shrink-0">
-                <span className="text-sm font-semibold text-orange-600">1</span>
-              </div>
-              <div>
-                <h3 className="font-medium text-[#2C2C2C] dark:text-[#FAF8F3] mb-1">Upload Your Menu</h3>
-                <p className="text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-                  Take a clear photo of your menu or upload an image file
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="h-8 w-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center shrink-0">
-                <span className="text-sm font-semibold text-orange-600">2</span>
-              </div>
-              <div>
-                <h3 className="font-medium text-[#2C2C2C] dark:text-[#FAF8F3] mb-1">AI Analysis</h3>
-                <p className="text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-                  Our AI automatically extracts all menu items, descriptions, and prices
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="h-8 w-8 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center shrink-0">
-                <span className="text-sm font-semibold text-orange-600">3</span>
-              </div>
-              <div>
-                <h3 className="font-medium text-[#2C2C2C] dark:text-[#FAF8F3] mb-1">Review & Edit</h3>
-                <p className="text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-                  Review the extracted items and make any necessary corrections
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 p-4 rounded-lg bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800">
-            <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-              <strong className="text-[#2C2C2C] dark:text-[#FAF8F3]">Tip:</strong> For best results, use a clear, well-lit photo with readable text. Make sure the menu is flat and not folded.
-            </p>
-          </div>
-        </Card>
+             </div>
+          </Card>
+        </div>
       </div>
     </div>
   )
 }
-

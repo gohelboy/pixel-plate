@@ -15,7 +15,11 @@ import {
   Loader2,
   Save,
   Trash2,
-  X
+  X,
+  ArrowLeft,
+  MoreHorizontal,
+  Check,
+  Plus
 } from 'lucide-react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
@@ -178,16 +182,25 @@ export default function MenuDetailPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <Link href="/dashboard/menu" className="text-sm text-orange-600 dark:text-orange-500 hover:underline mb-2 inline-block">
-            ← Back to Menus
-          </Link>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">Menu Items</h1>
-          <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] mt-2">
-            Manage your menu items - edit, activate, or delete them
-          </p>
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-col gap-6">
+        <Link href="/dashboard/menu" className="inline-flex items-center text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Menus
+        </Link>
+        
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Menu Items</h1>
+            <p className="text-zinc-500 dark:text-zinc-400 mt-1">
+              Manage items for this menu
+            </p>
+          </div>
+          <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-sm">
+             <Plus className="mr-2 h-4 w-4" />
+             Add New Item
+          </Button>
         </div>
       </div>
 
@@ -195,131 +208,161 @@ export default function MenuDetailPage() {
         <EmptyState
           icon={ImageIcon}
           title="No Menu Items"
-          description="This menu doesn't have any items yet."
-          iconClassName="text-orange-500"
+          description="This menu doesn't have any items yet. Add your first item to get started."
+          iconClassName="text-zinc-400 bg-zinc-100 dark:bg-zinc-800"
+          action={
+             <Button className="mt-4 bg-orange-600 hover:bg-orange-700 text-white">
+               <Plus className="mr-2 h-4 w-4" />
+               Add Item
+             </Button>
+          }
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {menuItems.map((item) => (
             <Card 
               key={item.id} 
-              className={`p-4 sm:p-6 bg-white dark:bg-zinc-900 border ${
-                item.is_active 
-                  ? 'border-orange-200/50 dark:border-orange-900/30' 
-                  : 'border-zinc-200 dark:border-zinc-800 opacity-60'
-              }`}
+              className={`
+                group relative overflow-hidden transition-all
+                ${item.is_active 
+                  ? 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-orange-300 dark:hover:border-orange-800' 
+                  : 'bg-zinc-50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 opacity-75'
+                }
+              `}
             >
               {editingId === item.id ? (
-                <div className="space-y-4">
-                  <div>
-                    <Label className="text-xs sm:text-sm">Name *</Label>
-                    <Input
-                      value={editForm.name}
-                      onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="mt-1 text-[#2C2C2C] dark:text-[#FAF8F3]"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-xs sm:text-sm">Description</Label>
-                    <Textarea
-                      value={editForm.description}
-                      onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                      rows={2}
-                      className="mt-1 text-[#2C2C2C] dark:text-[#FAF8F3]"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-xs sm:text-sm">Price</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      value={editForm.price}
-                      onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
-                      placeholder="0.00"
-                      className="mt-1 text-[#2C2C2C] dark:text-[#FAF8F3]"
-                    />
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => handleSaveEdit(item.id)}
-                      className="flex-1 bg-orange-500 hover:bg-orange-600"
-                      isLoading={isSaving}
-                    >
-                      <Save className="mr-2 h-4 w-4" />
-                      Save
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={handleCancelEdit}
-                      className="border-orange-300 dark:border-orange-700"
-                      disabled={isSaving}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
+                <div className="p-6 bg-orange-50/30 dark:bg-orange-900/10">
+                  <div className="grid gap-4">
+                    <div className="grid sm:grid-cols-3 gap-4">
+                      <div className="sm:col-span-2">
+                        <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">Item Name</Label>
+                        <Input
+                          value={editForm.name}
+                          onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                          className="bg-white dark:bg-zinc-950"
+                          placeholder="e.g. Classic Burger"
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">Price</Label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-2.5 text-zinc-400 text-sm">$</span>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={editForm.price}
+                            onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                            placeholder="0.00"
+                            className="pl-7 bg-white dark:bg-zinc-950"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">Description</Label>
+                      <Textarea
+                        value={editForm.description}
+                        onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                        rows={2}
+                        className="bg-white dark:bg-zinc-950 resize-none"
+                        placeholder="Describe the item..."
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-3 pt-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleCancelEdit}
+                        disabled={isSaving}
+                        className="text-zinc-500 hover:text-zinc-900"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleSaveEdit(item.id)}
+                        className="bg-orange-600 hover:bg-orange-700 text-white min-w-[100px]"
+                        isLoading={isSaving}
+                      >
+                        <Save className="mr-2 h-4 w-4" />
+                        Save
+                      </Button>
+                    </div>
                   </div>
                 </div>
               ) : (
-                <>
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-base sm:text-lg text-[#2C2C2C] dark:text-[#FAF8F3] mb-1">
-                        {item.name}
-                      </h3>
-                      {item.description && (
-                        <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] line-clamp-2">
-                          {item.description}
-                        </p>
-                      )}
-                      {item.price && (
-                        <p className="text-sm sm:text-base font-semibold text-orange-600 dark:text-orange-500 mt-2">
-                          {formatPrice(item.price, shopCurrency)}
-                        </p>
-                      )}
-                    </div>
-                    {item.image_url && (
-                      <div className="ml-3 shrink-0">
+                <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-6">
+                  {/* Image Section */}
+                   <div className="shrink-0">
+                      {item.image_url ? (
                         <img
                           src={item.image_url}
                           alt={item.name}
-                          className="h-16 w-16 rounded-lg object-cover"
+                          className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg object-cover border border-zinc-100 dark:border-zinc-800 shadow-sm"
                         />
-                      </div>
-                    )}
-                  </div>
+                      ) : (
+                        <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-300 dark:text-zinc-600">
+                          <ImageIcon className="h-8 w-8" />
+                        </div>
+                      )}
+                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-orange-200/50 dark:border-orange-900/30">
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={item.is_active}
-                        onCheckedChange={() => handleToggleActive(item.id, item.is_active)}
-                      />
-                      <Label className="text-xs text-[#4A4A4A] dark:text-[#D4D4D4]">
-                        {item.is_active ? 'Active' : 'Inactive'}
-                      </Label>
-                    </div>
-                    <div className="flex gap-1">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleEdit(item)}
-                        className="h-8 w-8 p-0"
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleDelete(item.id)}
-                        className="h-8 w-8 p-0 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
-                        isLoading={deletingId === item.id}
-                      >
-                        {!deletingId && <Trash2 className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </div>
-                </>
+                   {/* Content Section */}
+                   <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                           <h3 className="font-semibold text-lg text-zinc-900 dark:text-white group-hover:text-orange-600 transition-colors">
+                            {item.name}
+                          </h3>
+                          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+                            {item.description || 'No description provided.'}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                           <span className="block text-lg font-bold text-zinc-900 dark:text-white">
+                              {item.price ? formatPrice(item.price, shopCurrency) : '-'}
+                           </span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                         <div className="flex items-center gap-3">
+                           <div className="flex items-center gap-2">
+                            <Switch
+                              checked={item.is_active}
+                              onCheckedChange={() => handleToggleActive(item.id, item.is_active)}
+                              className="scale-75 data-[state=checked]:bg-green-500"
+                            />
+                            <span className={`text-xs font-medium ${item.is_active ? 'text-green-600 dark:text-green-400' : 'text-zinc-400'}`}>
+                              {item.is_active ? 'Visible' : 'Hidden'}
+                            </span>
+                          </div>
+                         </div>
+
+                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleEdit(item)}
+                              className="h-8 w-8 p-0 hover:bg-orange-50 hover:text-orange-600 dark:hover:bg-orange-900/20 dark:hover:text-orange-400"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleDelete(item.id)}
+                              className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+                              isLoading={deletingId === item.id}
+                            >
+                              {!deletingId && <Trash2 className="h-4 w-4" />}
+                            </Button>
+                         </div>
+                      </div>
+                   </div>
+                </div>
               )}
             </Card>
           ))}
@@ -328,4 +371,3 @@ export default function MenuDetailPage() {
     </div>
   )
 }
-

@@ -7,16 +7,17 @@ import {
   Store, 
   Upload, 
   QrCode, 
-  Menu as MenuIcon,
+  Menu as MenuIcon, 
   Utensils,
   Settings,
   Globe,
-  FileText,
   TrendingUp,
   ArrowRight,
   CheckCircle2,
   Sparkles,
-  Copy
+  Plus,
+  ExternalLink,
+  Clock
 } from 'lucide-react'
 import { CopyButton } from '@/components/ui/copy-button'
 
@@ -31,7 +32,7 @@ export default async function DashboardPage() {
   // Get user's shop
   const { data: shop } = await supabase
     .from('shops')
-    .select('id, name, slug, created_at')
+    .select('id, name, slug, created_at, description, address')
     .eq('owner_id', user.id)
     .single()
 
@@ -58,201 +59,252 @@ export default async function DashboardPage() {
   const publicMenuUrl = shop ? `${appUrl}/menu/${shop.slug}` : ''
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Header */}
+    <div className="space-y-8">
+      {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-950/30">
-              <TrendingUp className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">
-              Dashboard
-            </h1>
-          </div>
-          <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] ml-11">
-            Welcome back! Here's an overview of your shop and menus.
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
+            Overview
+          </h1>
+          <p className="text-zinc-500 dark:text-zinc-400 mt-1">
+            Welcome back to your control center.
           </p>
         </div>
-        {shop && (
-          <Link href="/dashboard/shop">
-            <Button variant="outline" className="border-orange-300 dark:border-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/30">
-              <Settings className="mr-2 h-4 w-4" />
-              Shop Settings
+        <div className="flex items-center gap-3">
+          {shop && (
+            <Link href={publicMenuUrl} target="_blank" rel="noopener noreferrer">
+              <Button variant="outline" className="hidden sm:flex border-zinc-200 dark:border-zinc-800">
+                <ExternalLink className="mr-2 h-4 w-4" />
+                View Live Menu
+              </Button>
+            </Link>
+          )}
+          <Link href="/dashboard/menu/upload">
+            <Button className="bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-900 shadow-sm">
+              <Plus className="mr-2 h-4 w-4" />
+              New Upload
             </Button>
           </Link>
-        )}
+        </div>
       </div>
 
       {!shop ? (
-        <Card className="p-8 sm:p-12 text-center bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
-          <div className="max-w-md mx-auto">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30 flex items-center justify-center">
-              <Store className="h-10 w-10 text-orange-500 dark:text-orange-400" />
+        /* Empty State for New Users */
+        <Card className="relative overflow-hidden bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
+          <div className="absolute top-0 right-0 p-16 bg-gradient-to-bl from-orange-100/50 to-transparent dark:from-orange-900/20 rounded-bl-full opacity-50 pointer-events-none" />
+          <div className="p-8 sm:p-12 text-center max-w-lg mx-auto relative z-10">
+            <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
+              <Store className="h-8 w-8 text-orange-600 dark:text-orange-500" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">Get Started</h2>
-            <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] mb-6">
-              Create your shop to start digitizing your menus with AI-powered extraction
+            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-3">Setup your Restaurant</h2>
+            <p className="text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
+              Create your shop profile to start digitizing your menus. It only takes a minute to get started with our AI-powered tools.
             </p>
             <Link href="/dashboard/shop">
-              <Button className="bg-orange-500 hover:bg-orange-600 text-white shadow-lg hover:shadow-xl transition-all">
-                <Store className="mr-2 h-4 w-4" />
-                Create Your Shop
+              <Button size="lg" className="bg-orange-600 hover:bg-orange-700 text-white shadow-md hover:shadow-lg transition-all">
+                Create Shop Profile
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </div>
         </Card>
       ) : (
         <>
-          {/* Statistics Overview */}
+          {/* Stats Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="p-4 sm:p-6 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 border border-orange-200/50 dark:border-orange-900/30">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-950/30">
-                  <Store className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Shop</p>
-                  <p className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] truncate">{shop.name}</p>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-4 sm:p-6 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-950/20 dark:to-blue-900/10 border border-blue-200/50 dark:border-blue-900/30">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-950/30">
-                  <MenuIcon className="h-5 w-5 text-blue-600 dark:text-blue-500" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Total Menus</p>
-                  <p className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">{menuCount || 0}</p>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-4 sm:p-6 bg-gradient-to-br from-green-50 to-green-100/50 dark:from-green-950/20 dark:to-green-900/10 border border-green-200/50 dark:border-green-900/30">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-green-100 dark:bg-green-950/30">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-500" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Completed</p>
-                  <p className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">{completedMenusCount || 0}</p>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-4 sm:p-6 bg-gradient-to-br from-purple-50 to-purple-100/50 dark:from-purple-950/20 dark:to-purple-900/10 border border-purple-200/50 dark:border-purple-900/30">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-950/30">
-                  <Utensils className="h-5 w-5 text-purple-600 dark:text-purple-500" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Menu Items</p>
-                  <p className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">{itemsCount || 0}</p>
-                </div>
-              </div>
-            </Card>
+            <StatsCard 
+              title="Total Menus" 
+              value={menuCount || 0} 
+              icon={MenuIcon} 
+              trend="+2 this week"
+              trendUp={true}
+            />
+            <StatsCard 
+              title="Menu Items" 
+              value={itemsCount || 0} 
+              icon={Utensils} 
+              trend="Active items"
+              trendUp={true}
+            />
+            <StatsCard 
+              title="Completion Rate" 
+              value={menuCount ? Math.round((completedMenusCount / menuCount) * 100) + '%' : '0%'} 
+              icon={CheckCircle2} 
+              trend="Processing status"
+              trendUp={true}
+            />
+            <StatsCard 
+              title="Views" 
+              value="1.2k" 
+              icon={TrendingUp} 
+              trend="+12% vs last week"
+              trendUp={true}
+              isMock={true}
+            />
           </div>
 
-          {/* Quick Actions */}
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-              <h2 className="text-lg font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">Quick Actions</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Main Content Area */}
+            <div className="lg:col-span-2 space-y-8">
+              {/* Quick Actions Grid */}
+              <section>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">Quick Actions</h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <ActionCard 
+                    href="/dashboard/menu/upload"
+                    icon={Upload}
+                    title="Upload New Menu"
+                    description="Extract items from menu photos automatically."
+                    color="orange"
+                  />
+                  <ActionCard 
+                    href="/dashboard/menu"
+                    icon={Settings}
+                    title="Manage Items"
+                    description="Edit prices, descriptions, and visibility."
+                    color="blue"
+                  />
+                  <ActionCard 
+                    href="/dashboard/qr"
+                    icon={QrCode}
+                    title="Get QR Code"
+                    description="Download print-ready QR codes."
+                    color="zinc"
+                  />
+                  <ActionCard 
+                    href="/dashboard/shop"
+                    icon={Store}
+                    title="Shop Settings"
+                    description="Update branding and contact info."
+                    color="zinc"
+                  />
+                </div>
+              </section>
+
+              {/* Recent Activity (Mock) */}
+              <section>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">Recent Activity</h3>
+                  <Button variant="ghost" size="sm" className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200">
+                    View All
+                  </Button>
+                </div>
+                <Card className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm divide-y divide-zinc-100 dark:divide-zinc-800">
+                  {[1, 2, 3].map((_, i) => (
+                    <div key={i} className="p-4 flex items-center gap-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors">
+                      <div className="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                        <Clock className="h-4 w-4 text-zinc-500" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-zinc-900 dark:text-white">Menu updated</p>
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">Lunch menu items modified</p>
+                      </div>
+                      <span className="text-xs text-zinc-400">2h ago</span>
+                    </div>
+                  ))}
+                </Card>
+              </section>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <Card className="p-5 sm:p-6 bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30 hover:border-orange-300 dark:hover:border-orange-700 hover:shadow-lg transition-all group">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="p-3 rounded-lg bg-orange-100 dark:bg-orange-950/30 group-hover:bg-orange-200 dark:group-hover:bg-orange-900/50 transition-colors">
-                    <Upload className="h-6 w-6 text-orange-600 dark:text-orange-500" />
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-[#6B6B6B] dark:text-[#A3A3A3] group-hover:text-orange-600 dark:group-hover:text-orange-500 transition-colors" />
-                </div>
-                <h3 className="font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">Upload Menu</h3>
-                <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] mb-4">
-                  Upload a photo of your menu and let AI automatically extract all items
-                </p>
-                <Link href="/dashboard/menu/upload">
-                  <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white">
-                    Upload Menu
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </Card>
 
-              <Card className="p-5 sm:p-6 bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30 hover:border-orange-300 dark:hover:border-orange-700 hover:shadow-lg transition-all group">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="p-3 rounded-lg bg-blue-100 dark:bg-blue-950/30 group-hover:bg-blue-200 dark:group-hover:bg-blue-900/50 transition-colors">
-                    <MenuIcon className="h-6 w-6 text-blue-600 dark:text-blue-500" />
+            {/* Sidebar/Secondary Column */}
+            <div className="space-y-6">
+              {/* Live Status Card */}
+              <Card className="p-6 bg-gradient-to-br from-zinc-900 to-zinc-800 text-white border-none shadow-lg relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-12 bg-white/5 rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none" />
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                    <span className="text-sm font-medium text-zinc-300">System Status</span>
                   </div>
-                  <ArrowRight className="h-5 w-5 text-[#6B6B6B] dark:text-[#A3A3A3] group-hover:text-blue-600 dark:group-hover:text-blue-500 transition-colors" />
-                </div>
-                <h3 className="font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">Manage Menus</h3>
-                <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] mb-4">
-                  View, edit, and organize all your uploaded menus and menu items
-                </p>
-                <Link href="/dashboard/menu">
-                  <Button variant="outline" className="w-full border-orange-300 dark:border-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/30">
-                    Manage Menus
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </Card>
-
-              <Card className="p-5 sm:p-6 bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30 hover:border-orange-300 dark:hover:border-orange-700 hover:shadow-lg transition-all group">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="p-3 rounded-lg bg-green-100 dark:bg-green-950/30 group-hover:bg-green-200 dark:group-hover:bg-green-900/50 transition-colors">
-                    <QrCode className="h-6 w-6 text-green-600 dark:text-green-500" />
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-[#6B6B6B] dark:text-[#A3A3A3] group-hover:text-green-600 dark:group-hover:text-green-500 transition-colors" />
-                </div>
-                <h3 className="font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">QR Code</h3>
-                <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] mb-4">
-                  Generate and download your QR code for customers to scan
-                </p>
-                <Link href="/dashboard/qr">
-                  <Button variant="outline" className="w-full border-orange-300 dark:border-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/30">
-                    Get QR Code
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </Card>
-            </div>
-          </div>
-
-          {/* Public Menu Preview */}
-          {publicMenuUrl && (
-            <Card className="p-5 sm:p-6 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 border border-orange-200/50 dark:border-orange-900/30">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-950/30">
-                    <Globe className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold mb-1 text-[#2C2C2C] dark:text-[#FAF8F3]">Public Menu</h3>
-                    <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4] mb-2">
-                      Your menu is live and accessible to customers
-                    </p>
-                    <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 px-2 py-1 rounded border border-orange-200/50 dark:border-orange-900/30">
-                      <code className="text-xs text-orange-600 dark:text-orange-500 font-mono break-all flex-1 min-w-0">
-                        {publicMenuUrl}
-                      </code>
-                      <CopyButton text={publicMenuUrl} />
+                  <h3 className="text-xl font-bold mb-2">Your shop is live</h3>
+                  <p className="text-sm text-zinc-400 mb-6">
+                    Customers can view your menu at the public link below.
+                  </p>
+                  
+                  <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm mb-4">
+                    <div className="flex items-center gap-2 text-xs font-mono text-zinc-300 break-all">
+                      <Globe className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{publicMenuUrl.replace('https://', '').replace('http://', '')}</span>
                     </div>
                   </div>
+                  
+                  <div className="flex gap-2">
+                    <Link href={publicMenuUrl} target="_blank" className="flex-1">
+                      <Button variant="secondary" size="sm" className="w-full bg-white text-zinc-900 hover:bg-zinc-100">
+                        Open
+                      </Button>
+                    </Link>
+                    <CopyButton text={publicMenuUrl} className="bg-white/10 hover:bg-white/20 text-white border-0" />
+                  </div>
                 </div>
-                <Link href={publicMenuUrl} target="_blank" rel="noopener noreferrer">
-                  <Button variant="outline" className="border-orange-300 dark:border-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/30">
-                    <Globe className="mr-2 h-4 w-4" />
-                    View Public Menu
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          )}
+              </Card>
+
+              {/* Help Card */}
+              <Card className="p-6 bg-orange-50 dark:bg-orange-900/10 border-orange-100 dark:border-orange-900/20">
+                <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-2">Need help?</h3>
+                <p className="text-sm text-orange-700 dark:text-orange-300 mb-4">
+                  Check out our documentation for tips on how to take the best menu photos.
+                </p>
+                <Button variant="link" className="p-0 h-auto text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300">
+                  Read Guide <ArrowRight className="ml-1 h-3 w-3" />
+                </Button>
+              </Card>
+            </div>
+          </div>
         </>
       )}
     </div>
+  )
+}
+
+function StatsCard({ title, value, icon: Icon, trend, trendUp, isMock }) {
+  return (
+    <Card className="p-6 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex items-center justify-between mb-4">
+        <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800">
+          <Icon className="h-5 w-5 text-zinc-600 dark:text-zinc-400" />
+        </div>
+        {isMock && (
+          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">
+            DEMO
+          </span>
+        )}
+      </div>
+      <div>
+        <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{title}</p>
+        <h3 className="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{value}</h3>
+      </div>
+      <div className="mt-4 flex items-center gap-2">
+        <span className={`text-xs font-medium ${trendUp ? 'text-green-600 dark:text-green-400' : 'text-zinc-500'}`}>
+          {trend}
+        </span>
+      </div>
+    </Card>
+  )
+}
+
+function ActionCard({ href, icon: Icon, title, description, color }) {
+  const colors = {
+    orange: "bg-orange-50 text-orange-600 dark:bg-orange-900/20 dark:text-orange-400",
+    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
+    zinc: "bg-zinc-50 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+  }
+
+  return (
+    <Link href={href}>
+      <Card className="h-full p-5 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm hover:shadow-md hover:border-zinc-300 dark:hover:border-zinc-700 transition-all group">
+        <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-4 transition-colors ${colors[color]}`}>
+          <Icon className="h-5 w-5" />
+        </div>
+        <h3 className="font-semibold text-zinc-900 dark:text-white mb-1 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+          {title}
+        </h3>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          {description}
+        </p>
+      </Card>
+    </Link>
   )
 }

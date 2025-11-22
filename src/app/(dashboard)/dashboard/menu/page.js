@@ -16,7 +16,10 @@ import {
   FileText,
   Utensils,
   Globe,
-  AlertCircle
+  AlertCircle,
+  MoreHorizontal,
+  Trash2,
+  Edit
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { MenuCard } from '@/components/menu/menu-card'
@@ -125,14 +128,11 @@ export default function MenuPage() {
       // Delete the original image from storage if it exists
       if (menu?.original_image_url) {
         try {
-          // Extract the path from the Supabase storage URL
-          // URL format: https://[project].supabase.co/storage/v1/object/public/menu-images/[path]
           const url = new URL(menu.original_image_url)
           const pathParts = url.pathname.split('/')
           const publicIndex = pathParts.findIndex(part => part === 'public')
           
           if (publicIndex !== -1 && pathParts[publicIndex + 2]) {
-            // Path is after 'public' and bucket name
             const filePath = pathParts.slice(publicIndex + 2).join('/')
             const { error: storageError } = await supabase.storage
               .from('menu-images')
@@ -140,12 +140,10 @@ export default function MenuPage() {
 
             if (storageError) {
               console.warn('Failed to delete storage file:', storageError)
-              // Don't throw - menu is already deleted, storage cleanup is optional
             }
           }
         } catch (storageErr) {
           console.warn('Error deleting storage file:', storageErr)
-          // Don't throw - menu is already deleted
         }
       }
 
@@ -164,7 +162,7 @@ export default function MenuPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-[#4A4A4A] dark:text-[#D4D4D4]">Loading menus...</p>
+          <p className="text-zinc-500 dark:text-zinc-400">Loading menus...</p>
         </div>
       </div>
     )
@@ -172,17 +170,20 @@ export default function MenuPage() {
 
   if (!shop) {
     return (
-      <Card className="p-6 sm:p-8 text-center bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
-        <MenuIcon className="h-12 w-12 mx-auto mb-4 text-orange-500" />
-        <h2 className="text-xl font-semibold mb-2 text-[#2C2C2C] dark:text-[#FAF8F3]">No Shop Found</h2>
-        <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] mb-6">
-          Please create a shop first before managing menus
+      <Card className="p-12 text-center bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
+        <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
+          <MenuIcon className="h-8 w-8 text-orange-600 dark:text-orange-500" />
+        </div>
+        <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-3">No Shop Found</h2>
+        <p className="text-zinc-500 dark:text-zinc-400 mb-8 max-w-sm mx-auto">
+          You need to set up your shop profile before you can start managing menus.
         </p>
         <Button 
           onClick={() => router.push('/dashboard/shop')}
-          className="bg-orange-500 hover:bg-orange-600"
+          size="lg"
+          className="bg-orange-600 hover:bg-orange-700 text-white shadow-md"
         >
-          Create Shop
+          Create Shop Profile
         </Button>
       </Card>
     )
@@ -194,38 +195,33 @@ export default function MenuPage() {
   const publicMenuUrl = shop ? `${appUrl}/menu/${shop.slug}` : ''
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-950/30">
-              <MenuIcon className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">
-              Menus
-            </h1>
-          </div>
-          <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] ml-11">
-            Manage your menus and menu items. Upload menu images and let AI extract items automatically.
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
+            Menus
+          </h1>
+          <p className="text-zinc-500 dark:text-zinc-400 mt-1">
+            Manage your menus and extracted items
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex items-center gap-3">
           {publicMenuUrl && (
             <a
               href={publicMenuUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-orange-600 dark:text-orange-500 hover:text-orange-700 dark:hover:text-orange-400 border border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-lg transition-colors"
             >
               <Globe className="h-4 w-4" />
-              View Public Menu
+              View Live
             </a>
           )}
           <Link href="/dashboard/menu/upload">
-            <Button className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white shadow-lg hover:shadow-xl transition-all">
+            <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-sm">
               <Plus className="mr-2 h-4 w-4" />
-              Upload New Menu
+              New Upload
             </Button>
           </Link>
         </div>
@@ -234,42 +230,45 @@ export default function MenuPage() {
       {/* Statistics Cards */}
       {menus.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Card className="p-4 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 border border-orange-200/50 dark:border-orange-900/30">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-950/30">
-                <FileText className="h-5 w-5 text-orange-600 dark:text-orange-500" />
+          <div className="p-6 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-lg bg-orange-50 dark:bg-orange-900/20">
+                <FileText className="h-6 w-6 text-orange-600 dark:text-orange-500" />
               </div>
               <div>
-                <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Total Menus</p>
-                <p className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">{menus.length}</p>
+                <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Total Menus</p>
+                <p className="text-2xl font-bold text-zinc-900 dark:text-white">{menus.length}</p>
               </div>
             </div>
-          </Card>
-          <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100/50 dark:from-green-950/20 dark:to-green-900/10 border border-green-200/50 dark:border-green-900/30">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-green-100 dark:bg-green-950/30">
-                <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-500" />
+          </div>
+          
+          <div className="p-6 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+             <div className="flex items-center gap-4">
+              <div className="p-3 rounded-lg bg-green-50 dark:bg-green-900/20">
+                <CheckCircle2 className="h-6 w-6 text-green-600 dark:text-green-500" />
               </div>
               <div>
-                <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Completed</p>
-                <p className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">{completedMenus}</p>
+                <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Completed</p>
+                <p className="text-2xl font-bold text-zinc-900 dark:text-white">{completedMenus}</p>
               </div>
             </div>
-          </Card>
-          <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-950/20 dark:to-blue-900/10 border border-blue-200/50 dark:border-blue-900/30">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-950/30">
-                <Utensils className="h-5 w-5 text-blue-600 dark:text-blue-500" />
+          </div>
+
+          <div className="p-6 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+             <div className="flex items-center gap-4">
+              <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+                <Utensils className="h-6 w-6 text-blue-600 dark:text-blue-500" />
               </div>
               <div>
-                <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">Total Items</p>
-                <p className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">{totalItems}</p>
+                <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Total Items</p>
+                <p className="text-2xl font-bold text-zinc-900 dark:text-white">{totalItems}</p>
               </div>
             </div>
-          </Card>
+          </div>
         </div>
       )}
 
+      {/* Menu List */}
       {menus.length === 0 ? (
         <EmptyState
           icon={ImageIcon}
@@ -277,16 +276,17 @@ export default function MenuPage() {
           description="Upload your first menu to get started. Our AI will automatically extract all items from your menu image."
           action={
             <Link href="/dashboard/menu/upload">
-              <Button className="bg-orange-500 hover:bg-orange-600 text-white shadow-lg hover:shadow-xl transition-all">
+              <Button size="lg" className="bg-orange-600 hover:bg-orange-700 text-white shadow-md mt-4">
                 <Upload className="mr-2 h-4 w-4" />
                 Upload Your First Menu
               </Button>
             </Link>
           }
-          iconClassName="text-orange-500 dark:text-orange-400"
+          className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800"
+          iconClassName="bg-zinc-100 dark:bg-zinc-800 text-zinc-400"
         />
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {menus.map((menu, index) => (
             <MenuCard
               key={menu.id}
@@ -302,4 +302,3 @@ export default function MenuPage() {
     </div>
   )
 }
-

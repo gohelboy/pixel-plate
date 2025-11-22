@@ -44,101 +44,97 @@ export function MenuCard({ menu, index, shopSlug, onDelete, isDeleting }) {
   const StatusIcon = status.icon;
 
   return (
-    <Card className="p-4 sm:p-6 bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30 hover:border-orange-300 dark:hover:border-orange-700 hover:shadow-lg transition-all">
-      <div className="flex flex-col lg:flex-row gap-4 lg:items-center">
-        {/* Menu Image Preview */}
-        {menu.original_image_url && (
-          <div className="lg:w-32 lg:h-32 w-full h-48 rounded-xl overflow-hidden border border-orange-200/50 dark:border-orange-900/30 shrink-0">
-            <img
-              src={menu.original_image_url}
-              alt={`Menu ${index + 1}`}
-              className="w-full h-full object-cover"
-            />
+    <Card className="group flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden hover:border-orange-300 dark:hover:border-orange-700 hover:shadow-md transition-all duration-300">
+      {/* Card Header / Image */}
+      <div className="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800 border-b border-zinc-100 dark:border-zinc-800">
+        {menu.original_image_url ? (
+          <img
+            src={menu.original_image_url}
+            alt={`Menu ${index + 1}`}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex items-center justify-center w-full h-full text-zinc-300 dark:text-zinc-600">
+            <Utensils className="h-8 w-8" />
           </div>
         )}
 
-        {/* Menu Info */}
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-3">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3 mb-2 flex-wrap">
-                <h3 className="text-lg sm:text-xl font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
-                  Menu #{index + 1}
-                </h3>
-                <div
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${status.bg} ${status.text} ${status.border}`}
-                >
-                  <StatusIcon className="h-3.5 w-3.5" />
-                  {status.label}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-4 text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-                <div className="flex items-center gap-1.5">
-                  <Utensils className="h-4 w-4" />
-                  <span className="font-medium">{menu.itemsCount || 0}</span>
-                  <span>items</span>
-                </div>
-                <span>•</span>
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="h-4 w-4" />
-                  <span>
-                    {new Date(menu.created_at).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                  </span>
-                </div>
-              </div>
+        <div className="absolute top-3 right-3">
+          <div
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium backdrop-blur-md shadow-sm border ${status.bg} ${status.text} ${status.border} bg-opacity-90`}
+          >
+            <StatusIcon className="h-3.5 w-3.5" />
+            {status.label}
+          </div>
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="flex-1 p-5">
+        <div className="mb-4">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-1">
+            Menu #{index + 1}
+          </h3>
+          <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1">
+              <Calendar className="h-3.5 w-3.5" />
+              <span>
+                {new Date(menu.created_at).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </span>
+            </div>
+            <span>•</span>
+            <div className="flex items-center gap-1">
+              <Utensils className="h-3.5 w-3.5" />
+              <span>{menu.itemsCount || 0} items</span>
             </div>
           </div>
+        </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/dashboard/menu/${menu.id}`}>
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-orange-300 dark:border-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/30"
-              >
-                <Edit className="mr-2 h-4 w-4" />
-                Manage Items
-              </Button>
-            </Link>
-            {menu.status === "completed" && shopSlug && (
-              <Link
-                href={`/menu/${shopSlug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-orange-300 dark:border-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/30"
-                >
-                  <ExternalLink className="mr-2 h-4 w-4" />
-                  View Public
-                </Button>
-              </Link>
-            )}
+        {/* Actions */}
+        <div className="flex flex-wrap gap-2 mt-auto">
+          <Link href={`/dashboard/menu/${menu.id}`} className="flex-1">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onDelete(menu.id)}
-              disabled={isDeleting}
-              className="border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 disabled:opacity-50"
+              className="w-full border-zinc-200 dark:border-zinc-800 hover:bg-orange-50 dark:hover:bg-orange-900/20 hover:text-orange-600 dark:hover:text-orange-400 hover:border-orange-200 dark:hover:border-orange-800"
             >
-              {isDeleting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  Delete
-                </>
-              )}
+              <Edit className="mr-2 h-3.5 w-3.5" />
+              Edit
             </Button>
-          </div>
+          </Link>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onDelete(menu.id)}
+            disabled={isDeleting}
+            className="h-9 w-9 text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+          >
+            {isDeleting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="h-4 w-4" />
+            )}
+          </Button>
         </div>
+
+        {menu.status === "completed" && shopSlug && (
+          <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800">
+            <Link
+              href={`/menu/${shopSlug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center text-xs font-medium text-zinc-500 hover:text-orange-600 dark:text-zinc-400 dark:hover:text-orange-400 transition-colors"
+            >
+              <ExternalLink className="mr-1.5 h-3 w-3" />
+              View Live Menu
+            </Link>
+          </div>
+        )}
       </div>
     </Card>
   );
