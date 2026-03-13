@@ -35,6 +35,7 @@ export default function MenuDetailPage() {
   const [editingId, setEditingId] = useState(null)
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
+  const [uploadingId, setUploadingId] = useState(null)
   const [editForm, setEditForm] = useState({ name: '', description: '', price: '' })
   const [shopCurrency, setShopCurrency] = useState('USD')
   const supabase = createClient()
@@ -173,6 +174,60 @@ export default function MenuDetailPage() {
     }
   }
 
+  const handleImageUpload = async (itemId, event) => {
+    const file = event.target.files?.[0]
+
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file')
+      event.target.value = ''
+      return
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('File size must be less than 10MB')
+      event.target.value = ''
+      return
+    }
+
+    setUploadingId(itemId)
+
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('itemId', itemId)
+
+      const response = await fetch('/api/menu/item/upload-image', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        toast.error(data.error || 'Failed to upload image')
+        return
+      }
+
+      toast.success('Item image updated')
+
+      setMenuItems((items) =>
+        items.map((item) =>
+          item.id === itemId
+            ? { ...item, image_url: data.imageUrl, image_type: 'uploaded' }
+            : item,
+        ),
+      )
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      toast.error('Failed to upload image')
+    } finally {
+      setUploadingId(null)
+      event.target.value = ''
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -295,7 +350,7 @@ export default function MenuDetailPage() {
               ) : (
                 <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-6">
                   {/* Image Section */}
-                   <div className="shrink-0">
+                   <div className="shrink-0 flex flex-col items-center gap-2">
                       {item.image_url ? (
                         <img
                           src={item.image_url}
@@ -307,6 +362,37 @@ export default function MenuDetailPage() {
                           <ImageIcon className="h-8 w-8" />
                         </div>
                       )}
+                      <input
+                        id={`item-image-${item.id}`}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(event) => handleImageUpload(item.id, event)}
+                      />
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        className="h-7 px-2 text-xs"
+                        onClick={() =>
+                          document
+                            .getElementById(`item-image-${item.id}`)
+                            ?.click()
+                        }
+                        disabled={uploadingId === item.id}
+                      >
+                        {uploadingId === item.id ? (
+                          <>
+                            <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                            Uploading...
+                          </>
+                        ) : (
+                          <>
+                            <ImageIcon className="mr-1.5 h-3 w-3" />
+                            {item.image_url ? 'Change image' : 'Upload image'}
+                          </>
+                        )}
+                      </Button>
                    </div>
 
                    {/* Content Section */}
