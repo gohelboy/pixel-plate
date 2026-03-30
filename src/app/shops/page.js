@@ -1,148 +1,154 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
-import { Input } from '@/components/ui/input'
-import { Loader2, Search, X, Store, Menu, ArrowRight, Sparkles } from 'lucide-react'
-import { EmptyState } from '@/components/ui/empty-state'
-import { ShopCard } from '@/components/shops/shop-card'
-import { Button } from '@/components/ui/button'
+import { ShopCard } from "@/components/shops/shop-card";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { createClient } from "@/lib/supabase/client";
+import { Loader2, Menu, Search, Store, X } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 // Animation wrapper
-function AnimatedSection({ children, delay = 0, className = '' }) {
-  const [isVisible, setIsVisible] = useState(false)
+function AnimatedSection({ children, delay = 0, className = "" }) {
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), delay)
-    return () => clearTimeout(timer)
-  }, [delay])
+    const timer = setTimeout(() => setIsVisible(true), delay);
+    return () => clearTimeout(timer);
+  }, [delay]);
 
   return (
     <div
       className={`transition-all duration-1000 cubic-bezier(0.22, 1, 0.36, 1) ${
         isVisible
-          ? 'opacity-100 translate-y-0 scale-100'
-          : 'opacity-0 translate-y-12 scale-95'
+          ? "opacity-100 translate-y-0 scale-100"
+          : "opacity-0 translate-y-12 scale-95"
       } ${className}`}
     >
       {children}
     </div>
-  )
+  );
 }
 
 export default function ShopsPage() {
-  const [shops, setShops] = useState([])
-  const [filteredShops, setFilteredShops] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
-  const supabase = createClient()
-  const [user, setUser] = useState(null)
+  const [shops, setShops] = useState([]);
+  const [filteredShops, setFilteredShops] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const supabase = createClient();
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    loadShops()
-    checkUser()
-  }, [])
+    loadShops();
+    checkUser();
+  }, []);
 
   const checkUser = async () => {
-    const { data: { user } } = await supabase.auth.getUser()
-    setUser(user)
-  }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    setUser(user);
+  };
 
   useEffect(() => {
-    if (searchQuery.trim() === '') {
-      setFilteredShops(shops)
+    if (searchQuery.trim() === "") {
+      setFilteredShops(shops);
     } else {
-      const query = searchQuery.toLowerCase()
+      const query = searchQuery.toLowerCase();
       const filtered = shops.filter(
         (shop) =>
           shop.name.toLowerCase().includes(query) ||
           shop.description?.toLowerCase().includes(query) ||
-          shop.address?.toLowerCase().includes(query)
-      )
-      setFilteredShops(filtered)
+          shop.address?.toLowerCase().includes(query),
+      );
+      setFilteredShops(filtered);
     }
-  }, [searchQuery, shops])
+  }, [searchQuery, shops]);
 
   const loadShops = async () => {
     try {
       // Fetch shops
       const { data: shopsData, error } = await supabase
-        .from('shops')
-        .select('*')
-        .order('created_at', { ascending: false })
+        .from("shops")
+        .select("*")
+        .order("created_at", { ascending: false });
 
       if (error) {
-        console.error('Error loading shops:', error)
-        setLoading(false)
-        return
+        console.error("Error loading shops:", error);
+        setLoading(false);
+        return;
       }
 
       if (!shopsData || shopsData.length === 0) {
-        setShops([])
-        setFilteredShops([])
-        setLoading(false)
-        return
+        setShops([]);
+        setFilteredShops([]);
+        setLoading(false);
+        return;
       }
 
       // Fetch item counts efficiently
-      const shopIds = shopsData.map(s => s.id)
-      
+      const shopIds = shopsData.map((s) => s.id);
+
       // 1. Get completed menus for all shops
       const { data: menus } = await supabase
-        .from('menus')
-        .select('id, shop_id')
-        .in('shop_id', shopIds)
-        .eq('status', 'completed')
+        .from("menus")
+        .select("id, shop_id")
+        .in("shop_id", shopIds)
+        .eq("status", "completed");
 
-      let shopsWithCounts = shopsData
+      let shopsWithCounts = shopsData;
 
       if (menus && menus.length > 0) {
-        const menuIds = menus.map(m => m.id)
-        
+        const menuIds = menus.map((m) => m.id);
+
         const { data: items } = await supabase
-          .from('menu_items')
-          .select('menu_id')
-          .in('menu_id', menuIds)
-          .eq('is_active', true)
+          .from("menu_items")
+          .select("menu_id")
+          .in("menu_id", menuIds)
+          .eq("is_active", true);
 
-        const menuCounts = {} 
-        items?.forEach(item => {
-          menuCounts[item.menu_id] = (menuCounts[item.menu_id] || 0) + 1
-        })
+        const menuCounts = {};
+        items?.forEach((item) => {
+          menuCounts[item.menu_id] = (menuCounts[item.menu_id] || 0) + 1;
+        });
 
-        const shopCounts = {} 
-        menus.forEach(menu => {
-          const count = menuCounts[menu.id] || 0
-          shopCounts[menu.shop_id] = (shopCounts[menu.shop_id] || 0) + count
-        })
+        const shopCounts = {};
+        menus.forEach((menu) => {
+          const count = menuCounts[menu.id] || 0;
+          shopCounts[menu.shop_id] = (shopCounts[menu.shop_id] || 0) + count;
+        });
 
-        shopsWithCounts = shopsData.map(shop => ({
+        shopsWithCounts = shopsData.map((shop) => ({
           ...shop,
-          items_count: shopCounts[shop.id] || 0
-        }))
+          items_count: shopCounts[shop.id] || 0,
+        }));
       } else {
-        shopsWithCounts = shopsData.map(shop => ({ ...shop, items_count: 0 }))
+        shopsWithCounts = shopsData.map((shop) => ({
+          ...shop,
+          items_count: 0,
+        }));
       }
 
-      setShops(shopsWithCounts)
-      setFilteredShops(shopsWithCounts)
+      setShops(shopsWithCounts);
+      setFilteredShops(shopsWithCounts);
     } catch (error) {
-      console.error('Error:', error)
+      console.error("Error:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="h-12 w-12 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-[#4A4A4A] dark:text-[#D4D4D4] text-lg font-medium">Curating best places...</p>
+          <p className="text-[#4A4A4A] dark:text-[#D4D4D4] text-lg font-medium">
+            Curating best places...
+          </p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -161,26 +167,38 @@ export default function ShopsPage() {
               <div className="h-8 w-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-md ring-2 ring-white dark:ring-zinc-900">
                 <Menu className="h-4 w-4 text-white" />
               </div>
-              <span className="text-base font-bold tracking-tight text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
+              <span className="text-base font-bold tracking-tight text-[#2C2C2C] dark:text-[#FAF8F3]">
+                pexelplate
+              </span>
             </Link>
-            
+
             <div className="flex items-center gap-2">
               {!user ? (
                 <>
                   <Link href="/login">
-                    <Button variant="ghost" size="sm" className="rounded-full text-zinc-600 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-500">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full text-zinc-600 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-500"
+                    >
                       Sign In
                     </Button>
                   </Link>
                   <Link href="/signup">
-                    <Button size="sm" className="rounded-full bg-[#2C2C2C] dark:bg-white text-white dark:text-[#2C2C2C] hover:bg-orange-600 dark:hover:bg-orange-100 shadow-lg px-4">
+                    <Button
+                      size="sm"
+                      className="rounded-full bg-[#2C2C2C] dark:bg-white text-white dark:text-[#2C2C2C] hover:bg-orange-600 dark:hover:bg-orange-100 shadow-lg px-4"
+                    >
                       Get Started
                     </Button>
                   </Link>
                 </>
               ) : (
                 <Link href="/dashboard">
-                  <Button size="sm" className="rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-md px-4">
+                  <Button
+                    size="sm"
+                    className="rounded-full bg-orange-500 hover:bg-orange-600 text-white shadow-md px-4"
+                  >
                     Dashboard
                   </Button>
                 </Link>
@@ -222,7 +240,7 @@ export default function ShopsPage() {
                 />
                 {searchQuery && (
                   <button
-                    onClick={() => setSearchQuery('')}
+                    onClick={() => setSearchQuery("")}
                     className="p-2 mr-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors"
                   >
                     <X className="h-5 w-5 text-zinc-400" />
@@ -231,7 +249,9 @@ export default function ShopsPage() {
               </div>
             </div>
             <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-4">
-              {filteredShops.length} {filteredShops.length === 1 ? 'restaurant' : 'restaurants'} available near you
+              {filteredShops.length}{" "}
+              {filteredShops.length === 1 ? "restaurant" : "restaurants"}{" "}
+              available near you
             </p>
           </AnimatedSection>
         </div>
@@ -243,8 +263,14 @@ export default function ShopsPage() {
           <AnimatedSection delay={200}>
             <EmptyState
               icon={searchQuery ? Search : Store}
-              title={searchQuery ? "No restaurants found" : "No restaurants yet"}
-              description={searchQuery ? `We couldn't find anything matching "${searchQuery}"` : "Be the first to join our platform!"}
+              title={
+                searchQuery ? "No restaurants found" : "No restaurants yet"
+              }
+              description={
+                searchQuery
+                  ? `We couldn't find anything matching "${searchQuery}"`
+                  : "Be the first to join our platform!"
+              }
               className="bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm border-dashed"
             />
           </AnimatedSection>
@@ -264,13 +290,23 @@ export default function ShopsPage() {
             <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-sm transition-transform group-hover:scale-110">
               <Menu className="h-4 w-4 text-white" />
             </div>
-            <span className="font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
+            <span className="font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">
+              pexelplate
+            </span>
           </Link>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            © {new Date().getFullYear()} pexelplate. All rights reserved.
+            © {new Date().getFullYear()}{" "}
+            <Link
+              href="https://dwarkesh.vercel.app/"
+              target="_blank"
+              className="hover:text-orange-500 transition-colors"
+            >
+              @gohelboy
+            </Link>
+            . All rights reserved.
           </p>
         </div>
       </footer>
     </div>
-  )
+  );
 }
