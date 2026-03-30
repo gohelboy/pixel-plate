@@ -473,7 +473,7 @@ export default function ShopPage() {
 
       {/* Preview Section - Show how shop looks */}
       {shop && (
-        <Card className="p-4 sm:p-6 bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 border border-orange-200/50 dark:border-orange-900/30">
+        <Card className="p-4 sm:p-6 bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 border border-orange-200/50 dark:border-orange-900/30">
           <div className="flex items-start gap-3 mb-4">
             <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-500 shrink-0 mt-0.5" />
             <div className="flex-1">

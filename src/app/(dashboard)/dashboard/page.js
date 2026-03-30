@@ -57,7 +57,7 @@ export default async function DashboardPage() {
     .eq("shop_id", shop?.id || "")
     .eq("status", "completed");
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const appUrl = typeof window !== "undefined" ? window.location.origin : "";
   const publicMenuUrl = shop ? `${appUrl}/menu/${shop.slug}` : "";
 
   return (
