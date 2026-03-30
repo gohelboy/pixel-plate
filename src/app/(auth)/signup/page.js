@@ -81,9 +81,13 @@ export default function SignupPage() {
   const onSubmit = async (data) => {
     setIsLoading(true);
     try {
+      const emailRedirectTo = `${window.location.origin}/login`;
       const { error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
+        options: {
+          emailRedirectTo,
+        },
       });
 
       if (error) {
