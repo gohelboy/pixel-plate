@@ -20,7 +20,7 @@ export function MenuItemCard({ item, index, currency }) {
       style={{ transitionDelay: `${index * 50}ms` }}
     >
       <Card className="group overflow-hidden bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border border-orange-100 dark:border-white/10 hover:border-orange-300 dark:hover:border-orange-500/50 hover:shadow-xl transition-transform duration-300 h-full flex flex-col transform hover:-translate-y-1">
-        <div className="relative w-full h-48 sm:h-96 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+        <div className="relative w-full h-48 sm:h-72 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
           {item.image_url && !imageError ? (
             <>
               {!imageLoaded && (
@@ -31,6 +31,8 @@ export function MenuItemCard({ item, index, currency }) {
               <img
                 src={item.image_url}
                 alt={item.name}
+                width={600}
+                height={450}
                 className={`w-full h-full object-contain transition-transform duration-500 group-hover:scale-110 ${
                   imageLoaded ? "opacity-100" : "opacity-0"
                 }`}
