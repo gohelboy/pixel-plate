@@ -36,6 +36,8 @@ export default function MenuDetailPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
   const [uploadingId, setUploadingId] = useState(null)
+  const [tempItemId, setTempItemId] = useState(null)
+  const [isAddingItem, setIsAddingItem] = useState(false)
   const [editForm, setEditForm] = useState({ name: '', description: '', price: '' })
   const [shopCurrency, setShopCurrency] = useState('USD')
   const supabase = createClient()
@@ -101,16 +103,84 @@ export default function MenuDetailPage() {
     })
   }
 
-  const handleCancelEdit = () => {
+  const handleCancelEdit = async (itemIdToCancel) => {
+    // If this is a temporary row created by "Add New Item", remove it on cancel
+    if (itemIdToCancel && tempItemId && itemIdToCancel === tempItemId) {
+      try {
+        const { error } = await supabase
+          .from('menu_items')
+          .delete()
+          .eq('id', itemIdToCancel)
+
+        if (error) throw error
+
+        // Keep UI consistent immediately
+        setMenuItems((prev) => prev.filter((it) => it.id !== itemIdToCancel))
+      } catch (error) {
+        console.error('Error cancelling temp menu item:', error)
+        toast.error('Failed to cancel adding item')
+      } finally {
+        setTempItemId(null)
+      }
+    }
+
     setEditingId(null)
     setEditForm({ name: '', description: '', price: '' })
+  }
+
+  const handleAddNewItem = async () => {
+    if (!menuId || isAddingItem) return
+
+    setIsAddingItem(true)
+    try {
+      const nextDisplayOrder =
+        (menuItems || []).reduce((max, item) => {
+          const v = typeof item.display_order === 'number' ? item.display_order : 0
+          return Math.max(max, v)
+        }, 0) + 1
+
+      const { data: inserted, error } = await supabase
+        .from('menu_items')
+        .insert({
+          menu_id: menuId,
+          name: 'New item',
+          description: null,
+          price: null,
+          is_active: true,
+          display_order: nextDisplayOrder,
+        })
+        .select('id, name, description, price')
+        .single()
+
+      if (error) throw error
+
+      setTempItemId(inserted.id)
+      setEditingId(inserted.id)
+      setEditForm({
+        name: inserted.name || '',
+        description: inserted.description || '',
+        price: inserted.price ? inserted.price.toString() : '',
+      })
+
+      setMenuItems((prev) => [...prev, inserted])
+    } catch (error) {
+      console.error('Error adding menu item:', error)
+      toast.error('Failed to add menu item')
+    } finally {
+      setIsAddingItem(false)
+    }
   }
 
   const handleSaveEdit = async (itemId) => {
     setIsSaving(true)
     try {
+      if (!editForm.name || editForm.name.trim().length === 0) {
+        toast.error('Item name is required')
+        return
+      }
+
       const updateData = {
-        name: editForm.name,
+        name: editForm.name.trim(),
         description: editForm.description || null,
         price: editForm.price ? parseFloat(editForm.price) : null,
       }
@@ -124,6 +194,7 @@ export default function MenuDetailPage() {
 
       toast.success('Menu item updated successfully')
       setEditingId(null)
+      if (tempItemId && itemId === tempItemId) setTempItemId(null)
       loadMenuItems()
     } catch (error) {
       console.error('Error updating item:', error)
@@ -252,9 +323,13 @@ export default function MenuDetailPage() {
               Manage items for this menu
             </p>
           </div>
-          <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-sm">
+          <Button
+            className="bg-orange-600 hover:bg-orange-700 text-white shadow-sm"
+            onClick={handleAddNewItem}
+            disabled={isAddingItem}
+          >
              <Plus className="mr-2 h-4 w-4" />
-             Add New Item
+             {isAddingItem ? 'Adding…' : 'Add New Item'}
           </Button>
         </div>
       </div>
@@ -266,9 +341,13 @@ export default function MenuDetailPage() {
           description="This menu doesn't have any items yet. Add your first item to get started."
           iconClassName="text-zinc-400 bg-zinc-100 dark:bg-zinc-800"
           action={
-             <Button className="mt-4 bg-orange-600 hover:bg-orange-700 text-white">
+             <Button
+               className="mt-4 bg-orange-600 hover:bg-orange-700 text-white"
+               onClick={handleAddNewItem}
+               disabled={isAddingItem}
+             >
                <Plus className="mr-2 h-4 w-4" />
-               Add Item
+               {isAddingItem ? 'Adding…' : 'Add Item'}
              </Button>
           }
         />
@@ -329,7 +408,7 @@ export default function MenuDetailPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={handleCancelEdit}
+                        onClick={() => handleCancelEdit(item.id)}
                         disabled={isSaving}
                         className="text-zinc-500 hover:text-zinc-900"
                       >
