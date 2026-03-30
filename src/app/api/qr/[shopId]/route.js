@@ -2,6 +2,24 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import QRCode from "qrcode";
 
+function getOriginFromRequest(request) {
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+
+  const url = new URL(request.url);
+  const host = forwardedHost || url.host;
+
+  // x-forwarded-proto can be "https" or "https, http" depending on proxy
+  const protoCandidate = forwardedProto ? forwardedProto.split(",")[0].trim() : "";
+  const proto =
+    protoCandidate ||
+    (host.includes("localhost") || host.startsWith("127.")
+      ? "http"
+      : url.protocol.replace(":", ""));
+
+  return `${proto}://${host}`;
+}
+
 export async function GET(request, { params }) {
   try {
     // Handle params - in Next.js 15+ it might be a Promise
@@ -53,7 +71,7 @@ export async function GET(request, { params }) {
     }
 
     // Generate the menu URL
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const appUrl = getOriginFromRequest(request);
     const menuUrl = `${appUrl}/menu/${shop.slug}`;
 
     // Generate styled QR code with brand colors
