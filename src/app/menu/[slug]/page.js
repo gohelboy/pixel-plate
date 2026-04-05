@@ -14,12 +14,12 @@ export async function generateMetadata({ params }) {
 
   if (!shop) {
     return {
-      title: 'Menu Not Found | pexelplate',
+      title: 'Menu Not Found | Digithela',
       description: 'The requested menu is not available.',
     }
   }
 
-  const title = `${shop.name} Menu | pexelplate`
+  const title = `${shop.name} Menu | Digithela`
   const description = shop.description || `Explore the delicious menu at ${shop.name}. View items, prices, and more.`
   const images = [shop.banner_url || shop.image_url].filter(Boolean)
 

@@ -1,94 +1,76 @@
-import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { uploadFile, deleteFile } from '@/lib/storage'
+import { NextResponse } from "next/server";
+import { requireAuthUser } from "@/lib/api/auth";
+import { MENU_IMAGES_BUCKET } from "@/lib/api/constants";
+import { fetchOwnedShop } from "@/lib/api/queries";
+import { replaceUploadedImage } from "@/lib/api/uploads";
+import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request) {
   try {
-    const supabase = await createClient()
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const supabase = await createClient();
+    const auth = await requireAuthUser(supabase);
+    if ("response" in auth) {
+      return auth.response;
     }
+    const { user } = auth;
 
-    const formData = await request.formData()
-    const file = formData.get('file')
-    const shopId = formData.get('shopId')
+    const formData = await request.formData();
+    const file = formData.get("file");
+    const shopId = formData.get("shopId");
 
     if (!file || !shopId) {
       return NextResponse.json(
-        { error: 'Missing file or shopId' },
-        { status: 400 }
-      )
+        { error: "Missing file or shopId" },
+        { status: 400 },
+      );
     }
 
-    // Verify shop ownership
-    const { data: shop, error: shopError } = await supabase
-      .from('shops')
-      .select('id, owner_id, banner_url')
-      .eq('id', shopId)
-      .eq('owner_id', user.id)
-      .single()
+    const { data: shop, error: shopError } = await fetchOwnedShop(
+      supabase,
+      user.id,
+      shopId,
+      "id, owner_id, banner_url",
+    );
 
     if (shopError || !shop) {
       return NextResponse.json(
-        { error: 'Shop not found or access denied' },
-        { status: 403 }
-      )
+        { error: "Shop not found or access denied" },
+        { status: 403 },
+      );
     }
 
-    // Delete old banner if exists
-    if (shop.banner_url) {
-      try {
-        const url = new URL(shop.banner_url)
-        const pathParts = url.pathname.split('/')
-        const publicIndex = pathParts.findIndex(part => part === 'public')
-        
-        if (publicIndex !== -1 && pathParts[publicIndex + 2]) {
-          const filePath = pathParts.slice(publicIndex + 2).join('/')
-          await deleteFile('menu-images', filePath)
-        }
-      } catch (deleteError) {
-        console.warn('Error deleting old banner:', deleteError)
-        // Continue with upload even if delete fails
-      }
-    }
+    const fileBuffer = await file.arrayBuffer();
+    const fileExtension = file.name.split(".").pop() || "jpg";
+    const fileName = `shops/${shopId}/banner-${Date.now()}.${fileExtension}`;
 
-    // Upload new banner
-    const fileBuffer = await file.arrayBuffer()
-    const fileExtension = file.name.split('.').pop() || 'jpg'
-    const fileName = `shops/${shopId}/banner-${Date.now()}.${fileExtension}`
+    const result = await replaceUploadedImage({
+      bucket: MENU_IMAGES_BUCKET,
+      storagePath: fileName,
+      fileBuffer,
+      previousPublicUrl: shop.banner_url,
+      persist: (imageUrl) =>
+        supabase
+          .from("shops")
+          .update({ banner_url: imageUrl })
+          .eq("id", shopId),
+    });
 
-    const { path: imagePath, url: imageUrl } = await uploadFile(
-      'menu-images',
-      fileName,
-      Buffer.from(fileBuffer)
-    )
-
-    // Update shop with new banner URL
-    const { error: updateError } = await supabase
-      .from('shops')
-      .update({ banner_url: imageUrl })
-      .eq('id', shopId)
-
-    if (updateError) {
-      console.error('Error updating shop:', updateError)
+    if (!result.ok) {
       return NextResponse.json(
-        { error: 'Failed to update shop banner' },
-        { status: 500 }
-      )
+        { error: "Failed to update shop banner" },
+        { status: 500 },
+      );
     }
 
     return NextResponse.json({
       success: true,
-      imageUrl,
-    })
+      imageUrl: result.imageUrl,
+    });
   } catch (error) {
-    console.error('Error in shop banner upload:', error)
+    console.error("Error in shop banner upload:", error);
     return NextResponse.json(
-      { error: error.message || 'Failed to upload banner' },
-      { status: 500 }
-    )
+      { error: error.message || "Failed to upload banner" },
+      { status: 500 },
+    );
   }
 }
-

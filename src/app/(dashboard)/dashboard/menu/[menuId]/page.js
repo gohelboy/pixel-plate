@@ -1,324 +1,361 @@
-'use client'
+"use client";
 
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
-import { formatPrice } from '@/lib/currency'
-import { createClient } from '@/lib/supabase/client'
-import { EmptyState } from '@/components/ui/empty-state'
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { formatPrice } from "@/lib/currency";
+import { getStorageObjectPathFromPublicUrl } from "@/lib/storage-path";
+import { createClient } from "@/lib/supabase/client";
 import {
+  ArrowLeft,
   Edit,
   Image as ImageIcon,
   Loader2,
+  Plus,
   Save,
   Trash2,
-  X,
-  ArrowLeft,
-  MoreHorizontal,
-  Check,
-  Plus
-} from 'lucide-react'
-import Link from 'next/link'
-import { useParams, useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
+} from "lucide-react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export default function MenuDetailPage() {
-  const router = useRouter()
-  const params = useParams()
-  const menuId = params.menuId
-  const [menuItems, setMenuItems] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [editingId, setEditingId] = useState(null)
-  const [isSaving, setIsSaving] = useState(false)
-  const [deletingId, setDeletingId] = useState(null)
-  const [uploadingId, setUploadingId] = useState(null)
-  const [tempItemId, setTempItemId] = useState(null)
-  const [isAddingItem, setIsAddingItem] = useState(false)
-  const [editForm, setEditForm] = useState({ name: '', description: '', price: '' })
-  const [shopCurrency, setShopCurrency] = useState('USD')
-  const supabase = createClient()
+  const router = useRouter();
+  const params = useParams();
+  const menuId = params.menuId;
+  const [menuItems, setMenuItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editingId, setEditingId] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [uploadingId, setUploadingId] = useState(null);
+  const [tempItemId, setTempItemId] = useState(null);
+  const [isAddingItem, setIsAddingItem] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    description: "",
+    price: "",
+  });
+  const [shopCurrency, setShopCurrency] = useState("USD");
+  const supabase = createClient();
 
   useEffect(() => {
     if (menuId) {
-      loadMenuItems()
+      loadMenuItems();
     }
-  }, [menuId])
+  }, [menuId]);
 
   const loadMenuItems = async () => {
     try {
       // First, get the menu to find the shop
       const { data: menuData, error: menuError } = await supabase
-        .from('menus')
-        .select('shop_id')
-        .eq('id', menuId)
-        .single()
+        .from("menus")
+        .select("shop_id")
+        .eq("id", menuId)
+        .single();
 
       if (menuError) {
-        console.error('Error loading menu:', menuError)
+        console.error("Error loading menu:", menuError);
       } else if (menuData) {
         // Get shop currency
         const { data: shopData } = await supabase
-          .from('shops')
-          .select('currency')
-          .eq('id', menuData.shop_id)
-          .single()
+          .from("shops")
+          .select("currency")
+          .eq("id", menuData.shop_id)
+          .single();
 
         if (shopData?.currency) {
-          setShopCurrency(shopData.currency)
+          setShopCurrency(shopData.currency);
         }
       }
 
       // Load menu items
       const { data, error } = await supabase
-        .from('menu_items')
-        .select('*')
-        .eq('menu_id', menuId)
-        .order('display_order', { ascending: true })
+        .from("menu_items")
+        .select("*")
+        .eq("menu_id", menuId)
+        .order("display_order", { ascending: true });
 
       if (error) {
-        console.error('Error loading menu items:', error)
-        toast.error('Failed to load menu items')
-        return
+        console.error("Error loading menu items:", error);
+        toast.error("Failed to load menu items");
+        return;
       }
 
-      setMenuItems(data || [])
+      setMenuItems(data || []);
     } catch (error) {
-      console.error('Error:', error)
-      toast.error('An error occurred')
+      console.error("Error:", error);
+      toast.error("An error occurred");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleEdit = (item) => {
-    setEditingId(item.id)
+    setEditingId(item.id);
     setEditForm({
       name: item.name,
-      description: item.description || '',
-      price: item.price ? item.price.toString() : '',
-    })
-  }
+      description: item.description || "",
+      price: item.price ? item.price.toString() : "",
+    });
+  };
 
   const handleCancelEdit = async (itemIdToCancel) => {
     // If this is a temporary row created by "Add New Item", remove it on cancel
     if (itemIdToCancel && tempItemId && itemIdToCancel === tempItemId) {
       try {
+        const cancelled = menuItems.find((it) => it.id === itemIdToCancel);
+        const path = getStorageObjectPathFromPublicUrl(
+          cancelled?.image_url,
+          "menu-images",
+        );
         const { error } = await supabase
-          .from('menu_items')
+          .from("menu_items")
           .delete()
-          .eq('id', itemIdToCancel)
+          .eq("id", itemIdToCancel);
 
-        if (error) throw error
+        if (error) throw error;
+
+        if (path) {
+          const { error: storageError } = await supabase.storage
+            .from("menu-images")
+            .remove([path]);
+          if (storageError) {
+            console.warn("Failed to delete temp item image:", storageError);
+          }
+        }
 
         // Keep UI consistent immediately
-        setMenuItems((prev) => prev.filter((it) => it.id !== itemIdToCancel))
+        setMenuItems((prev) => prev.filter((it) => it.id !== itemIdToCancel));
       } catch (error) {
-        console.error('Error cancelling temp menu item:', error)
-        toast.error('Failed to cancel adding item')
+        console.error("Error cancelling temp menu item:", error);
+        toast.error("Failed to cancel adding item");
       } finally {
-        setTempItemId(null)
+        setTempItemId(null);
       }
     }
 
-    setEditingId(null)
-    setEditForm({ name: '', description: '', price: '' })
-  }
+    setEditingId(null);
+    setEditForm({ name: "", description: "", price: "" });
+  };
 
   const handleAddNewItem = async () => {
-    if (!menuId || isAddingItem) return
+    if (!menuId || isAddingItem) return;
 
-    setIsAddingItem(true)
+    setIsAddingItem(true);
     try {
       const nextDisplayOrder =
         (menuItems || []).reduce((max, item) => {
-          const v = typeof item.display_order === 'number' ? item.display_order : 0
-          return Math.max(max, v)
-        }, 0) + 1
+          const v =
+            typeof item.display_order === "number" ? item.display_order : 0;
+          return Math.max(max, v);
+        }, 0) + 1;
 
       const { data: inserted, error } = await supabase
-        .from('menu_items')
+        .from("menu_items")
         .insert({
           menu_id: menuId,
-          name: 'New item',
+          name: "New item",
           description: null,
           price: null,
           is_active: true,
           display_order: nextDisplayOrder,
         })
-        .select('id, name, description, price')
-        .single()
+        .select("id, name, description, price")
+        .single();
 
-      if (error) throw error
+      if (error) throw error;
 
-      setTempItemId(inserted.id)
-      setEditingId(inserted.id)
+      setTempItemId(inserted.id);
+      setEditingId(inserted.id);
       setEditForm({
-        name: inserted.name || '',
-        description: inserted.description || '',
-        price: inserted.price ? inserted.price.toString() : '',
-      })
+        name: inserted.name || "",
+        description: inserted.description || "",
+        price: inserted.price ? inserted.price.toString() : "",
+      });
 
-      setMenuItems((prev) => [...prev, inserted])
+      setMenuItems((prev) => [...prev, inserted]);
     } catch (error) {
-      console.error('Error adding menu item:', error)
-      toast.error('Failed to add menu item')
+      console.error("Error adding menu item:", error);
+      toast.error("Failed to add menu item");
     } finally {
-      setIsAddingItem(false)
+      setIsAddingItem(false);
     }
-  }
+  };
 
   const handleSaveEdit = async (itemId) => {
-    setIsSaving(true)
+    setIsSaving(true);
     try {
       if (!editForm.name || editForm.name.trim().length === 0) {
-        toast.error('Item name is required')
-        return
+        toast.error("Item name is required");
+        return;
       }
 
       const updateData = {
         name: editForm.name.trim(),
         description: editForm.description || null,
         price: editForm.price ? parseFloat(editForm.price) : null,
-      }
+      };
 
       const { error } = await supabase
-        .from('menu_items')
+        .from("menu_items")
         .update(updateData)
-        .eq('id', itemId)
+        .eq("id", itemId);
 
-      if (error) throw error
+      if (error) throw error;
 
-      toast.success('Menu item updated successfully')
-      setEditingId(null)
-      if (tempItemId && itemId === tempItemId) setTempItemId(null)
-      loadMenuItems()
+      toast.success("Menu item updated successfully");
+      setEditingId(null);
+      if (tempItemId && itemId === tempItemId) setTempItemId(null);
+      loadMenuItems();
     } catch (error) {
-      console.error('Error updating item:', error)
-      toast.error('Failed to update menu item')
+      console.error("Error updating item:", error);
+      toast.error("Failed to update menu item");
     } finally {
-      setIsSaving(false)
+      setIsSaving(false);
     }
-  }
+  };
 
   const handleDelete = async (itemId) => {
-    if (!confirm('Are you sure you want to delete this menu item?')) {
-      return
+    if (!confirm("Are you sure you want to delete this menu item?")) {
+      return;
     }
 
-    setDeletingId(itemId)
+    setDeletingId(itemId);
     try {
+      const removed = menuItems.find((it) => it.id === itemId);
+      const path = getStorageObjectPathFromPublicUrl(
+        removed?.image_url,
+        "menu-images",
+      );
+
       const { error } = await supabase
-        .from('menu_items')
+        .from("menu_items")
         .delete()
-        .eq('id', itemId)
+        .eq("id", itemId);
 
-      if (error) throw error
+      if (error) throw error;
 
-      toast.success('Menu item deleted successfully')
-      loadMenuItems()
+      if (path) {
+        const { error: storageError } = await supabase.storage
+          .from("menu-images")
+          .remove([path]);
+        if (storageError) {
+          console.warn("Failed to delete item image:", storageError);
+        }
+      }
+
+      toast.success("Menu item deleted successfully");
+      loadMenuItems();
     } catch (error) {
-      console.error('Error deleting item:', error)
-      toast.error('Failed to delete menu item')
+      console.error("Error deleting item:", error);
+      toast.error("Failed to delete menu item");
     } finally {
-      setDeletingId(null)
+      setDeletingId(null);
     }
-  }
+  };
 
   const handleToggleActive = async (itemId, currentStatus) => {
     try {
       const { error } = await supabase
-        .from('menu_items')
+        .from("menu_items")
         .update({ is_active: !currentStatus })
-        .eq('id', itemId)
+        .eq("id", itemId);
 
-      if (error) throw error
+      if (error) throw error;
 
-      toast.success(`Item ${!currentStatus ? 'activated' : 'deactivated'}`)
-      loadMenuItems()
+      toast.success(`Item ${!currentStatus ? "activated" : "deactivated"}`);
+      loadMenuItems();
     } catch (error) {
-      console.error('Error toggling item:', error)
-      toast.error('Failed to update item status')
+      console.error("Error toggling item:", error);
+      toast.error("Failed to update item status");
     }
-  }
+  };
 
   const handleImageUpload = async (itemId, event) => {
-    const file = event.target.files?.[0]
+    const file = event.target.files?.[0];
 
-    if (!file) return
+    if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file')
-      event.target.value = ''
-      return
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      event.target.value = "";
+      return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      toast.error('File size must be less than 10MB')
-      event.target.value = ''
-      return
+      toast.error("File size must be less than 10MB");
+      event.target.value = "";
+      return;
     }
 
-    setUploadingId(itemId)
+    setUploadingId(itemId);
 
     try {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('itemId', itemId)
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("itemId", itemId);
 
-      const response = await fetch('/api/menu/item/upload-image', {
-        method: 'POST',
+      const response = await fetch("/api/menu/item/upload-image", {
+        method: "POST",
         body: formData,
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        toast.error(data.error || 'Failed to upload image')
-        return
+        toast.error(data.error || "Failed to upload image");
+        return;
       }
 
-      toast.success('Item image updated')
+      toast.success("Item image updated");
 
       setMenuItems((items) =>
         items.map((item) =>
           item.id === itemId
-            ? { ...item, image_url: data.imageUrl, image_type: 'uploaded' }
+            ? { ...item, image_url: data.imageUrl, image_type: "uploaded" }
             : item,
         ),
-      )
+      );
     } catch (error) {
-      console.error('Error uploading image:', error)
-      toast.error('Failed to upload image')
+      console.error("Error uploading image:", error);
+      toast.error("Failed to upload image");
     } finally {
-      setUploadingId(null)
-      event.target.value = ''
+      setUploadingId(null);
+      event.target.value = "";
     }
-  }
+  };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
       </div>
-    )
+    );
   }
 
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col gap-6">
-        <Link href="/dashboard/menu" className="inline-flex items-center text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors">
+        <Link
+          href="/dashboard/menu"
+          className="inline-flex items-center text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors"
+        >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Menus
         </Link>
-        
+
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Menu Items</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
+              Menu Items
+            </h1>
             <p className="text-zinc-500 dark:text-zinc-400 mt-1">
               Manage items for this menu
             </p>
@@ -328,8 +365,8 @@ export default function MenuDetailPage() {
             onClick={handleAddNewItem}
             disabled={isAddingItem}
           >
-             <Plus className="mr-2 h-4 w-4" />
-             {isAddingItem ? 'Adding…' : 'Add New Item'}
+            <Plus className="mr-2 h-4 w-4" />
+            {isAddingItem ? "Adding…" : "Add New Item"}
           </Button>
         </div>
       </div>
@@ -341,26 +378,27 @@ export default function MenuDetailPage() {
           description="This menu doesn't have any items yet. Add your first item to get started."
           iconClassName="text-zinc-400 bg-zinc-100 dark:bg-zinc-800"
           action={
-             <Button
-               className="mt-4 bg-orange-600 hover:bg-orange-700 text-white"
-               onClick={handleAddNewItem}
-               disabled={isAddingItem}
-             >
-               <Plus className="mr-2 h-4 w-4" />
-               {isAddingItem ? 'Adding…' : 'Add Item'}
-             </Button>
+            <Button
+              className="mt-4 bg-orange-600 hover:bg-orange-700 text-white"
+              onClick={handleAddNewItem}
+              disabled={isAddingItem}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              {isAddingItem ? "Adding…" : "Add Item"}
+            </Button>
           }
         />
       ) : (
         <div className="grid grid-cols-1 gap-4">
           {menuItems.map((item) => (
-            <Card 
-              key={item.id} 
+            <Card
+              key={item.id}
               className={`
                 group relative overflow-hidden transition-all
-                ${item.is_active 
-                  ? 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-orange-300 dark:hover:border-orange-800' 
-                  : 'bg-zinc-50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 opacity-75'
+                ${
+                  item.is_active
+                    ? "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-orange-300 dark:hover:border-orange-800"
+                    : "bg-zinc-50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 opacity-75"
                 }
               `}
             >
@@ -369,35 +407,58 @@ export default function MenuDetailPage() {
                   <div className="grid gap-4">
                     <div className="grid sm:grid-cols-3 gap-4">
                       <div className="sm:col-span-2">
-                        <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">Item Name</Label>
+                        <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">
+                          Item Name
+                        </Label>
                         <Input
                           value={editForm.name}
-                          onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                          onChange={(e) =>
+                            setEditForm({
+                              ...editForm,
+                              name: e.target.value,
+                            })
+                          }
                           className="bg-white dark:bg-zinc-950"
                           placeholder="e.g. Classic Burger"
                         />
                       </div>
                       <div>
-                        <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">Price</Label>
+                        <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">
+                          Price
+                        </Label>
                         <div className="relative">
-                          <span className="absolute left-3 top-2.5 text-zinc-400 text-sm">$</span>
+                          <span className="absolute left-3 top-2.5 text-zinc-400 text-sm">
+                            $
+                          </span>
                           <Input
                             type="number"
                             step="0.01"
                             value={editForm.price}
-                            onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                price: e.target.value,
+                              })
+                            }
                             placeholder="0.00"
                             className="pl-7 bg-white dark:bg-zinc-950"
                           />
                         </div>
                       </div>
                     </div>
-                    
+
                     <div>
-                      <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">Description</Label>
+                      <Label className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 block">
+                        Description
+                      </Label>
                       <Textarea
                         value={editForm.description}
-                        onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            description: e.target.value,
+                          })
+                        }
                         rows={2}
                         className="bg-white dark:bg-zinc-950 resize-none"
                         placeholder="Describe the item..."
@@ -429,104 +490,110 @@ export default function MenuDetailPage() {
               ) : (
                 <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-6">
                   {/* Image Section */}
-                   <div className="shrink-0 flex flex-col items-center gap-2">
-                      {item.image_url ? (
-                        <img
-                          src={item.image_url}
-                          alt={item.name}
-                          className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg object-cover border border-zinc-100 dark:border-zinc-800 shadow-sm"
-                        />
-                      ) : (
-                        <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-300 dark:text-zinc-600">
-                          <ImageIcon className="h-8 w-8" />
-                        </div>
-                      )}
-                      <input
-                        id={`item-image-${item.id}`}
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(event) => handleImageUpload(item.id, event)}
+                  <div className="shrink-0 flex flex-col items-center gap-2">
+                    {item.image_url ? (
+                      <img
+                        src={item.image_url}
+                        alt={item.name}
+                        className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg object-cover border border-zinc-100 dark:border-zinc-800 shadow-sm"
                       />
-                      <Button
-                        type="button"
-                        size="xs"
-                        variant="outline"
-                        className="h-7 px-2 text-xs"
-                        onClick={() =>
-                          document
-                            .getElementById(`item-image-${item.id}`)
-                            ?.click()
-                        }
-                        disabled={uploadingId === item.id}
-                      >
-                        {uploadingId === item.id ? (
-                          <>
-                            <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-                            Uploading...
-                          </>
-                        ) : (
-                          <>
-                            <ImageIcon className="mr-1.5 h-3 w-3" />
-                            {item.image_url ? 'Change image' : 'Upload image'}
-                          </>
-                        )}
-                      </Button>
-                   </div>
+                    ) : (
+                      <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-300 dark:text-zinc-600">
+                        <ImageIcon className="h-8 w-8" />
+                      </div>
+                    )}
+                    <input
+                      id={`item-image-${item.id}`}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(event) => handleImageUpload(item.id, event)}
+                    />
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      className="h-7 px-2 text-xs"
+                      onClick={() =>
+                        document
+                          .getElementById(`item-image-${item.id}`)
+                          ?.click()
+                      }
+                      disabled={uploadingId === item.id}
+                    >
+                      {uploadingId === item.id ? (
+                        <>
+                          <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
+                          Uploading...
+                        </>
+                      ) : (
+                        <>
+                          <ImageIcon className="mr-1.5 h-3 w-3" />
+                          {item.image_url ? "Change image" : "Upload image"}
+                        </>
+                      )}
+                    </Button>
+                  </div>
 
-                   {/* Content Section */}
-                   <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                           <h3 className="font-semibold text-lg text-zinc-900 dark:text-white group-hover:text-orange-600 transition-colors">
-                            {item.name}
-                          </h3>
-                          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
-                            {item.description || 'No description provided.'}
-                          </p>
-                        </div>
-                        <div className="text-right shrink-0">
-                           <span className="block text-lg font-bold text-zinc-900 dark:text-white">
-                              {item.price ? formatPrice(item.price, shopCurrency) : '-'}
-                           </span>
+                  {/* Content Section */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="font-semibold text-lg text-zinc-900 dark:text-white group-hover:text-orange-600 transition-colors">
+                          {item.name}
+                        </h3>
+                        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+                          {item.description || "No description provided."}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="block text-lg font-bold text-zinc-900 dark:text-white">
+                          {item.price
+                            ? formatPrice(item.price, shopCurrency)
+                            : "-"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            checked={item.is_active}
+                            onCheckedChange={() =>
+                              handleToggleActive(item.id, item.is_active)
+                            }
+                            className="scale-75 data-[state=checked]:bg-green-500"
+                          />
+                          <span
+                            className={`text-xs font-medium ${item.is_active ? "text-green-600 dark:text-green-400" : "text-zinc-400"}`}
+                          >
+                            {item.is_active ? "Visible" : "Hidden"}
+                          </span>
                         </div>
                       </div>
-                      
-                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                         <div className="flex items-center gap-3">
-                           <div className="flex items-center gap-2">
-                            <Switch
-                              checked={item.is_active}
-                              onCheckedChange={() => handleToggleActive(item.id, item.is_active)}
-                              className="scale-75 data-[state=checked]:bg-green-500"
-                            />
-                            <span className={`text-xs font-medium ${item.is_active ? 'text-green-600 dark:text-green-400' : 'text-zinc-400'}`}>
-                              {item.is_active ? 'Visible' : 'Hidden'}
-                            </span>
-                          </div>
-                         </div>
 
-                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleEdit(item)}
-                              className="h-8 w-8 p-0 hover:bg-orange-50 hover:text-orange-600 dark:hover:bg-orange-900/20 dark:hover:text-orange-400"
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleDelete(item.id)}
-                              className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
-                              isLoading={deletingId === item.id}
-                            >
-                              {!deletingId && <Trash2 className="h-4 w-4" />}
-                            </Button>
-                         </div>
+                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleEdit(item)}
+                          className="h-8 w-8 p-0 hover:bg-orange-50 hover:text-orange-600 dark:hover:bg-orange-900/20 dark:hover:text-orange-400"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleDelete(item.id)}
+                          className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
+                          isLoading={deletingId === item.id}
+                        >
+                          {!deletingId && <Trash2 className="h-4 w-4" />}
+                        </Button>
                       </div>
-                   </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </Card>
@@ -534,5 +601,5 @@ export default function MenuDetailPage() {
         </div>
       )}
     </div>
-  )
+  );
 }

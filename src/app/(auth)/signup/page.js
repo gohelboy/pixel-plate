@@ -1,5 +1,14 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import * as z from "zod";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -10,22 +19,6 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  ArrowRight,
-  Loader2,
-  Lock,
-  Mail,
-  Menu,
-  Eye,
-  EyeOff,
-} from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import * as z from "zod";
 
 const signupSchema = z
   .object({
@@ -96,7 +89,7 @@ export default function SignupPage() {
       }
 
       toast.success(
-        "Account created! Please check your email to verify your account."
+        "Account created! Please check your email to verify your account.",
       );
       router.push("/login");
     } catch (error) {
@@ -126,11 +119,11 @@ export default function SignupPage() {
       {/* Logo and Branding */}
       <div className="flex flex-col items-center gap-3 mb-8">
         <Link href="/" className="flex items-center gap-2 group">
-          <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg">
-            <Menu className="h-6 w-6 text-white" />
-          </div>
+          <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-orange-100 transition-transform group-hover:scale-110 dark:bg-zinc-900 dark:ring-orange-900/40">
+            <BrandLogo size={48} className="rounded-lg" priority />
+          </span>
           <span className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">
-            pexelplate
+            Digithela
           </span>
         </Link>
       </div>
@@ -194,11 +187,9 @@ export default function SignupPage() {
                       onClick={() => setShowPassword(!showPassword)}
                       tabIndex={-1}
                     >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4 text-zinc-500" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-zinc-500" />
-                      )}
+                      {showPassword
+                        ? <EyeOff className="h-4 w-4 text-zinc-500" />
+                        : <Eye className="h-4 w-4 text-zinc-500" />}
                     </Button>
                   </div>
                   <FormMessage />
@@ -236,11 +227,9 @@ export default function SignupPage() {
                       }
                       tabIndex={-1}
                     >
-                      {showConfirmPassword ? (
-                        <EyeOff className="h-4 w-4 text-zinc-500" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-zinc-500" />
-                      )}
+                      {showConfirmPassword
+                        ? <EyeOff className="h-4 w-4 text-zinc-500" />
+                        : <Eye className="h-4 w-4 text-zinc-500" />}
                     </Button>
                   </div>
                   <FormMessage />
@@ -253,17 +242,15 @@ export default function SignupPage() {
               className="w-full h-11 bg-orange-500 hover:bg-orange-600 text-white font-medium shadow-md hover:shadow-lg transition-all group"
               disabled={isLoading}
             >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Creating account...
-                </>
-              ) : (
-                <>
-                  Create account
-                  <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </>
-              )}
+              {isLoading
+                ? <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Creating account...
+                  </>
+                : <>
+                    Create account
+                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                  </>}
             </Button>
           </form>
         </Form>

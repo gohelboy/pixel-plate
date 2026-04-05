@@ -1,8 +1,9 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Menu, Home, ArrowLeft, Search } from 'lucide-react'
+import { ArrowLeft, Home, Search } from "lucide-react";
+import Link from "next/link";
+import { BrandLogo } from "@/components/brand/brand-logo";
+import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -17,10 +18,12 @@ export default function NotFound() {
         {/* Logo */}
         <div className="flex flex-col items-center gap-3 mb-8">
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg">
-              <Menu className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">pexelplate</span>
+            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-orange-100 transition-transform group-hover:scale-110 dark:bg-zinc-900 dark:ring-orange-900/40">
+              <BrandLogo size={48} className="rounded-lg" priority />
+            </span>
+            <span className="text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">
+              Digithela
+            </span>
           </Link>
         </div>
 
@@ -34,15 +37,16 @@ export default function NotFound() {
               Page Not Found
             </h2>
             <p className="text-lg sm:text-xl text-[#4A4A4A] dark:text-[#D4D4D4] max-w-md mx-auto">
-              Oops! The page you're looking for doesn't exist. It might have been moved or deleted.
+              Oops! The page you're looking for doesn't exist. It might have
+              been moved or deleted.
             </p>
           </div>
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
             <Link href="/">
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white shadow-md hover:shadow-lg group"
               >
                 <Home className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
@@ -50,8 +54,8 @@ export default function NotFound() {
               </Button>
             </Link>
             <Link href="/shops">
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 variant="outline"
                 className="w-full sm:w-auto border-2 border-[#2C2C2C] dark:border-[#FAF8F3] text-[#2C2C2C] dark:text-[#FAF8F3] hover:bg-[#2C2C2C] hover:text-[#FAF8F3] dark:hover:bg-[#FAF8F3] dark:hover:text-[#2C2C2C] bg-transparent"
               >
@@ -59,8 +63,8 @@ export default function NotFound() {
                 Browse Shops
               </Button>
             </Link>
-            <Button 
-              size="lg" 
+            <Button
+              size="lg"
               variant="ghost"
               onClick={() => window.history.back()}
               className="w-full sm:w-auto text-[#4A4A4A] dark:text-[#D4D4D4] hover:text-orange-600 dark:hover:text-orange-500"
@@ -76,26 +80,26 @@ export default function NotFound() {
               You might be looking for:
             </p>
             <div className="flex flex-wrap justify-center gap-4">
-              <Link 
-                href="/" 
+              <Link
+                href="/"
                 className="text-sm text-orange-600 dark:text-orange-500 hover:text-orange-700 dark:hover:text-orange-400 transition-colors"
               >
                 Home
               </Link>
-              <Link 
-                href="/shops" 
+              <Link
+                href="/shops"
                 className="text-sm text-orange-600 dark:text-orange-500 hover:text-orange-700 dark:hover:text-orange-400 transition-colors"
               >
                 Browse Shops
               </Link>
-              <Link 
-                href="/login" 
+              <Link
+                href="/login"
                 className="text-sm text-orange-600 dark:text-orange-500 hover:text-orange-700 dark:hover:text-orange-400 transition-colors"
               >
                 Sign In
               </Link>
-              <Link 
-                href="/signup" 
+              <Link
+                href="/signup"
                 className="text-sm text-orange-600 dark:text-orange-500 hover:text-orange-700 dark:hover:text-orange-400 transition-colors"
               >
                 Sign Up
@@ -105,5 +109,5 @@ export default function NotFound() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -173,7 +173,7 @@ export default function QRCodePage() {
       ctx.font =
         'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.textAlign = "center";
-      ctx.fillText("pexelplate", size / 2, size - 20);
+      ctx.fillText("Digithela", size / 2, size - 20);
 
       canvas.toBlob((blob) => {
         const url = URL.createObjectURL(blob);
@@ -297,7 +297,7 @@ export default function QRCodePage() {
       ctx.font =
         'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
       ctx.textAlign = "center";
-      ctx.fillText("pexelplate", size / 2, size - 20);
+      ctx.fillText("Digithela", size / 2, size - 20);
 
       const printImageDataUrl = canvas.toDataURL("image/png");
 
@@ -409,7 +409,7 @@ export default function QRCodePage() {
                 </div>
               </div>
               <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-white dark:bg-zinc-900 px-4 py-1 rounded-full shadow-md border border-zinc-100 dark:border-zinc-800 text-xs font-bold text-orange-600 tracking-wide">
-                pexelplate
+                Digithela
               </div>
             </div>
           ) : (

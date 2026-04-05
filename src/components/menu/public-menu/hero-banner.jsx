@@ -1,0 +1,31 @@
+import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
+
+export function PublicMenuHeroBanner({ shopName, bannerUrl }) {
+  return (
+    <div className="relative h-[300px] sm:h-[400px] w-full overflow-hidden z-10">
+      {bannerUrl ? (
+        <img
+          src={bannerUrl}
+          alt={`${shopName} banner`}
+          width={1200}
+          height={500}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <div className="w-full h-full bg-linear-to-br from-orange-100 to-orange-200 dark:from-zinc-800 dark:to-zinc-900" />
+      )}
+      <div className="absolute inset-0 bg-linear-to-t from-[#FAF8F3] dark:from-[#0A0A0A] via-transparent to-transparent opacity-90" />
+
+      <Link
+        href="/shops"
+        aria-label="Back to shops"
+        className="absolute top-6 left-6 z-20"
+      >
+        <div className="h-10 w-10 rounded-full bg-white/20 backdrop-blur-md border border-white/20 flex items-center justify-center text-white hover:bg-white/30 transition-transform hover:scale-105 shadow-lg">
+          <ChevronLeft className="h-6 w-6" />
+        </div>
+      </Link>
+    </div>
+  );
+}

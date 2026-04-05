@@ -1,4 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
+import { getStorageObjectPathFromPublicUrl } from "@/lib/storage-path";
+import { createClient } from "@/lib/supabase/server";
 
 /**
  * Upload a file to Supabase Storage
@@ -8,25 +9,25 @@ import { createClient } from '@/lib/supabase/server'
  * @returns {Promise<{path: string, url: string}>}
  */
 export async function uploadFile(bucket, path, file) {
-  const supabase = await createClient()
-  
+  const supabase = await createClient();
+
   const { data, error } = await supabase.storage
     .from(bucket)
     .upload(path, file, {
-      cacheControl: '3600',
+      cacheControl: "3600",
       upsert: false,
-    })
+    });
 
   if (error) {
-    console.error('Storage upload error:', error)
-    throw error
+    console.error("Storage upload error:", error);
+    throw error;
   }
 
-  const { data: { publicUrl } } = supabase.storage
-    .from(bucket)
-    .getPublicUrl(data.path)
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(bucket).getPublicUrl(data.path);
 
-  return { path: data.path, url: publicUrl }
+  return { path: data.path, url: publicUrl };
 }
 
 /**
@@ -35,15 +36,31 @@ export async function uploadFile(bucket, path, file) {
  * @param {string} path - The path of the file to delete
  */
 export async function deleteFile(bucket, path) {
-  const supabase = await createClient()
-  
-  const { error } = await supabase.storage
-    .from(bucket)
-    .remove([path])
+  const supabase = await createClient();
+
+  const { error } = await supabase.storage.from(bucket).remove([path]);
 
   if (error) {
-    console.error('Storage delete error:', error)
-    throw error
+    console.error("Storage delete error:", error);
+    throw error;
+  }
+}
+
+/**
+ * Delete an object given its public URL (same bucket layout as uploads).
+ * Best-effort: logs and ignores delete errors (e.g. old file already removed).
+ * No-op if URL is missing or not a matching Supabase public URL.
+ * @param {string} bucket
+ * @param {string|null|undefined} publicUrl
+ */
+export async function deleteFileByPublicUrl(bucket, publicUrl) {
+  if (!publicUrl) return;
+  const path = getStorageObjectPathFromPublicUrl(publicUrl, bucket);
+  if (!path) return;
+  try {
+    await deleteFile(bucket, path);
+  } catch (e) {
+    console.warn("deleteFileByPublicUrl failed:", e);
   }
 }
 
@@ -54,12 +71,11 @@ export async function deleteFile(bucket, path) {
  * @returns {string} Public URL
  */
 export async function getPublicUrl(bucket, path) {
-  const supabase = await createClient()
-  
-  const { data: { publicUrl } } = supabase.storage
-    .from(bucket)
-    .getPublicUrl(path)
+  const supabase = await createClient();
 
-  return publicUrl
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from(bucket).getPublicUrl(path);
+
+  return publicUrl;
 }
-

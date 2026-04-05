@@ -1,18 +1,16 @@
 import { NextResponse } from "next/server";
+import { requireAuthUser } from "@/lib/api/auth";
+import { MENU_IMAGES_BUCKET } from "@/lib/api/constants";
+import { fetchMenuItemById } from "@/lib/api/queries";
+import { replaceUploadedImage } from "@/lib/api/uploads";
 import { createClient } from "@/lib/supabase/server";
-import { uploadFile, deleteFile } from "@/lib/storage";
 
 export async function POST(request) {
   try {
     const supabase = await createClient();
-
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const auth = await requireAuthUser(supabase);
+    if ("response" in auth) {
+      return auth.response;
     }
 
     const formData = await request.formData();
@@ -26,15 +24,11 @@ export async function POST(request) {
       );
     }
 
-    // Fetch menu item (RLS ensures ownership via auth.uid())
-    const {
-      data: menuItem,
-      error: itemError,
-    } = await supabase
-      .from("menu_items")
-      .select("id, menu_id, image_url")
-      .eq("id", itemId)
-      .single();
+    const { data: menuItem, error: itemError } = await fetchMenuItemById(
+      supabase,
+      itemId,
+      "id, menu_id, image_url",
+    );
 
     if (itemError || !menuItem) {
       return NextResponse.json(
@@ -43,42 +37,23 @@ export async function POST(request) {
       );
     }
 
-    // Delete old image if exists
-    if (menuItem.image_url) {
-      try {
-        const url = new URL(menuItem.image_url);
-        const pathParts = url.pathname.split("/");
-        const publicIndex = pathParts.findIndex((part) => part === "public");
-
-        if (publicIndex !== -1 && pathParts[publicIndex + 2]) {
-          const filePath = pathParts.slice(publicIndex + 2).join("/");
-          await deleteFile("menu-images", filePath);
-        }
-      } catch (deleteError) {
-        console.warn("Error deleting old item image:", deleteError);
-        // Continue with upload even if delete fails
-      }
-    }
-
-    // Upload new image
     const fileBuffer = await file.arrayBuffer();
     const fileExtension = file.name.split(".").pop() || "jpg";
     const fileName = `items/${menuItem.menu_id}/${menuItem.id}-${Date.now()}.${fileExtension}`;
 
-    const { url: imageUrl } = await uploadFile(
-      "menu-images",
-      fileName,
-      Buffer.from(fileBuffer),
-    );
+    const result = await replaceUploadedImage({
+      bucket: MENU_IMAGES_BUCKET,
+      storagePath: fileName,
+      fileBuffer,
+      previousPublicUrl: menuItem.image_url,
+      persist: (imageUrl) =>
+        supabase
+          .from("menu_items")
+          .update({ image_url: imageUrl, image_type: "uploaded" })
+          .eq("id", menuItem.id),
+    });
 
-    // Update menu item with new image URL
-    const { error: updateError } = await supabase
-      .from("menu_items")
-      .update({ image_url: imageUrl, image_type: "uploaded" })
-      .eq("id", menuItem.id);
-
-    if (updateError) {
-      console.error("Error updating menu item:", updateError);
+    if (!result.ok) {
       return NextResponse.json(
         { error: "Failed to update menu item image" },
         { status: 500 },
@@ -87,7 +62,7 @@ export async function POST(request) {
 
     return NextResponse.json({
       success: true,
-      imageUrl,
+      imageUrl: result.imageUrl,
     });
   } catch (error) {
     console.error("Error in menu item image upload:", error);
@@ -97,4 +72,3 @@ export async function POST(request) {
     );
   }
 }
-

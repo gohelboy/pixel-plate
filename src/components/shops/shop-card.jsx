@@ -110,30 +110,6 @@ export function ShopCard({ shop, index }) {
               </div>
             )}
           </div>
-
-          {/* CTA Button - Modern & Clear */}
-          <div className="mt-auto pt-4 border-t border-orange-200/50 dark:border-orange-900/30">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-orange-600 dark:text-orange-500 group-hover:text-orange-700 dark:group-hover:text-orange-400 transition-colors">
-                View Menu
-              </span>
-              <div className="w-8 h-8 rounded-full bg-orange-100 dark:bg-orange-950/30 flex items-center justify-center group-hover:bg-orange-200 dark:group-hover:bg-orange-900/50 transition-colors">
-                <svg
-                  className="w-4 h-4 text-orange-600 dark:text-orange-500 transform group-hover:translate-x-1 transition-transform"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
         </div>
       </Card>
     </div>
