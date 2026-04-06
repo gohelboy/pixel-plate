@@ -67,7 +67,15 @@ export function HomeFooter() {
             <Link href="/" className="hover:text-orange-500 transition-colors">
               Digithela
             </Link>
-            . All rights reserved.
+            . All rights reserved{" "}
+            <a
+              href="https://dwarkesh.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold hover:text-orange-500 transition-colors"
+            >
+              @gohelboy
+            </a>
           </p>
         </div>
       </div>
