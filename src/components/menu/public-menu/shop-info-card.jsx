@@ -1,4 +1,5 @@
 import { MapPin, Phone, Store } from "lucide-react";
+import { mapsSearchUrl } from "@/lib/maps-links";
 
 export function PublicMenuShopInfoCard({ shop }) {
   const description =
@@ -39,10 +40,16 @@ export function PublicMenuShopInfoCard({ shop }) {
 
           <div className="hidden sm:flex flex-wrap items-center justify-start gap-3">
             {shop.address && (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-sm text-orange-700 dark:text-orange-400">
-                <MapPin className="h-4 w-4" />
+              <a
+                href={mapsSearchUrl(shop.address)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open address in Maps"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-sm text-orange-700 dark:text-orange-400 hover:bg-orange-100/80 dark:hover:bg-orange-900/35 transition-colors"
+              >
+                <MapPin className="h-4 w-4 shrink-0" />
                 <span>{shop.address}</span>
-              </div>
+              </a>
             )}
             {shop.phone && (
               <a
@@ -59,10 +66,16 @@ export function PublicMenuShopInfoCard({ shop }) {
 
       <div className="flex sm:hidden flex-wrap items-center gap-2 mt-4">
         {shop.address && (
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-xs text-orange-700 dark:text-orange-400 max-w-full truncate">
+          <a
+            href={mapsSearchUrl(shop.address)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open address in Maps"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-xs text-orange-700 dark:text-orange-400 max-w-full min-w-0 hover:bg-orange-100/80 dark:hover:bg-orange-900/35 transition-colors"
+          >
             <MapPin className="h-3 w-3 shrink-0" />
             <span className="truncate">{shop.address}</span>
-          </div>
+          </a>
         )}
         {shop.phone && (
           <a

@@ -1,9 +1,10 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
-import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { MapPin, Phone, Store, Utensils } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Card } from "@/components/ui/card";
+import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
+import { mapsSearchUrl } from "@/lib/maps-links";
 
 export function ShopCard({ shop, index }) {
   const [ref, isVisible] = useIntersectionObserver();
@@ -94,12 +95,19 @@ export function ShopCard({ shop, index }) {
           {/* Info Pills - Modern Badge Style */}
           <div className="flex flex-wrap items-center gap-2 mb-4">
             {shop.address && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50">
+              <a
+                href={mapsSearchUrl(shop.address)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open address in Maps"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50 hover:bg-orange-100/80 dark:hover:bg-orange-950/50 hover:border-orange-300 dark:hover:border-orange-800/60 transition-colors max-w-[min(100%,14rem)]"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <MapPin className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
-                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate max-w-[140px]">
+                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate">
                   {shop.address}
                 </span>
-              </div>
+              </a>
             )}
             {shop.phone && (
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50">

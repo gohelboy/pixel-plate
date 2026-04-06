@@ -10,6 +10,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { AddressAutocompleteInput } from "@/components/address/address-autocomplete-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -784,12 +785,13 @@ export default function ShopPage() {
                         <MapPin className="h-4 w-4 text-orange-600 dark:text-orange-500" />
                         Address
                       </FormLabel>
-                      <Input
-                        placeholder="123 Main St, City, State"
-                        {...field}
+                      <AddressAutocompleteInput
+                        field={field}
                         disabled={isLoading}
+                        placeholder="Start typing to search for an address"
                         className="text-[#2C2C2C] dark:text-[#FAF8F3]"
                       />
+
                       <FormMessage />
                     </FormItem>
                   )}
