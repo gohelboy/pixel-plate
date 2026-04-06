@@ -1,4 +1,5 @@
-import { MapPin, Phone, Store } from "lucide-react";
+import { Instagram, MapPin, Phone, Store } from "lucide-react";
+import { instagramProfileUrl } from "@/lib/instagram";
 import { mapsSearchUrl } from "@/lib/maps-links";
 
 export function PublicMenuShopInfoCard({ shop }) {
@@ -60,6 +61,17 @@ export function PublicMenuShopInfoCard({ shop }) {
                 <span>{shop.phone}</span>
               </a>
             )}
+            {shop.instagram_handle && (
+              <a
+                href={instagramProfileUrl(shop.instagram_handle)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-sm text-orange-700 dark:text-orange-400 hover:bg-orange-100/80 dark:hover:bg-orange-900/35 transition-colors"
+              >
+                <Instagram className="h-4 w-4 shrink-0" />
+                <span>@{shop.instagram_handle}</span>
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -84,6 +96,17 @@ export function PublicMenuShopInfoCard({ shop }) {
           >
             <Phone className="h-3 w-3 shrink-0" />
             <span>{shop.phone}</span>
+          </a>
+        )}
+        {shop.instagram_handle && (
+          <a
+            href={instagramProfileUrl(shop.instagram_handle)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-xs text-orange-700 dark:text-orange-400 max-w-full min-w-0 hover:bg-orange-100/80 dark:hover:bg-orange-900/35 transition-colors"
+          >
+            <Instagram className="h-3 w-3 shrink-0" />
+            <span className="truncate">@{shop.instagram_handle}</span>
           </a>
         )}
       </div>

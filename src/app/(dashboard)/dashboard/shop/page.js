@@ -1,28 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { CopyButton } from "@/components/ui/copy-button";
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { AddressAutocompleteInput } from "@/components/address/address-autocomplete-input";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { generateSlug } from "@/lib/slug";
-import { createClient } from "@/lib/supabase/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertCircle,
@@ -31,6 +8,7 @@ import {
   FileText,
   Globe,
   Image as ImageIcon,
+  Instagram,
   Loader2,
   MapPin,
   Phone,
@@ -43,6 +21,30 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
+import { AddressAutocompleteInput } from "@/components/address/address-autocomplete-input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { CopyButton } from "@/components/ui/copy-button";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { normalizeInstagramHandle } from "@/lib/instagram";
+import { generateSlug } from "@/lib/slug";
+import { createClient } from "@/lib/supabase/client";
 
 const shopSchema = z.object({
   name: z.string().min(1, "Shop name is required"),
@@ -52,6 +54,19 @@ const shopSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug format"),
   address: z.string().optional(),
   phone: z.string().optional(),
+  instagram_handle: z
+    .string()
+    .optional()
+    .refine(
+      (val) => {
+        const n = normalizeInstagramHandle(val ?? "");
+        return n === "" || /^[a-zA-Z0-9._]{1,30}$/.test(n);
+      },
+      {
+        message:
+          "Use a valid Instagram username (letters, numbers, . and _, max 30)",
+      },
+    ),
   description: z.string().optional(),
   currency: z.string().min(1, "Currency is required"),
 });
@@ -102,6 +117,7 @@ export default function ShopPage() {
       slug: "",
       address: "",
       phone: "",
+      instagram_handle: "",
       description: "",
       currency: "USD",
     },
@@ -140,6 +156,7 @@ export default function ShopPage() {
           slug: data.slug,
           address: data.address || "",
           phone: data.phone || "",
+          instagram_handle: data.instagram_handle || "",
           description: data.description || "",
           currency: data.currency || "USD",
         });
@@ -368,6 +385,8 @@ export default function ShopPage() {
         return;
       }
 
+      const ig = normalizeInstagramHandle(data.instagram_handle);
+
       if (shop) {
         const { error } = await supabase
           .from("shops")
@@ -376,6 +395,7 @@ export default function ShopPage() {
             slug: data.slug,
             address: data.address || null,
             phone: data.phone || null,
+            instagram_handle: ig || null,
             description: data.description || null,
             currency: data.currency || "USD",
           })
@@ -399,6 +419,7 @@ export default function ShopPage() {
           slug: data.slug,
           address: data.address || null,
           phone: data.phone || null,
+          instagram_handle: ig || null,
           description: data.description || null,
           currency: data.currency || "USD",
         });
@@ -547,34 +568,32 @@ export default function ShopPage() {
                   </span>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4 items-start">
-                  {imagePreview ? (
-                    <div className="relative group shrink-0">
-                      <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
-                        <img
-                          src={imagePreview}
-                          alt="Shop logo preview"
-                          className="w-full h-full object-cover"
-                        />
+                  {imagePreview
+                    ? <div className="relative group shrink-0">
+                        <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
+                          <img
+                            src={imagePreview}
+                            alt="Shop logo preview"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleRemoveImage}
+                          className="absolute -top-2 -right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          title="Remove logo"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleRemoveImage}
-                        className="absolute -top-2 -right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                        title="Remove logo"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="w-32 h-32 sm:w-40 sm:h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
-                      <div className="text-center">
-                        <ImageIcon className="h-8 w-8 text-orange-400 dark:text-orange-500 mx-auto mb-1" />
-                        <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                          No logo
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                    : <div className="w-32 h-32 sm:w-40 sm:h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
+                        <div className="text-center">
+                          <ImageIcon className="h-8 w-8 text-orange-400 dark:text-orange-500 mx-auto mb-1" />
+                          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
+                            No logo
+                          </p>
+                        </div>
+                      </div>}
                   <div className="flex-1 space-y-3 min-w-0">
                     <div className="flex flex-col sm:flex-row gap-2">
                       <Label
@@ -632,32 +651,30 @@ export default function ShopPage() {
                   </span>
                 </div>
                 <div className="space-y-3">
-                  {bannerPreview ? (
-                    <div className="relative group w-full rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
-                      <img
-                        src={bannerPreview}
-                        alt="Shop banner preview"
-                        className="w-full h-48 sm:h-64 object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={handleRemoveBanner}
-                        className="absolute top-3 right-3 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                        title="Remove banner"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="w-full h-48 sm:h-64 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10">
-                      <div className="text-center">
-                        <ImageIcon className="h-12 w-12 text-orange-400 dark:text-orange-500 mx-auto mb-2" />
-                        <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3]">
-                          No banner image
-                        </p>
+                  {bannerPreview
+                    ? <div className="relative group w-full rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
+                        <img
+                          src={bannerPreview}
+                          alt="Shop banner preview"
+                          className="w-full h-48 sm:h-64 object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleRemoveBanner}
+                          className="absolute top-3 right-3 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          title="Remove banner"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
                       </div>
-                    </div>
-                  )}
+                    : <div className="w-full h-48 sm:h-64 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10">
+                        <div className="text-center">
+                          <ImageIcon className="h-12 w-12 text-orange-400 dark:text-orange-500 mx-auto mb-2" />
+                          <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3]">
+                            No banner image
+                          </p>
+                        </div>
+                      </div>}
                   <div className="flex flex-col sm:flex-row gap-2">
                     <Label
                       htmlFor="shop-banner-input"
@@ -820,6 +837,35 @@ export default function ShopPage() {
 
               <FormField
                 control={form.control}
+                name="instagram_handle"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2">
+                      <Instagram className="h-4 w-4 text-orange-600 dark:text-orange-500" />
+                      Instagram
+                    </FormLabel>
+                    <div className="flex min-w-0 rounded-md shadow-xs">
+                      <span className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+                        @
+                      </span>
+                      <Input
+                        placeholder="yourshop"
+                        {...field}
+                        disabled={isLoading}
+                        className="min-w-0 flex-1 rounded-l-none text-[#2C2C2C] dark:text-[#FAF8F3]"
+                        autoComplete="off"
+                      />
+                    </div>
+                    <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
+                      Optional. Shown on your public menu and shop listing.
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="description"
                 render={({ field }) => (
                   <FormItem>
@@ -908,17 +954,15 @@ export default function ShopPage() {
                 className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white shadow-lg hover:shadow-xl transition-all"
               >
                 {!isLoading &&
-                  (shop ? (
-                    <>
-                      <CheckCircle2 className="mr-2 h-4 w-4" />
-                      Update Shop
-                    </>
-                  ) : (
-                    <>
-                      <Store className="mr-2 h-4 w-4" />
-                      Create Shop
-                    </>
-                  ))}
+                  (shop
+                    ? <>
+                        <CheckCircle2 className="mr-2 h-4 w-4" />
+                        Update Shop
+                      </>
+                    : <>
+                        <Store className="mr-2 h-4 w-4" />
+                        Create Shop
+                      </>)}
                 {isLoading && "Saving..."}
               </Button>
             </div>

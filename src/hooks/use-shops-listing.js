@@ -1,8 +1,8 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
-import { loadShopsWithItemCounts } from "@/lib/shops/load-shops-with-item-counts";
 import { useEffect, useMemo, useState } from "react";
+import { loadShopsWithItemCounts } from "@/lib/shops/load-shops-with-item-counts";
+import { createClient } from "@/lib/supabase/client";
 
 function filterShopsByQuery(shops, query) {
   const q = query.trim().toLowerCase();
@@ -13,7 +13,8 @@ function filterShopsByQuery(shops, query) {
     (shop) =>
       shop.name.toLowerCase().includes(q) ||
       shop.description?.toLowerCase().includes(q) ||
-      shop.address?.toLowerCase().includes(q),
+      shop.address?.toLowerCase().includes(q) ||
+      shop.instagram_handle?.toLowerCase().includes(q),
   );
 }
 

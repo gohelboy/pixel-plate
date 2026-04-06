@@ -1,9 +1,10 @@
 "use client";
 
-import { MapPin, Phone, Store, Utensils } from "lucide-react";
+import { Instagram, MapPin, Phone, Store, Utensils } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
+import { instagramProfileUrl } from "@/lib/instagram";
 import { mapsSearchUrl } from "@/lib/maps-links";
 
 export function ShopCard({ shop, index }) {
@@ -116,6 +117,21 @@ export function ShopCard({ shop, index }) {
                   {shop.phone}
                 </span>
               </div>
+            )}
+            {shop.instagram_handle && (
+              <a
+                href={instagramProfileUrl(shop.instagram_handle)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open Instagram profile"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50 hover:bg-orange-100/80 dark:hover:bg-orange-950/50 transition-colors max-w-[min(100%,12rem)]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Instagram className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
+                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate">
+                  @{shop.instagram_handle}
+                </span>
+              </a>
             )}
           </div>
         </div>
