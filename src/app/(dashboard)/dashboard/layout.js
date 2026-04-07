@@ -5,13 +5,11 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
-  Home,
   LayoutDashboard,
   LogOut,
   Menu as MenuIcon,
   QrCode,
   Search,
-  Settings,
   Store,
   Upload,
   User,
@@ -112,6 +110,7 @@ export default function DashboardLayout({ children }) {
       >
         {/* Toggle Button - Absolute Positioned */}
         <button
+          type="button"
           onClick={toggleSidebar}
           className="absolute -right-3 top-8 z-50 hidden lg:flex h-6 w-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 shadow-sm hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
         >
@@ -161,6 +160,13 @@ export default function DashboardLayout({ children }) {
                   icon={Store}
                   label="Shop"
                   active={pathname === "/dashboard/shop"}
+                  isCollapsed={isSidebarCollapsed}
+                />
+                <NavItem
+                  href="/dashboard/billing"
+                  icon={CreditCard}
+                  label="Billing"
+                  active={pathname === "/dashboard/billing"}
                   isCollapsed={isSidebarCollapsed}
                 />
                 <NavItem
@@ -261,6 +267,7 @@ export default function DashboardLayout({ children }) {
           </span>
         </Link>
         <button
+          type="button"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="p-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
         >
@@ -272,7 +279,9 @@ export default function DashboardLayout({ children }) {
 
       {/* Overlay for mobile menu */}
       {isMobileMenuOpen && (
-        <div
+        <button
+          type="button"
+          aria-label="Close mobile menu"
           className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
         />
@@ -308,7 +317,10 @@ export default function DashboardLayout({ children }) {
               </div>
             </div>
             <div className="h-4 w-[1px] bg-zinc-200 dark:bg-zinc-800 mx-1"></div>
-            <button className="p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors relative rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            <button
+              type="button"
+              className="p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors relative rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
               <Bell className="h-5 w-5" />
               <span className="absolute top-2 right-2 h-2 w-2 bg-orange-500 rounded-full border-2 border-white dark:border-zinc-900"></span>
             </button>

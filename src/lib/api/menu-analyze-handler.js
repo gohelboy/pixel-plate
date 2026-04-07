@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { analyzeMenuImage } from "@/lib/ai/gemini-vision";
 import { requireAuthUser } from "@/lib/api/auth";
 import { MENU_IMAGES_BUCKET } from "@/lib/api/constants";
-import { fetchOwnedShop } from "@/lib/api/queries";
+import { fetchOwnedShop, fetchUserSubscription } from "@/lib/api/queries";
 import { rollbackNewUpload } from "@/lib/api/uploads";
+import { hasAccess } from "@/lib/billing/constants";
 import { uploadFile } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,6 +20,24 @@ export async function handleMenuAnalyze(request) {
     return auth.response;
   }
   const { user } = auth;
+
+  const { data: subscription, error: subscriptionError } =
+    await fetchUserSubscription(supabase, user.id);
+  if (subscriptionError) {
+    return NextResponse.json(
+      { error: "Failed to validate subscription" },
+      { status: 500 },
+    );
+  }
+  if (!hasAccess(subscription)) {
+    return NextResponse.json(
+      {
+        error:
+          "Pro subscription required. Upgrade to continue AI catalog analysis.",
+      },
+      { status: 402 },
+    );
+  }
 
   const formData = await request.formData();
   const file = formData.get("file");

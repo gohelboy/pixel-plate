@@ -1,48 +1,50 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from "react";
 
 export function useIntersectionObserver(options = {}) {
-  const [isIntersecting, setIsIntersecting] = useState(false)
-  const [hasIntersected, setHasIntersected] = useState(false)
-  const ref = useRef(null)
+  const [isIntersecting, setIsIntersecting] = useState(false);
+  const [hasIntersected, setHasIntersected] = useState(false);
+  const ref = useRef(null);
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
 
   useEffect(() => {
-    const element = ref.current
-    if (!element || typeof window === 'undefined') return
+    const element = ref.current;
+    if (!element || typeof window === "undefined") return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
     if (prefersReducedMotion) {
-      setIsIntersecting(true)
-      setHasIntersected(true)
-      return
+      setIsIntersecting(true);
+      setHasIntersected(true);
+      return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsIntersecting(true)
-            setHasIntersected(true)
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      {
-        threshold: 0.1,
-        rootMargin: '50px',
-        ...options,
-      }
-    )
+    const merged = {
+      threshold: 0.1,
+      rootMargin: "50px",
+      ...optionsRef.current,
+    };
 
-    observer.observe(element)
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setIsIntersecting(true);
+          setHasIntersected(true);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, merged);
+
+    observer.observe(element);
 
     return () => {
       if (element) {
-        observer.unobserve(element)
+        observer.unobserve(element);
       }
-    }
-  }, [options]) // Added dependency
+    };
+  }, []);
 
-  return [ref, isIntersecting || hasIntersected]
+  return [ref, isIntersecting || hasIntersected];
 }
-
