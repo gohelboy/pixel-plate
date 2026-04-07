@@ -3,7 +3,7 @@
 import { Card } from "@/components/ui/card";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { formatPrice } from "@/lib/currency";
-import { Loader2, Utensils } from "lucide-react";
+import { Loader2, ClipboardList } from "lucide-react";
 import { useState } from "react";
 
 export function MenuItemCard({ item, index, currency }) {
@@ -43,7 +43,7 @@ export function MenuItemCard({ item, index, currency }) {
             </>
           ) : (
             <div className="w-full h-full bg-linear-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30 flex items-center justify-center">
-              <Utensils
+              <ClipboardList
                 className="h-16 w-16 text-orange-400 dark:text-orange-500"
                 aria-hidden="true"
               />

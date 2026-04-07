@@ -1,7 +1,14 @@
 "use client";
 
+import { MenuCard } from "@/components/menu/menu-card";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { getStorageObjectPathFromPublicUrl } from "@/lib/storage-path";
+import { createClient } from "@/lib/supabase/client";
 import {
   CheckCircle2,
+  ClipboardList,
   FileText,
   Globe,
   Image as ImageIcon,
@@ -9,18 +16,11 @@ import {
   Menu as MenuIcon,
   Plus,
   Upload,
-  Utensils,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { MenuCard } from "@/components/menu/menu-card";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
-import { getStorageObjectPathFromPublicUrl } from "@/lib/storage-path";
-import { createClient } from "@/lib/supabase/client";
 
 export default function MenuPage() {
   const router = useRouter();
@@ -166,7 +166,9 @@ export default function MenuPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-zinc-500 dark:text-zinc-400">Loading catalogs...</p>
+          <p className="text-zinc-500 dark:text-zinc-400">
+            Loading catalogs...
+          </p>
         </div>
       </div>
     );
@@ -274,7 +276,7 @@ export default function MenuPage() {
           <div className="p-6 bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
             <div className="flex items-center gap-4">
               <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20">
-                <Utensils className="h-6 w-6 text-blue-600 dark:text-blue-500" />
+                <ClipboardList className="h-6 w-6 text-blue-600 dark:text-blue-500" />
               </div>
               <div>
                 <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
@@ -290,37 +292,39 @@ export default function MenuPage() {
       )}
 
       {/* Menu List */}
-      {menus.length === 0
-        ? <EmptyState
-            icon={ImageIcon}
-            title="No catalogs yet"
-            description="Upload your first catalog to get started. Our AI will extract items from your image automatically."
-            action={
-              <Link href="/dashboard/menu/upload">
-                <Button
-                  size="lg"
-                  className="bg-orange-600 hover:bg-orange-700 text-white shadow-md mt-4"
-                >
-                  <Upload className="mr-2 h-4 w-4" />
-                  Upload your first catalog
-                </Button>
-              </Link>
-            }
-            className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800"
-            iconClassName="bg-zinc-100 dark:bg-zinc-800 text-zinc-400"
-          />
-        : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {menus.map((menu, index) => (
-              <MenuCard
-                key={menu.id}
-                menu={menu}
-                index={index}
-                shopSlug={shop?.slug}
-                onDelete={handleDeleteMenu}
-                isDeleting={deletingId === menu.id}
-              />
-            ))}
-          </div>}
+      {menus.length === 0 ? (
+        <EmptyState
+          icon={ImageIcon}
+          title="No catalogs yet"
+          description="Upload your first catalog to get started. Our AI will extract items from your image automatically."
+          action={
+            <Link href="/dashboard/menu/upload">
+              <Button
+                size="lg"
+                className="bg-orange-600 hover:bg-orange-700 text-white shadow-md mt-4"
+              >
+                <Upload className="mr-2 h-4 w-4" />
+                Upload your first catalog
+              </Button>
+            </Link>
+          }
+          className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800"
+          iconClassName="bg-zinc-100 dark:bg-zinc-800 text-zinc-400"
+        />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {menus.map((menu, index) => (
+            <MenuCard
+              key={menu.id}
+              menu={menu}
+              index={index}
+              shopSlug={shop?.slug}
+              onDelete={handleDeleteMenu}
+              isDeleting={deletingId === menu.id}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

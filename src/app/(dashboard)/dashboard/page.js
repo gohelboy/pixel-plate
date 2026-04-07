@@ -1,25 +1,24 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CopyButton } from "@/components/ui/copy-button";
+import { createClient } from "@/lib/supabase/server";
 import {
-  Store,
-  Upload,
-  QrCode,
-  Menu as MenuIcon,
-  Utensils,
-  Settings,
-  Globe,
-  TrendingUp,
   ArrowRight,
   CheckCircle2,
-  Sparkles,
-  Plus,
-  ExternalLink,
+  ClipboardList,
   Clock,
+  ExternalLink,
+  Globe,
+  Menu as MenuIcon,
+  Plus,
+  QrCode,
+  Settings,
+  Store,
+  TrendingUp,
+  Upload,
 } from "lucide-react";
-import { CopyButton } from "@/components/ui/copy-button";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -109,8 +108,8 @@ export default async function DashboardPage() {
               Set up your shop
             </h2>
             <p className="text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
-              Create your shop profile to start building visual catalogs. It only
-              takes a minute to get started with our AI-powered tools.
+              Create your shop profile to start building visual catalogs. It
+              only takes a minute to get started with our AI-powered tools.
             </p>
             <Link href="/dashboard/shop">
               <Button
@@ -137,7 +136,7 @@ export default async function DashboardPage() {
             <StatsCard
               title="Catalog items"
               value={itemsCount || 0}
-              icon={Utensils}
+              icon={ClipboardList}
               trend="Active items"
               trendUp={true}
             />

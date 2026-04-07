@@ -1,4 +1,4 @@
-import { Search, Utensils } from "lucide-react";
+import { Search, ClipboardList } from "lucide-react";
 import { MenuItemCard } from "@/components/menu/menu-item-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,7 @@ export function PublicMenuItemsSection({
     return (
       <AnimatedSection delay={200}>
         <EmptyState
-          icon={Utensils}
+          icon={ClipboardList}
           title="No items yet"
           description="This catalog is empty for now. Please check back later."
           className="bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm border-dashed mt-8"

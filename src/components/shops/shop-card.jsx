@@ -1,11 +1,11 @@
 "use client";
 
-import { Instagram, MapPin, Phone, Store, Utensils } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { instagramProfileUrl } from "@/lib/instagram";
 import { mapsSearchUrl } from "@/lib/maps-links";
+import { ClipboardList, Instagram, MapPin, Phone, Store } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export function ShopCard({ shop, index }) {
   const [ref, isVisible] = useIntersectionObserver();
@@ -24,7 +24,7 @@ export function ShopCard({ shop, index }) {
         onClick={() => router.push(`/menu/${shop.slug}`)}
       >
         {/* Image Section - Modern Hero Image Style */}
-        <div className="relative w-full h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30">
+        <div className="relative w-full h-48 sm:h-56 overflow-hidden bg-linear-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30">
           {shop.banner_url ? (
             <>
               <img
@@ -33,7 +33,7 @@ export function ShopCard({ shop, index }) {
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 loading="lazy"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
             </>
           ) : shop.image_url ? (
             <div className="w-full h-full flex items-center justify-center p-8">
@@ -70,7 +70,7 @@ export function ShopCard({ shop, index }) {
           {shop.items_count > 0 && (
             <div className="absolute top-3 right-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg border border-orange-200/50 dark:border-orange-900/50">
               <div className="flex items-center gap-1.5">
-                <Utensils className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500" />
+                <ClipboardList className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500" />
                 <span className="text-xs font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
                   {shop.items_count}
                 </span>

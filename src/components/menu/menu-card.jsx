@@ -11,7 +11,7 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
-  Utensils,
+  ClipboardList,
   Calendar,
 } from "lucide-react";
 
@@ -55,7 +55,7 @@ export function MenuCard({ menu, index, shopSlug, onDelete, isDeleting }) {
           />
         ) : (
           <div className="flex items-center justify-center w-full h-full text-zinc-300 dark:text-zinc-600">
-            <Utensils className="h-8 w-8" />
+            <ClipboardList className="h-8 w-8" />
           </div>
         )}
 
@@ -88,7 +88,7 @@ export function MenuCard({ menu, index, shopSlug, onDelete, isDeleting }) {
             </div>
             <span>•</span>
             <div className="flex items-center gap-1">
-              <Utensils className="h-3.5 w-3.5" />
+              <ClipboardList className="h-3.5 w-3.5" />
               <span>{menu.itemsCount || 0} items</span>
             </div>
           </div>
