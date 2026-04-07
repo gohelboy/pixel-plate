@@ -114,9 +114,11 @@ export default function DashboardLayout({ children }) {
           onClick={toggleSidebar}
           className="absolute -right-3 top-8 z-50 hidden lg:flex h-6 w-6 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-500 shadow-sm hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
         >
-          {isSidebarCollapsed
-            ? <ChevronRight className="h-3 w-3" />
-            : <ChevronLeft className="h-3 w-3" />}
+          {isSidebarCollapsed ? (
+            <ChevronRight className="h-3 w-3" />
+          ) : (
+            <ChevronLeft className="h-3 w-3" />
+          )}
         </button>
 
         <div className="flex flex-col h-full overflow-hidden">
@@ -172,7 +174,7 @@ export default function DashboardLayout({ children }) {
                 <NavItem
                   href="/dashboard/menu"
                   icon={MenuIcon}
-                  label="Catalogs"
+                  label="Menu"
                   active={
                     pathname.startsWith("/dashboard/menu") &&
                     pathname !== "/dashboard/menu/upload"
@@ -192,14 +194,14 @@ export default function DashboardLayout({ children }) {
                 <NavItem
                   href="/dashboard/menu/upload"
                   icon={Upload}
-                  label="Upload catalog"
+                  label="Upload Menu"
                   active={pathname === "/dashboard/menu/upload"}
                   isCollapsed={isSidebarCollapsed}
                 />
                 <NavItem
                   href="/dashboard/qr"
                   icon={QrCode}
-                  label="QR Code"
+                  label="Get QR Code"
                   active={pathname === "/dashboard/qr"}
                   isCollapsed={isSidebarCollapsed}
                 />
@@ -271,9 +273,11 @@ export default function DashboardLayout({ children }) {
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           className="p-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800"
         >
-          {isMobileMenuOpen
-            ? <X className="h-6 w-6" />
-            : <MenuIcon className="h-6 w-6" />}
+          {isMobileMenuOpen ? (
+            <X className="h-6 w-6" />
+          ) : (
+            <MenuIcon className="h-6 w-6" />
+          )}
         </button>
       </div>
 

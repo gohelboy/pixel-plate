@@ -347,16 +347,16 @@ export default function MenuDetailPage() {
           className="inline-flex items-center text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to catalogs
+          Back to Menu
         </Link>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
-              Catalog items
+              Menu items
             </h1>
             <p className="text-zinc-500 dark:text-zinc-400 mt-1">
-              Manage items for this catalog
+              Manage items for this menu
             </p>
           </div>
           <Button
@@ -374,7 +374,7 @@ export default function MenuDetailPage() {
         <EmptyState
           icon={ImageIcon}
           title="No items yet"
-          description="This catalog doesn't have any items yet. Add your first item to get started."
+          description="This menu doesn't have any items yet. Add your first item to get started."
           iconClassName="text-zinc-400 bg-zinc-100 dark:bg-zinc-800"
           action={
             <Button

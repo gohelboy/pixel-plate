@@ -211,10 +211,10 @@ export default function MenuPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
-            Catalogs
+            Menus
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-1">
-            Manage your catalogs and extracted items
+            Manage your menus and extracted items
           </p>
         </div>
         <div className="flex items-center gap-3">

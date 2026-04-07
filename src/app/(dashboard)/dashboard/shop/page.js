@@ -1,26 +1,5 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  AlertCircle,
-  CheckCircle2,
-  DollarSign,
-  FileText,
-  Globe,
-  Image as ImageIcon,
-  Instagram,
-  Loader2,
-  MapPin,
-  Phone,
-  Store,
-  Upload,
-  X,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import * as z from "zod";
 import { AddressAutocompleteInput } from "@/components/address/address-autocomplete-input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -42,76 +21,42 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useShopMedia } from "@/hooks/use-shop-media";
 import { normalizeInstagramHandle } from "@/lib/instagram";
+import { SHOP_CURRENCIES } from "@/lib/shop/currencies";
+import { shopFormSchema } from "@/lib/shop/schema";
 import { generateSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/client";
-
-const shopSchema = z.object({
-  name: z.string().min(1, "Shop name is required"),
-  slug: z
-    .string()
-    .min(1, "Slug is required")
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Invalid slug format"),
-  address: z.string().optional(),
-  phone: z.string().optional(),
-  instagram_handle: z
-    .string()
-    .optional()
-    .refine(
-      (val) => {
-        const n = normalizeInstagramHandle(val ?? "");
-        return n === "" || /^[a-zA-Z0-9._]{1,30}$/.test(n);
-      },
-      {
-        message:
-          "Use a valid Instagram username (letters, numbers, . and _, max 30)",
-      },
-    ),
-  description: z.string().optional(),
-  currency: z.string().min(1, "Currency is required"),
-});
-
-// Common currencies with their symbols
-const CURRENCIES = [
-  { code: "USD", symbol: "$", name: "US Dollar" },
-  { code: "EUR", symbol: "€", name: "Euro" },
-  { code: "GBP", symbol: "£", name: "British Pound" },
-  { code: "JPY", symbol: "¥", name: "Japanese Yen" },
-  { code: "AUD", symbol: "A$", name: "Australian Dollar" },
-  { code: "CAD", symbol: "C$", name: "Canadian Dollar" },
-  { code: "CHF", symbol: "CHF", name: "Swiss Franc" },
-  { code: "CNY", symbol: "¥", name: "Chinese Yuan" },
-  { code: "INR", symbol: "₹", name: "Indian Rupee" },
-  { code: "SGD", symbol: "S$", name: "Singapore Dollar" },
-  { code: "HKD", symbol: "HK$", name: "Hong Kong Dollar" },
-  { code: "NZD", symbol: "NZ$", name: "New Zealand Dollar" },
-  { code: "MXN", symbol: "MX$", name: "Mexican Peso" },
-  { code: "BRL", symbol: "R$", name: "Brazilian Real" },
-  { code: "ZAR", symbol: "R", name: "South African Rand" },
-  { code: "KRW", symbol: "₩", name: "South Korean Won" },
-  { code: "AED", symbol: "د.إ", name: "UAE Dirham" },
-  { code: "SAR", symbol: "﷼", name: "Saudi Riyal" },
-  { code: "THB", symbol: "฿", name: "Thai Baht" },
-  { code: "MYR", symbol: "RM", name: "Malaysian Ringgit" },
-];
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  AlertCircle,
+  CheckCircle2,
+  DollarSign,
+  FileText,
+  Globe,
+  Image as ImageIcon,
+  Instagram,
+  Loader2,
+  MapPin,
+  Phone,
+  Store,
+  Upload,
+  X,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 export default function ShopPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingShop, setIsLoadingShop] = useState(true);
   const [shop, setShop] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
-  const [bannerPreview, setBannerPreview] = useState(null);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
-  const [isUploadingBanner, setIsUploadingBanner] = useState(false);
-  const [hasNewImage, setHasNewImage] = useState(false);
-  const [hasNewBanner, setHasNewBanner] = useState(false);
-  const fileInputRef = useRef(null);
-  const bannerInputRef = useRef(null);
   const supabase = createClient();
 
   const form = useForm({
-    resolver: zodResolver(shopSchema),
+    resolver: zodResolver(shopFormSchema),
     defaultValues: {
       name: "",
       slug: "",
@@ -123,11 +68,27 @@ export default function ShopPage() {
     },
   });
 
-  useEffect(() => {
-    loadShop();
-  }, []);
+  const { reset } = form;
 
-  const loadShop = async () => {
+  const {
+    imagePreview,
+    bannerPreview,
+    hasNewImage,
+    hasNewBanner,
+    isUploadingImage,
+    isUploadingBanner,
+    handleImageChange,
+    handleBannerChange,
+    handleImageUpload,
+    handleBannerUpload,
+    handleRemoveImage,
+    handleRemoveBanner,
+    syncFromShop,
+    imageInputId,
+    bannerInputId,
+  } = useShopMedia(shop, setShop, supabase);
+
+  const loadShop = useCallback(async () => {
     try {
       const {
         data: { user },
@@ -149,9 +110,8 @@ export default function ShopPage() {
 
       if (data) {
         setShop(data);
-        setImagePreview(data.image_url || null);
-        setBannerPreview(data.banner_url || null);
-        form.reset({
+        syncFromShop(data);
+        reset({
           name: data.name,
           slug: data.slug,
           address: data.address || "",
@@ -166,211 +126,17 @@ export default function ShopPage() {
     } finally {
       setIsLoadingShop(false);
     }
-  };
+  }, [reset, router, supabase, syncFromShop]);
+
+  useEffect(() => {
+    loadShop();
+  }, [loadShop]);
 
   const handleNameChange = (e) => {
     const name = e.target.value;
     form.setValue("name", name);
     if (!shop) {
       form.setValue("slug", generateSlug(name));
-    }
-  };
-
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
-      return;
-    }
-
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image size must be less than 5MB");
-      return;
-    }
-
-    // Create preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result);
-      setHasNewImage(true);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleImageUpload = async () => {
-    const fileInput = document.getElementById("shop-image-input");
-    const file = fileInput?.files?.[0];
-
-    if (!file || !shop) {
-      toast.error("Please select an image");
-      return;
-    }
-
-    setIsUploadingImage(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("shopId", shop.id);
-
-      const response = await fetch("/api/shop/upload-image", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to upload image");
-      }
-
-      setImagePreview(data.imageUrl);
-      setShop({ ...shop, image_url: data.imageUrl });
-      setHasNewImage(false);
-      toast.success("Shop image uploaded successfully!");
-
-      // Reset file input
-      if (fileInput) {
-        fileInput.value = "";
-      }
-    } catch (error) {
-      console.error("Error uploading image:", error);
-      toast.error(error.message || "Failed to upload image");
-    } finally {
-      setIsUploadingImage(false);
-    }
-  };
-
-  const handleBannerChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
-      return;
-    }
-
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Image size must be less than 5MB");
-      return;
-    }
-
-    // Create preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setBannerPreview(reader.result);
-      setHasNewBanner(true);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleBannerUpload = async () => {
-    const fileInput = document.getElementById("shop-banner-input");
-    const file = fileInput?.files?.[0];
-
-    if (!file || !shop) {
-      toast.error("Please select an image");
-      return;
-    }
-
-    setIsUploadingBanner(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("shopId", shop.id);
-
-      const response = await fetch("/api/shop/upload-banner", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to upload banner");
-      }
-
-      setBannerPreview(data.imageUrl);
-      setShop({ ...shop, banner_url: data.imageUrl });
-      setHasNewBanner(false);
-      toast.success("Shop banner uploaded successfully!");
-
-      // Reset file input
-      if (fileInput) {
-        fileInput.value = "";
-      }
-    } catch (error) {
-      console.error("Error uploading banner:", error);
-      toast.error(error.message || "Failed to upload banner");
-    } finally {
-      setIsUploadingBanner(false);
-    }
-  };
-
-  const handleRemoveImage = async () => {
-    if (!shop || !shop.image_url) return;
-
-    if (!confirm("Are you sure you want to remove the shop logo?")) {
-      return;
-    }
-
-    try {
-      const { error } = await supabase
-        .from("shops")
-        .update({ image_url: null })
-        .eq("id", shop.id);
-
-      if (error) throw error;
-
-      setImagePreview(null);
-      setShop({ ...shop, image_url: null });
-      setHasNewImage(false);
-      toast.success("Shop logo removed successfully!");
-
-      // Reset file input
-      const fileInput = document.getElementById("shop-image-input");
-      if (fileInput) {
-        fileInput.value = "";
-      }
-    } catch (error) {
-      console.error("Error removing logo:", error);
-      toast.error("Failed to remove logo");
-    }
-  };
-
-  const handleRemoveBanner = async () => {
-    if (!shop || !shop.banner_url) return;
-
-    if (!confirm("Are you sure you want to remove the shop banner?")) {
-      return;
-    }
-
-    try {
-      const { error } = await supabase
-        .from("shops")
-        .update({ banner_url: null })
-        .eq("id", shop.id);
-
-      if (error) throw error;
-
-      setBannerPreview(null);
-      setShop({ ...shop, banner_url: null });
-      setHasNewBanner(false);
-      toast.success("Shop banner removed successfully!");
-
-      // Reset file input
-      const fileInput = document.getElementById("shop-banner-input");
-      if (fileInput) {
-        fileInput.value = "";
-      }
-    } catch (error) {
-      console.error("Error removing banner:", error);
-      toast.error("Failed to remove banner");
     }
   };
 
@@ -493,57 +259,6 @@ export default function ShopPage() {
         )}
       </div>
 
-      {/* Preview Section - Show how shop looks */}
-      {shop && (
-        <Card className="p-4 sm:p-6 bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 border border-orange-200/50 dark:border-orange-900/30">
-          <div className="flex items-start gap-3 mb-4">
-            <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-500 shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <h3 className="font-semibold text-[#2C2C2C] dark:text-[#FAF8F3] mb-1">
-                Shop Preview
-              </h3>
-              <p className="text-xs sm:text-sm text-[#4A4A4A] dark:text-[#D4D4D4]">
-                This is how customers will see your shop
-              </p>
-            </div>
-          </div>
-          <div className="bg-white dark:bg-zinc-900 rounded-lg p-4 border border-orange-200/50 dark:border-orange-900/30">
-            <div className="flex items-center gap-3">
-              {imagePreview && (
-                <img
-                  src={imagePreview}
-                  alt={shop.name}
-                  className="w-12 h-12 rounded-full object-cover border-2 border-white dark:border-zinc-900 shadow-sm"
-                />
-              )}
-              <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-[#2C2C2C] dark:text-[#FAF8F3] truncate">
-                  {shop.name || "Your Shop Name"}
-                </h4>
-                {shop.description && (
-                  <p className="text-xs text-[#4A4A4A] dark:text-[#D4D4D4] line-clamp-1 mt-0.5">
-                    {shop.description}
-                  </p>
-                )}
-              </div>
-            </div>
-            {menuUrl && (
-              <div className="mt-3 pt-3 border-t border-orange-200/50 dark:border-orange-900/30">
-                <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] mb-1">
-                  Public catalog URL:
-                </p>
-                <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded border border-orange-200/50 dark:border-orange-900/30">
-                  <code className="text-xs text-orange-600 dark:text-orange-500 break-all flex-1 min-w-0 font-mono">
-                    {menuUrl}
-                  </code>
-                  <CopyButton text={menuUrl} />
-                </div>
-              </div>
-            )}
-          </div>
-        </Card>
-      )}
-
       {/* Main Form Card */}
       <Card className="p-4 sm:p-6 lg:p-8 bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
         <Form {...form}>
@@ -568,43 +283,45 @@ export default function ShopPage() {
                   </span>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4 items-start">
-                  {imagePreview
-                    ? <div className="relative group shrink-0">
-                        <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
-                          <img
-                            src={imagePreview}
-                            alt="Shop logo preview"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleRemoveImage}
-                          className="absolute -top-2 -right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                          title="Remove logo"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
+                  {imagePreview ? (
+                    <div className="relative group shrink-0">
+                      <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
+                        <img
+                          src={imagePreview}
+                          alt="Shop logo preview"
+                          className="w-full h-full object-cover"
+                        />
                       </div>
-                    : <div className="w-32 h-32 sm:w-40 sm:h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
-                        <div className="text-center">
-                          <ImageIcon className="h-8 w-8 text-orange-400 dark:text-orange-500 mx-auto mb-1" />
-                          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                            No logo
-                          </p>
-                        </div>
-                      </div>}
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        className="absolute -top-2 -right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Remove logo"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="w-32 h-32 sm:w-40 sm:h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
+                      <div className="text-center">
+                        <ImageIcon className="h-8 w-8 text-orange-400 dark:text-orange-500 mx-auto mb-1" />
+                        <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
+                          No logo
+                        </p>
+                      </div>
+                    </div>
+                  )}
                   <div className="flex-1 space-y-3 min-w-0">
                     <div className="flex flex-col sm:flex-row gap-2">
                       <Label
-                        htmlFor="shop-image-input"
+                        htmlFor={imageInputId}
                         className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 hover:border-orange-400 dark:hover:border-orange-600 transition-all text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]"
                       >
                         <Upload className="h-4 w-4" />
                         {imagePreview ? "Change Logo" : "Upload Logo"}
                       </Label>
                       <input
-                        id="shop-image-input"
+                        id={imageInputId}
                         type="file"
                         accept="image/*"
                         onChange={handleImageChange}
@@ -632,8 +349,8 @@ export default function ShopPage() {
                       <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
                       <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
                         Recommended: Square image (1:1 ratio), max 5MB. JPG,
-                        PNG, or WebP. This appears on your public catalog and shop
-                        cards.
+                        PNG, or WebP. This appears on your public catalog and
+                        shop cards.
                       </p>
                     </div>
                   </div>
@@ -651,40 +368,42 @@ export default function ShopPage() {
                   </span>
                 </div>
                 <div className="space-y-3">
-                  {bannerPreview
-                    ? <div className="relative group w-full rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
-                        <img
-                          src={bannerPreview}
-                          alt="Shop banner preview"
-                          className="w-full h-48 sm:h-64 object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={handleRemoveBanner}
-                          className="absolute top-3 right-3 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                          title="Remove banner"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
+                  {bannerPreview ? (
+                    <div className="relative group w-full rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
+                      <img
+                        src={bannerPreview}
+                        alt="Shop banner preview"
+                        className="w-full h-48 sm:h-64 object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleRemoveBanner}
+                        className="absolute top-3 right-3 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Remove banner"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="w-full h-48 sm:h-64 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10">
+                      <div className="text-center">
+                        <ImageIcon className="h-12 w-12 text-orange-400 dark:text-orange-500 mx-auto mb-2" />
+                        <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3]">
+                          No banner image
+                        </p>
                       </div>
-                    : <div className="w-full h-48 sm:h-64 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10">
-                        <div className="text-center">
-                          <ImageIcon className="h-12 w-12 text-orange-400 dark:text-orange-500 mx-auto mb-2" />
-                          <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3]">
-                            No banner image
-                          </p>
-                        </div>
-                      </div>}
+                    </div>
+                  )}
                   <div className="flex flex-col sm:flex-row gap-2">
                     <Label
-                      htmlFor="shop-banner-input"
+                      htmlFor={bannerInputId}
                       className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 hover:border-orange-400 dark:hover:border-orange-600 transition-all text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]"
                     >
                       <Upload className="h-4 w-4" />
                       {bannerPreview ? "Change Banner" : "Upload Banner"}
                     </Label>
                     <input
-                      id="shop-banner-input"
+                      id={bannerInputId}
                       type="file"
                       accept="image/*"
                       onChange={handleBannerChange}
@@ -911,7 +630,7 @@ export default function ShopPage() {
                         <SelectValue placeholder="Select currency" />
                       </SelectTrigger>
                       <SelectContent>
-                        {CURRENCIES.map((currency) => (
+                        {SHOP_CURRENCIES.map((currency) => (
                           <SelectItem key={currency.code} value={currency.code}>
                             <span className="flex items-center gap-2">
                               <span className="font-medium">
@@ -954,15 +673,17 @@ export default function ShopPage() {
                 className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white shadow-lg hover:shadow-xl transition-all"
               >
                 {!isLoading &&
-                  (shop
-                    ? <>
-                        <CheckCircle2 className="mr-2 h-4 w-4" />
-                        Update Shop
-                      </>
-                    : <>
-                        <Store className="mr-2 h-4 w-4" />
-                        Create Shop
-                      </>)}
+                  (shop ? (
+                    <>
+                      <CheckCircle2 className="mr-2 h-4 w-4" />
+                      Update Shop
+                    </>
+                  ) : (
+                    <>
+                      <Store className="mr-2 h-4 w-4" />
+                      Create Shop
+                    </>
+                  ))}
                 {isLoading && "Saving..."}
               </Button>
             </div>

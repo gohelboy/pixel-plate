@@ -72,126 +72,124 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {!shop
-        ? /* Empty State for New Users */
-          <Card className="relative overflow-hidden bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
-            <div className="absolute top-0 right-0 p-16 bg-gradient-to-bl from-orange-100/50 to-transparent dark:from-orange-900/20 rounded-bl-full opacity-50 pointer-events-none" />
-            <div className="p-8 sm:p-12 text-center max-w-lg mx-auto relative z-10">
-              <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
-                <Store className="h-8 w-8 text-orange-600 dark:text-orange-500" />
+      {!shop ? (
+        /* Empty State for New Users */
+        <Card className="relative overflow-hidden bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
+          <div className="absolute top-0 right-0 p-16 bg-gradient-to-bl from-orange-100/50 to-transparent dark:from-orange-900/20 rounded-bl-full opacity-50 pointer-events-none" />
+          <div className="p-8 sm:p-12 text-center max-w-lg mx-auto relative z-10">
+            <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
+              <Store className="h-8 w-8 text-orange-600 dark:text-orange-500" />
+            </div>
+            <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-3">
+              Set up your shop
+            </h2>
+            <p className="text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
+              Create your shop profile to start building visual catalogs. It
+              only takes a minute to get started with our AI-powered tools.
+            </p>
+            <Link href="/dashboard/shop">
+              <Button
+                size="lg"
+                className="bg-orange-600 hover:bg-orange-700 text-white shadow-md hover:shadow-lg transition-all"
+              >
+                Create Shop Profile
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Content Area */}
+          <div className="lg:col-span-2">
+            {/* Quick Actions Grid */}
+            <section>
+              <div className="mb-4 flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                  Quick Actions
+                </h3>
               </div>
-              <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-3">
-                Set up your shop
-              </h2>
-              <p className="text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
-                Create your shop profile to start building visual catalogs. It
-                only takes a minute to get started with our AI-powered tools.
-              </p>
-              <Link href="/dashboard/shop">
-                <Button
-                  size="lg"
-                  className="bg-orange-600 hover:bg-orange-700 text-white shadow-md hover:shadow-lg transition-all"
-                >
-                  Create Shop Profile
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        : <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Main Content Area */}
-            <div className="lg:col-span-2">
-              {/* Quick Actions Grid */}
-              <section>
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
-                    Quick Actions
-                  </h3>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <ActionCard
-                    href="/dashboard/menu/upload"
-                    icon={Upload}
-                    title="Upload new catalog"
-                    description="Extract items from catalog photos automatically."
-                    color="orange"
-                  />
-                  <ActionCard
-                    href="/dashboard/menu"
-                    icon={Settings}
-                    title="Manage Items"
-                    description="Edit prices, descriptions, and visibility."
-                    color="blue"
-                  />
-                  <ActionCard
-                    href="/dashboard/qr"
-                    icon={QrCode}
-                    title="Get QR Code"
-                    description="Download print-ready QR codes."
-                    color="zinc"
-                  />
-                  <ActionCard
-                    href="/dashboard/shop"
-                    icon={Store}
-                    title="Shop Settings"
-                    description="Update branding and contact info."
-                    color="zinc"
-                  />
-                </div>
-              </section>
-            </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <ActionCard
+                  href="/dashboard/menu/upload"
+                  icon={Upload}
+                  title="Upload new menu"
+                  description="Extract items from menu photos automatically."
+                  color="orange"
+                />
+                <ActionCard
+                  href="/dashboard/menu"
+                  icon={Settings}
+                  title="Manage Items"
+                  description="Edit prices, descriptions, and visibility."
+                  color="blue"
+                />
+                <ActionCard
+                  href="/dashboard/qr"
+                  icon={QrCode}
+                  title="Get QR Code"
+                  description="Download print-ready QR codes."
+                  color="zinc"
+                />
+                <ActionCard
+                  href="/dashboard/shop"
+                  icon={Store}
+                  title="Shop Settings"
+                  description="Update branding and contact info."
+                  color="zinc"
+                />
+              </div>
+            </section>
+          </div>
 
-            {/* Sidebar/Secondary Column */}
-            <div className="space-y-6">
-              {/* Live Status Card */}
-              <Card className="p-6 bg-gradient-to-br from-zinc-900 to-zinc-800 text-white border-none shadow-lg relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-12 bg-white/5 rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none" />
-                <div className="relative z-10">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-sm font-medium text-zinc-300">
-                      System Status
+          {/* Sidebar/Secondary Column */}
+          <div className="space-y-6">
+            {/* Live Status Card */}
+            <Card className="p-6 bg-gradient-to-br from-zinc-900 to-zinc-800 text-white border-none shadow-lg relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-12 bg-white/5 rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-sm font-medium text-zinc-300">
+                    System Status
+                  </span>
+                </div>
+                <h3 className="text-xl font-bold mb-2">Your shop is live</h3>
+                <p className="text-sm text-zinc-400 mb-6">
+                  Customers can view your public catalog at the link below.
+                </p>
+
+                <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm mb-4">
+                  <div className="flex items-center gap-2 text-xs font-mono text-zinc-300 break-all">
+                    <Globe className="h-3 w-3 shrink-0" />
+                    <span className="truncate">
+                      {publicMenuUrl
+                        .replace("https://", "")
+                        .replace("http://", "")}
                     </span>
                   </div>
-                  <h3 className="text-xl font-bold mb-2">Your shop is live</h3>
-                  <p className="text-sm text-zinc-400 mb-6">
-                    Customers can view your public catalog at the link below.
-                  </p>
-
-                  <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm mb-4">
-                    <div className="flex items-center gap-2 text-xs font-mono text-zinc-300 break-all">
-                      <Globe className="h-3 w-3 shrink-0" />
-                      <span className="truncate">
-                        {publicMenuUrl
-                          .replace("https://", "")
-                          .replace("http://", "")}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <Link
-                      href={publicMenuUrl}
-                      target="_blank"
-                      className="flex-1"
-                    >
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="w-full bg-white text-zinc-900 hover:bg-zinc-100"
-                      >
-                        Open
-                      </Button>
-                    </Link>
-                    <CopyButton
-                      text={publicMenuUrl}
-                      className="bg-white/10 hover:bg-white/20 text-white border-0"
-                    />
-                  </div>
                 </div>
-              </Card>
-            </div>
-          </div>}
+
+                <div className="flex gap-2">
+                  <Link href={publicMenuUrl} target="_blank" className="flex-1">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="w-full bg-white text-zinc-900 hover:bg-zinc-100"
+                    >
+                      Open
+                    </Button>
+                  </Link>
+                  <CopyButton
+                    text={publicMenuUrl}
+                    className="bg-white/10 hover:bg-white/20 text-white border-0"
+                  />
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
