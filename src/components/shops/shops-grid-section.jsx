@@ -10,7 +10,7 @@ export function ShopsGridSection({ filteredShops, searchQuery }) {
         <ShopsAnimatedSection delay={200}>
           <EmptyState
             icon={searchQuery ? Search : Store}
-            title={searchQuery ? "No restaurants found" : "No restaurants yet"}
+            title={searchQuery ? "No shops found" : "No shops yet"}
             description={
               searchQuery
                 ? `We couldn't find anything matching "${searchQuery}"`

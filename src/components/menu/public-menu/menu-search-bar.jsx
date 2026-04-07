@@ -1,5 +1,4 @@
 import { Search, X } from "lucide-react";
-import Image from "next/image";
 
 export function PublicMenuSearchBar({
   searchQuery,
@@ -13,16 +12,16 @@ export function PublicMenuSearchBar({
       <div className="flex-1 relative group">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 group-focus-within:text-orange-500 transition-colors" />
         <label htmlFor="menu-search" className="sr-only">
-          Search menu items
+          Search items
         </label>
         <input
           id="menu-search"
           type="text"
-          placeholder="Search menu items..."
+          placeholder="Search items..."
           name="search"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          aria-label="Search menu items"
+          aria-label="Search items"
           autoComplete="off"
           spellCheck={false}
           className="w-full h-10 pl-10 pr-4 bg-transparent rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-0 text-[#2C2C2C] dark:text-[#FAF8F3] placeholder:text-zinc-400"

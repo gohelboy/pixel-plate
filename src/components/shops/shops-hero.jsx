@@ -13,12 +13,12 @@ export function ShopsHero({
         <ShopsAnimatedSection delay={0}>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-orange-600 dark:text-orange-400 text-xs font-medium mb-6">
             <Store className="h-3 w-3" />
-            <span>Discover Local Gems</span>
+            <span>Discover businesses</span>
           </div>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-6 tracking-tight">
             Find your next <br className="hidden sm:block" />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-amber-500">
-              favorite meal
+              favorite shop
             </span>
           </h1>
         </ShopsAnimatedSection>
@@ -31,12 +31,12 @@ export function ShopsHero({
                 <Search className="h-5 w-5 sm:h-6 sm:w-6" />
               </div>
               <label htmlFor="shops-search" className="sr-only">
-                Search restaurants
+                Search shops
               </label>
               <input
                 id="shops-search"
                 type="search"
-                placeholder="Search for restaurants, cafes, or cuisines..."
+                placeholder="Search shops by name, description, or location..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 autoComplete="off"
@@ -57,8 +57,7 @@ export function ShopsHero({
           </div>
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-4">
             {resultCount}{" "}
-            {resultCount === 1 ? "restaurant" : "restaurants"} available near
-            you
+            {resultCount === 1 ? "shop" : "shops"} listed
           </p>
         </ShopsAnimatedSection>
       </div>

@@ -6,7 +6,7 @@ export function PublicMenuLoadingView() {
       <div className="text-center">
         <Loader2 className="h-12 w-12 animate-spin text-orange-500 mx-auto mb-4" />
         <p className="text-[#4A4A4A] dark:text-[#D4D4D4] text-lg font-medium">
-          Loading menu…
+          Loading catalog…
         </p>
       </div>
     </div>

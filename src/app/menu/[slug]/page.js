@@ -1,27 +1,29 @@
-import { PublicMenuView } from '@/components/menu/public-menu-view'
-import { createClient } from '@/lib/supabase/server'
+import { PublicMenuView } from "@/components/menu/public-menu-view";
+import { createClient } from "@/lib/supabase/server";
 
 // Generate dynamic metadata for SEO
 export async function generateMetadata({ params }) {
-  const { slug } = await params
-  const supabase = await createClient()
+  const { slug } = await params;
+  const supabase = await createClient();
 
   const { data: shop } = await supabase
-    .from('shops')
-    .select('name, description, image_url, banner_url')
-    .eq('slug', slug)
-    .single()
+    .from("shops")
+    .select("name, description, image_url, banner_url")
+    .eq("slug", slug)
+    .single();
 
   if (!shop) {
     return {
-      title: 'Menu Not Found | Digithela',
-      description: 'The requested menu is not available.',
-    }
+      title: "Catalog not found | Digithela",
+      description: "The requested catalog is not available.",
+    };
   }
 
-  const title = `${shop.name} Menu | Digithela`
-  const description = shop.description || `Explore the delicious menu at ${shop.name}. View items, prices, and more.`
-  const images = [shop.banner_url || shop.image_url].filter(Boolean)
+  const title = `${shop.name} | Digithela`;
+  const description =
+    shop.description ||
+    `Browse the catalog at ${shop.name}. View items, prices, and details.`;
+  const images = [shop.banner_url || shop.image_url].filter(Boolean);
 
   return {
     title,
@@ -30,18 +32,18 @@ export async function generateMetadata({ params }) {
       title,
       description,
       images: images.length > 0 ? images : undefined,
-      type: 'website',
+      type: "website",
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title,
       description,
       images: images.length > 0 ? images : undefined,
     },
-  }
+  };
 }
 
 export default async function Page({ params }) {
-  const { slug } = await params
-  return <PublicMenuView slug={slug} />
+  const { slug } = await params;
+  return <PublicMenuView slug={slug} />;
 }

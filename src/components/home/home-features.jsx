@@ -22,8 +22,8 @@ export function HomeFeatures() {
               Everything you need to scale
             </h2>
             <p className="text-xl text-[#6B6B6B] dark:text-[#A3A3A3] max-w-2xl mx-auto">
-              Powerful tools designed for modern restaurants to increase
-              engagement and sales.
+              Powerful tools for modern businesses to increase engagement and
+              sales.
             </p>
           </div>
         </AnimatedSection>
@@ -43,8 +43,8 @@ export function HomeFeatures() {
                 </h3>
                 <p className="text-lg text-zinc-600 dark:text-zinc-400 mb-8 max-w-md">
                   No photographer? No problem. Our advanced AI generates
-                  mouth-watering, photorealistic images of your exact dishes
-                  based on their descriptions.
+                  on-brand, photorealistic images of your products and services
+                  from names and descriptions.
                 </p>
               </div>
               <div className="absolute right-0 bottom-0 w-2/3 h-2/3 bg-gradient-to-tl from-orange-100/50 to-transparent dark:from-orange-900/20 rounded-tl-[100px] translate-x-1/3 translate-y-1/3 group-hover:translate-x-1/4 group-hover:translate-y-1/4 transition-transform duration-500" />
@@ -81,7 +81,7 @@ export function HomeFeatures() {
                   <h3 className="text-2xl font-bold mb-2">Your Brand, Your Way</h3>
                   <p className="text-zinc-400">
                     Customize colors, banners, and layouts to match your
-                    restaurant&apos;s unique identity.
+                    brand&apos;s unique identity.
                   </p>
                 </div>
                 <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center shrink-0 group-hover:bg-white/20 transition-colors">

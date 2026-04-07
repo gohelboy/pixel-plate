@@ -10,11 +10,11 @@ function sleep(ms) {
 }
 
 /**
- * Analyze a menu image and extract menu items using Gemini Vision
+ * Analyze a catalog or price-list image and extract line items using Gemini Vision
  * @param {string} imageBase64 - Base64 encoded image
  * @param {string} mimeType - MIME type of the image (e.g., 'image/jpeg', 'image/png')
  * @param {number} retries - Number of retry attempts (default: 3)
- * @returns {Promise<Array>} Array of menu items with name, description, and price
+ * @returns {Promise<Array>} Array of items with name, description, and price
  */
 export async function analyzeMenuImage(imageBase64, mimeType, retries = 3) {
   try {
@@ -30,14 +30,14 @@ export async function analyzeMenuImage(imageBase64, mimeType, retries = 3) {
       try {
         const model = genAI.getGenerativeModel({ model: modelName })
 
-        const prompt = `Analyze this menu image and extract all menu items. Return a JSON array where each item has:
+        const prompt = `Analyze this catalog, menu, or price-list image and extract all line items (products or services offered). Return a JSON array where each item has:
 - name: string (item name, required)
 - description: string (item description if available, otherwise empty string)
 - price: number (price as a number, or null if not available)
 
 Important:
 - Return ONLY valid JSON, no markdown, no code blocks
-- Extract ALL items visible in the menu
+- Extract ALL items visible in the image
 - If price is not available, use null
 - Keep descriptions concise
 

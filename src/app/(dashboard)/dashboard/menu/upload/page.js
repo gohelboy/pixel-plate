@@ -113,7 +113,7 @@ export default function MenuUploadPage() {
             { duration: 8000 }
           )
         } else {
-          toast.error(data.error || 'Failed to upload menu')
+          toast.error(data.error || "Failed to upload catalog")
         }
         return
       }
@@ -123,7 +123,9 @@ export default function MenuUploadPage() {
       router.refresh()
     } catch (error) {
       console.error('Upload error:', error)
-      toast.error(error.message || 'Failed to upload menu. Please try again.')
+      toast.error(
+        error.message || "Failed to upload catalog. Please try again.",
+      )
     } finally {
       setIsUploading(false)
     }
@@ -167,10 +169,10 @@ export default function MenuUploadPage() {
       <div className="flex items-center justify-between">
         <div>
            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
-            Upload Menu
+            Upload catalog
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-1">
-            Let our AI analyze your menu photo and extract items automatically.
+            Let our AI analyze your catalog image and extract items automatically.
           </p>
         </div>
       </div>
@@ -180,7 +182,7 @@ export default function MenuUploadPage() {
         <div className="lg:col-span-2">
           <Card className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
             <div className="p-6 sm:p-8 border-b border-zinc-100 dark:border-zinc-800">
-               <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">Menu Image</h2>
+               <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">Catalog image</h2>
                
                <div
                 onDragOver={handleDragOver}
@@ -207,7 +209,7 @@ export default function MenuUploadPage() {
                     <div className="relative rounded-lg overflow-hidden shadow-md max-h-[400px] inline-block">
                        <img
                         src={preview}
-                        alt="Menu preview"
+                        alt="Catalog preview"
                         className="max-w-full h-auto object-contain mx-auto"
                       />
                     </div>
@@ -235,7 +237,7 @@ export default function MenuUploadPage() {
                     </div>
                     <div>
                       <p className="text-lg font-medium text-zinc-900 dark:text-white mb-1">
-                        Drag & Drop your menu here
+                        Drag & drop your catalog here
                       </p>
                       <p className="text-sm text-zinc-500 dark:text-zinc-400">
                         or click to browse files (PNG, JPG up to 10MB)
@@ -255,7 +257,7 @@ export default function MenuUploadPage() {
                 {isUploading ? (
                   <>
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Analyzing Menu...
+                    Analyzing catalog...
                   </>
                 ) : (
                   <>
@@ -282,7 +284,7 @@ export default function MenuUploadPage() {
                   </div>
                   <div>
                      <h4 className="text-sm font-medium text-zinc-900 dark:text-white">Upload Photo</h4>
-                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Take a clear photo of your menu or upload a PDF/Image.</p>
+                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Take a clear photo of your price list or catalog, or upload an image.</p>
                   </div>
                </div>
 
@@ -302,7 +304,7 @@ export default function MenuUploadPage() {
                   </div>
                   <div>
                      <h4 className="text-sm font-medium text-zinc-900 dark:text-white">Review Results</h4>
-                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Check the extracted items and publish your digital menu.</p>
+                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Review extracted items and publish your digital catalog.</p>
                   </div>
                </div>
             </div>
@@ -314,7 +316,7 @@ export default function MenuUploadPage() {
                 <div>
                    <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-1">Best Practices</h4>
                    <p className="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
-                     Ensure good lighting and avoid glare. Make sure all text is readable in the photo. Cropping the image to just the menu helps.
+                     Ensure good lighting and avoid glare. Make sure all text is readable. Cropping tightly to the catalog helps.
                    </p>
                 </div>
              </div>

@@ -84,7 +84,7 @@ export default async function DashboardPage() {
                 className="hidden sm:flex border-zinc-200 dark:border-zinc-800"
               >
                 <ExternalLink className="mr-2 h-4 w-4" />
-                View Live Menu
+                View public catalog
               </Button>
             </Link>
           )}
@@ -106,10 +106,10 @@ export default async function DashboardPage() {
               <Store className="h-8 w-8 text-orange-600 dark:text-orange-500" />
             </div>
             <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-3">
-              Setup your Restaurant
+              Set up your shop
             </h2>
             <p className="text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
-              Create your shop profile to start digitizing your menus. It only
+              Create your shop profile to start building visual catalogs. It only
               takes a minute to get started with our AI-powered tools.
             </p>
             <Link href="/dashboard/shop">
@@ -128,14 +128,14 @@ export default async function DashboardPage() {
           {/* Stats Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatsCard
-              title="Total Menus"
+              title="Total catalogs"
               value={menuCount || 0}
               icon={MenuIcon}
               trend="+2 this week"
               trendUp={true}
             />
             <StatsCard
-              title="Menu Items"
+              title="Catalog items"
               value={itemsCount || 0}
               icon={Utensils}
               trend="Active items"
@@ -176,8 +176,8 @@ export default async function DashboardPage() {
                   <ActionCard
                     href="/dashboard/menu/upload"
                     icon={Upload}
-                    title="Upload New Menu"
-                    description="Extract items from menu photos automatically."
+                    title="Upload new catalog"
+                    description="Extract items from catalog photos automatically."
                     color="orange"
                   />
                   <ActionCard
@@ -229,10 +229,10 @@ export default async function DashboardPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-zinc-900 dark:text-white">
-                          Menu updated
+                          Catalog updated
                         </p>
                         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          Lunch menu items modified
+                          Items and prices modified
                         </p>
                       </div>
                       <span className="text-xs text-zinc-400">2h ago</span>
@@ -256,7 +256,7 @@ export default async function DashboardPage() {
                   </div>
                   <h3 className="text-xl font-bold mb-2">Your shop is live</h3>
                   <p className="text-sm text-zinc-400 mb-6">
-                    Customers can view your menu at the public link below.
+                    Customers can view your public catalog at the link below.
                   </p>
 
                   <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm mb-4">
@@ -298,8 +298,7 @@ export default async function DashboardPage() {
                   Need help?
                 </h3>
                 <p className="text-sm text-orange-700 dark:text-orange-300 mb-4">
-                  Check out our documentation for tips on how to take the best
-                  menu photos.
+                  Check our guide for tips on taking clear catalog photos.
                 </p>
                 <Button
                   variant="link"

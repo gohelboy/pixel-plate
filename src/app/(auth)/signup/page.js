@@ -135,7 +135,7 @@ export default function SignupPage() {
             Create an account
           </h1>
           <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4]">
-            Start transforming your menu today
+            Start building your visual catalog today
           </p>
         </div>
 

@@ -5,7 +5,7 @@ import { mapsSearchUrl } from "@/lib/maps-links";
 export function PublicMenuShopInfoCard({ shop }) {
   const description =
     shop.description ||
-    "Welcome to our digital menu. Browse our selection of delicious items below.";
+    "Welcome to our digital catalog. Browse items and details below.";
 
   return (
     <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl p-4 sm:p-8 border border-white/20 dark:border-zinc-700/30 shadow-2xl max-w-4xl mx-auto mb-4 sm:mb-8">

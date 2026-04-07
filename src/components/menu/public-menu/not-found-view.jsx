@@ -12,15 +12,15 @@ export function PublicMenuNotFoundView({ message }) {
           <Utensils className="h-10 w-10 text-orange-500" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold mb-3 text-[#2C2C2C] dark:text-[#FAF8F3]">
-          Menu Not Found
+          Catalog not found
         </h1>
         <p className="text-zinc-500 dark:text-zinc-400 mb-6">
           {message ||
-            "The menu you are looking for is not available or has been removed."}
+            "This catalog is not available or may have been removed."}
         </p>
         <Link href="/shops">
           <Button className="rounded-full bg-orange-500 hover:bg-orange-600">
-            Browse Other Restaurants
+            Browse shops
           </Button>
         </Link>
       </Card>

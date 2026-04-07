@@ -14,19 +14,19 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: {
-    default: "Digithela - Visual Menu Platform",
+    default: "Digithela - Visual Catalog Platform",
     template: "%s | Digithela",
   },
   description:
-    "Transform your menu into a visual experience with AI-generated food images. Create beautiful, mobile-friendly digital menus in minutes.",
+    "Turn price lists and catalogs into visual experiences with AI-generated imagery. Publish a mobile-friendly shop page in minutes—retail, services, hospitality, and more.",
   keywords: [
     "Digithela",
-    "digital menu",
-    "QR code menu",
-    "restaurant menu",
-    "AI food images",
-    "visual menu",
-    "contactless menu",
+    "visual catalog",
+    "digital catalog",
+    "QR code catalog",
+    "AI product images",
+    "visual storefront",
+    "online catalog",
   ],
   authors: [{ name: "Digithela" }],
   creator: "Digithela",
@@ -49,9 +49,9 @@ export const metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    title: "Digithela - Visual Menu Platform",
+    title: "Digithela - Visual Catalog Platform",
     description:
-      "Transform your menu into a visual experience with AI-generated food images.",
+      "Turn catalogs into visual experiences with AI-generated imagery. Share your shop in one link.",
     siteName: "Digithela",
     images: [
       {
@@ -64,9 +64,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Digithela - Visual Menu Platform",
+    title: "Digithela - Visual Catalog Platform",
     description:
-      "Transform your menu into a visual experience with AI-generated food images.",
+      "Turn catalogs into visual experiences with AI-generated imagery.",
     creator: "@digithela",
     images: ["/android-chrome-512x512.png"],
   },

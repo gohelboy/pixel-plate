@@ -166,7 +166,7 @@ export default function DashboardLayout({ children }) {
                 <NavItem
                   href="/dashboard/menu"
                   icon={MenuIcon}
-                  label="Menus"
+                  label="Catalogs"
                   active={
                     pathname.startsWith("/dashboard/menu") &&
                     pathname !== "/dashboard/menu/upload"
@@ -186,7 +186,7 @@ export default function DashboardLayout({ children }) {
                 <NavItem
                   href="/dashboard/menu/upload"
                   icon={Upload}
-                  label="Upload Menu"
+                  label="Upload catalog"
                   active={pathname === "/dashboard/menu/upload"}
                   isCollapsed={isSidebarCollapsed}
                 />

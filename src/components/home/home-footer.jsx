@@ -19,8 +19,8 @@ export function HomeFooter() {
               </span>
             </Link>
             <p className="text-zinc-500 dark:text-zinc-400 max-w-sm mb-6">
-              The world&apos;s first AI-powered visual menu platform. We help
-              restaurants sell more by showing food at its best.
+              The AI-powered visual catalog platform. We help businesses present
+              products and services with clarity and impact.
             </p>
             <div className="flex gap-4">
               {Array.from({ length: SOCIAL_PLACEHOLDER_COUNT }, (_, i) => (

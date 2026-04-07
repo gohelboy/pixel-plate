@@ -50,7 +50,7 @@ export function MenuCard({ menu, index, shopSlug, onDelete, isDeleting }) {
         {menu.original_image_url ? (
           <img
             src={menu.original_image_url}
-            alt={`Menu ${index + 1}`}
+            alt={`Catalog ${index + 1}`}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
@@ -73,7 +73,7 @@ export function MenuCard({ menu, index, shopSlug, onDelete, isDeleting }) {
       <div className="flex-1 p-5">
         <div className="mb-4">
           <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-1">
-            Menu #{index + 1}
+            Catalog #{index + 1}
           </h3>
           <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
             <div className="flex items-center gap-1">
@@ -131,7 +131,7 @@ export function MenuCard({ menu, index, shopSlug, onDelete, isDeleting }) {
               className="flex items-center justify-center text-xs font-medium text-zinc-500 hover:text-orange-600 dark:text-zinc-400 dark:hover:text-orange-400 transition-colors"
             >
               <ExternalLink className="mr-1.5 h-3 w-3" />
-              View Live Menu
+              View public catalog
             </Link>
           </div>
         )}

@@ -86,7 +86,7 @@ export default function MenuPage() {
 
       if (error) {
         console.error("Error loading menus:", error);
-        toast.error("Failed to load menus");
+        toast.error("Failed to load catalogs");
         return;
       }
 
@@ -102,7 +102,7 @@ export default function MenuPage() {
   const handleDeleteMenu = async (menuId) => {
     if (
       !confirm(
-        "Are you sure you want to delete this menu? This will also delete all menu items and associated images.",
+        "Are you sure you want to delete this catalog? This will also delete all items and associated images.",
       )
     ) {
       return;
@@ -151,11 +151,11 @@ export default function MenuPage() {
         }
       }
 
-      toast.success("Menu deleted successfully");
+      toast.success("Catalog deleted successfully");
       loadData();
     } catch (error) {
       console.error("Error deleting menu:", error);
-      toast.error(error.message || "Failed to delete menu");
+      toast.error(error.message || "Failed to delete catalog");
     } finally {
       setDeletingId(null);
     }
@@ -166,7 +166,7 @@ export default function MenuPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
           <Loader2 className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-zinc-500 dark:text-zinc-400">Loading menus...</p>
+          <p className="text-zinc-500 dark:text-zinc-400">Loading catalogs...</p>
         </div>
       </div>
     );
@@ -182,8 +182,7 @@ export default function MenuPage() {
           No Shop Found
         </h2>
         <p className="text-zinc-500 dark:text-zinc-400 mb-8 max-w-sm mx-auto">
-          You need to set up your shop profile before you can start managing
-          menus.
+          You need to set up your shop profile before you can manage catalogs.
         </p>
         <Button
           onClick={() => router.push("/dashboard/shop")}
@@ -210,10 +209,10 @@ export default function MenuPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
-            Menus
+            Catalogs
           </h1>
           <p className="text-zinc-500 dark:text-zinc-400 mt-1">
-            Manage your menus and extracted items
+            Manage your catalogs and extracted items
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -247,7 +246,7 @@ export default function MenuPage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-                  Total Menus
+                  Total catalogs
                 </p>
                 <p className="text-2xl font-bold text-zinc-900 dark:text-white">
                   {menus.length}
@@ -294,8 +293,8 @@ export default function MenuPage() {
       {menus.length === 0
         ? <EmptyState
             icon={ImageIcon}
-            title="No Menus Yet"
-            description="Upload your first menu to get started. Our AI will automatically extract all items from your menu image."
+            title="No catalogs yet"
+            description="Upload your first catalog to get started. Our AI will extract items from your image automatically."
             action={
               <Link href="/dashboard/menu/upload">
                 <Button
@@ -303,7 +302,7 @@ export default function MenuPage() {
                   className="bg-orange-600 hover:bg-orange-700 text-white shadow-md mt-4"
                 >
                   <Upload className="mr-2 h-4 w-4" />
-                  Upload Your First Menu
+                  Upload your first catalog
                 </Button>
               </Link>
             }

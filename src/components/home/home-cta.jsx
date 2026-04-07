@@ -12,11 +12,11 @@ export function HomeCta() {
 
             <div className="relative z-10 space-y-8">
               <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
-                Ready to upgrade your menu?
+                Ready to upgrade your catalog?
               </h2>
               <p className="text-xl text-orange-50 max-w-2xl mx-auto">
-                Join thousands of restaurants using AI to drive more sales and
-                delight customers.
+                Join teams and businesses using AI to present offerings clearly
+                and convert more visitors.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
                 <Link href="/signup">

@@ -178,7 +178,7 @@ export default function QRCodePage() {
       canvas.toBlob((blob) => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.download = `${shop?.slug || "menu"}-qr-code.png`;
+        link.download = `${shop?.slug || "catalog"}-qr-code.png`;
         link.href = url;
         link.click();
         URL.revokeObjectURL(url);
@@ -187,7 +187,7 @@ export default function QRCodePage() {
     } catch (error) {
       console.error("Error creating styled QR code:", error);
       const link = document.createElement("a");
-      link.download = `${shop?.slug || "menu"}-qr-code.png`;
+      link.download = `${shop?.slug || "catalog"}-qr-code.png`;
       link.href = qrData.dataUrl;
       link.click();
       toast.success("QR code downloaded!");
@@ -418,7 +418,7 @@ export default function QRCodePage() {
 
           <p className="text-sm text-zinc-500 mt-8 flex items-center gap-2">
             <QrCode className="h-4 w-4" />
-            Scan to view public menu
+            Scan to open your public catalog
           </p>
         </Card>
 
@@ -463,7 +463,7 @@ export default function QRCodePage() {
                   <ExternalLink className="h-4 w-4 text-orange-600" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-zinc-500 mb-0.5">Menu URL</p>
+                  <p className="text-xs text-zinc-500 mb-0.5">Public URL</p>
                   <p className="text-sm font-mono truncate text-zinc-900 dark:text-white">
                     {qrData?.url || "..."}
                   </p>
@@ -487,8 +487,9 @@ export default function QRCodePage() {
               Pro Tip
             </h4>
             <p className="text-sm text-orange-700 dark:text-orange-300">
-              Place this QR code on every table. Customers are 30% more likely
-              to order when they can see visual menus instantly.
+              Place this QR code where customers look first—windows, counters,
+              receipts, or packaging—so people can browse your catalog in
+              seconds.
             </p>
           </Card>
         </div>

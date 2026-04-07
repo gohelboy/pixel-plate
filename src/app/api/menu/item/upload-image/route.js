@@ -32,7 +32,7 @@ export async function POST(request) {
 
     if (itemError || !menuItem) {
       return NextResponse.json(
-        { error: "Menu item not found or access denied" },
+        { error: "Item not found or access denied" },
         { status: 404 },
       );
     }

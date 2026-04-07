@@ -17,8 +17,8 @@ export function PublicMenuItemsSection({
       <AnimatedSection delay={200}>
         <EmptyState
           icon={Utensils}
-          title="No Menu Items"
-          description="This menu is currently empty. Please check back later."
+          title="No items yet"
+          description="This catalog is empty for now. Please check back later."
           className="bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm border-dashed mt-8"
         />
       </AnimatedSection>

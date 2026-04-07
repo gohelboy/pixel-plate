@@ -488,7 +488,7 @@ export default function ShopPage() {
             className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-orange-600 dark:text-orange-500 hover:text-orange-700 dark:hover:text-orange-400 border border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-colors"
           >
             <Globe className="h-4 w-4" />
-            View Public Menu
+            View public catalog
           </a>
         )}
       </div>
@@ -530,7 +530,7 @@ export default function ShopPage() {
             {menuUrl && (
               <div className="mt-3 pt-3 border-t border-orange-200/50 dark:border-orange-900/30">
                 <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] mb-1">
-                  Public Menu URL:
+                  Public catalog URL:
                 </p>
                 <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded border border-orange-200/50 dark:border-orange-900/30">
                   <code className="text-xs text-orange-600 dark:text-orange-500 break-all flex-1 min-w-0 font-mono">
@@ -632,7 +632,7 @@ export default function ShopPage() {
                       <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
                       <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
                         Recommended: Square image (1:1 ratio), max 5MB. JPG,
-                        PNG, or WebP. This appears on your public menu and shop
+                        PNG, or WebP. This appears on your public catalog and shop
                         cards.
                       </p>
                     </div>
@@ -713,7 +713,7 @@ export default function ShopPage() {
                     <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
                       Recommended: Wide image (16:9 or 21:9 ratio), max 5MB.
                       JPG, PNG, or WebP. This appears at the top of your public
-                      menu page.
+                      catalog page.
                     </p>
                   </div>
                 </div>
@@ -772,7 +772,7 @@ export default function ShopPage() {
                       <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] mb-2">
-                          Your menu will be available at:
+                          Your public catalog will be available at:
                           {shop && " (Cannot be changed after creation)"}
                         </p>
                         <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 px-2 py-1 rounded border border-orange-200/50 dark:border-orange-900/30">
@@ -857,7 +857,7 @@ export default function ShopPage() {
                       />
                     </div>
                     <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                      Optional. Shown on your public menu and shop listing.
+                      Optional. Shown on your public catalog and shop listing.
                     </p>
                     <FormMessage />
                   </FormItem>
@@ -929,8 +929,8 @@ export default function ShopPage() {
                     <div className="flex items-start gap-2 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
                       <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
                       <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                        All menu item prices will be displayed in this currency
-                        on your public menu
+                        All item prices will be displayed in this currency on
+                        your public catalog
                       </p>
                     </div>
                     <FormMessage />

@@ -82,7 +82,7 @@ export default function MenuDetailPage() {
 
       if (error) {
         console.error("Error loading menu items:", error);
-        toast.error("Failed to load menu items");
+        toast.error("Failed to load items");
         return;
       }
 
@@ -181,7 +181,7 @@ export default function MenuDetailPage() {
       setMenuItems((prev) => [...prev, inserted]);
     } catch (error) {
       console.error("Error adding menu item:", error);
-      toast.error("Failed to add menu item");
+      toast.error("Failed to add item");
     } finally {
       setIsAddingItem(false);
     }
@@ -208,20 +208,20 @@ export default function MenuDetailPage() {
 
       if (error) throw error;
 
-      toast.success("Menu item updated successfully");
+      toast.success("Item updated successfully");
       setEditingId(null);
       if (tempItemId && itemId === tempItemId) setTempItemId(null);
       loadMenuItems();
     } catch (error) {
       console.error("Error updating item:", error);
-      toast.error("Failed to update menu item");
+      toast.error("Failed to update item");
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDelete = async (itemId) => {
-    if (!confirm("Are you sure you want to delete this menu item?")) {
+    if (!confirm("Are you sure you want to delete this item?")) {
       return;
     }
 
@@ -249,11 +249,11 @@ export default function MenuDetailPage() {
         }
       }
 
-      toast.success("Menu item deleted successfully");
+      toast.success("Item deleted successfully");
       loadMenuItems();
     } catch (error) {
       console.error("Error deleting item:", error);
-      toast.error("Failed to delete menu item");
+      toast.error("Failed to delete item");
     } finally {
       setDeletingId(null);
     }
@@ -347,16 +347,16 @@ export default function MenuDetailPage() {
           className="inline-flex items-center text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Menus
+          Back to catalogs
         </Link>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
-              Menu Items
+              Catalog items
             </h1>
             <p className="text-zinc-500 dark:text-zinc-400 mt-1">
-              Manage items for this menu
+              Manage items for this catalog
             </p>
           </div>
           <Button
@@ -373,8 +373,8 @@ export default function MenuDetailPage() {
       {menuItems.length === 0 ? (
         <EmptyState
           icon={ImageIcon}
-          title="No Menu Items"
-          description="This menu doesn't have any items yet. Add your first item to get started."
+          title="No items yet"
+          description="This catalog doesn't have any items yet. Add your first item to get started."
           iconClassName="text-zinc-400 bg-zinc-100 dark:bg-zinc-800"
           action={
             <Button
