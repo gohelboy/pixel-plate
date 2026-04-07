@@ -287,8 +287,8 @@ export default function DashboardLayout({ children }) {
         />
       )}
 
-      {/* Main Content Wrapper */}
-      <div className="flex-1 flex flex-col min-h-screen transition-all duration-300 pt-16 lg:pt-0">
+      {/* Main Content Wrapper — min-w-0 lets the column shrink inside flex so wide pages don’t overflow */}
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col pt-16 transition-all duration-300 lg:pt-0">
         {/* Desktop Header */}
         <header className="hidden lg:flex h-16 border-b border-zinc-200 dark:border-zinc-800 items-center justify-between px-6 bg-white dark:bg-zinc-900 sticky top-0 z-30">
           <div className="flex items-center gap-4 text-sm font-medium text-zinc-500">
@@ -328,8 +328,8 @@ export default function DashboardLayout({ children }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto">{children}</div>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-7xl min-w-0">{children}</div>
         </main>
       </div>
     </div>

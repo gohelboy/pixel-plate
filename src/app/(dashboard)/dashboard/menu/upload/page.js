@@ -215,22 +215,22 @@ export default function MenuUploadPage() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">
+    <div className="min-w-0 space-y-8">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-balance text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">
             Upload catalog
           </h1>
-          <p className="text-zinc-500 dark:text-zinc-400 mt-1">
+          <p className="mt-1 text-zinc-500 dark:text-zinc-400">
             Let our AI analyze your catalog image and extract items
             automatically.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-3">
         {/* Upload Section */}
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           {!hasProAccess && (
             <Card className="mb-6 p-6 border-orange-200 dark:border-orange-800 bg-orange-50/40 dark:bg-orange-900/10">
               <h3 className="text-lg font-semibold text-zinc-900 dark:text-white mb-2">
@@ -248,24 +248,41 @@ export default function MenuUploadPage() {
               </Button>
             </Card>
           )}
-          <Card className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-            <div className="p-6 sm:p-8 border-b border-zinc-100 dark:border-zinc-800">
-              <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
+          <Card className="overflow-hidden border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="border-b border-zinc-100 p-4 sm:p-6 lg:p-8 dark:border-zinc-800">
+              <h2
+                id="catalog-upload-heading"
+                className="mb-4 text-lg font-semibold text-zinc-900 dark:text-white"
+              >
                 Catalog image
               </h2>
 
-              <label
-                htmlFor="catalog-upload-input"
+              {/* Use a section, not <label>, so buttons are not nested inside a label (invalid HTML and broken layout in some browsers). */}
+              <section
+                aria-labelledby="catalog-upload-heading"
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
-                className={`
-                  relative border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer
-                  ${
-                    preview
-                      ? "border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900"
-                      : "border-zinc-300 dark:border-zinc-700 hover:border-orange-500 dark:hover:border-orange-500 hover:bg-orange-50/50 dark:hover:bg-orange-900/10"
-                  }
-                `}
+                className={[
+                  "rounded-xl border-2 border-dashed p-6 text-center transition-colors sm:p-8",
+                  preview
+                    ? "border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900"
+                    : "cursor-pointer border-zinc-300 hover:border-orange-500 hover:bg-orange-50/50 dark:border-zinc-700 dark:hover:border-orange-500 dark:hover:bg-orange-900/10",
+                ].join(" ")}
+                onClick={(e) => {
+                  if (preview) return;
+                  const t = e.target;
+                  if (t instanceof Element && t.closest("button")) return;
+                  fileInputRef.current?.click();
+                }}
+                onKeyDown={(e) => {
+                  if (preview) return;
+                  if (e.key !== "Enter" && e.key !== " ") return;
+                  e.preventDefault();
+                  const t = e.target;
+                  if (t instanceof Element && t.closest("button")) return;
+                  fileInputRef.current?.click();
+                }}
+                tabIndex={preview ? -1 : 0}
               >
                 <input
                   id="catalog-upload-input"
@@ -273,20 +290,23 @@ export default function MenuUploadPage() {
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="hidden"
+                  className="sr-only"
+                  aria-labelledby="catalog-upload-heading"
                 />
 
                 {preview
                   ? <div className="space-y-6">
-                      <div className="relative rounded-lg overflow-hidden shadow-md max-h-[400px] inline-block">
+                      <div className="mx-auto flex max-h-[min(400px,60vh)] w-full max-w-full justify-center overflow-hidden rounded-lg shadow-md">
+                        {/* biome-ignore lint/performance/noImgElement: preview is a data URL from FileReader; next/image adds little value here */}
                         <img
                           src={preview}
                           alt="Catalog preview"
-                          className="max-w-full h-auto object-contain mx-auto"
+                          className="h-auto max-h-[min(400px,60vh)] w-auto max-w-full object-contain"
                         />
                       </div>
-                      <div className="flex items-center justify-center gap-4">
+                      <div className="flex flex-wrap items-center justify-center gap-4">
                         <Button
+                          type="button"
                           variant="outline"
                           onClick={(e) => {
                             e.stopPropagation();
@@ -302,12 +322,15 @@ export default function MenuUploadPage() {
                         </Button>
                       </div>
                     </div>
-                  : <div className="py-8 space-y-4">
-                      <div className="mx-auto h-16 w-16 rounded-full bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center mb-4">
-                        <Upload className="h-8 w-8 text-orange-600 dark:text-orange-500" />
+                  : <div className="space-y-4 py-4 sm:py-6">
+                      <div className="mx-auto mb-4 flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-orange-50 dark:bg-orange-900/20">
+                        <Upload
+                          className="h-8 w-8 text-orange-600 dark:text-orange-500"
+                          aria-hidden
+                        />
                       </div>
                       <div>
-                        <p className="text-lg font-medium text-zinc-900 dark:text-white mb-1">
+                        <p className="mb-1 text-lg font-medium text-zinc-900 dark:text-white">
                           Drag & drop your catalog here
                         </p>
                         <p className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -316,7 +339,7 @@ export default function MenuUploadPage() {
                         <Button
                           type="button"
                           variant="outline"
-                          className="mt-3 border-zinc-200 dark:border-zinc-700"
+                          className="mt-3 touch-manipulation border-zinc-200 dark:border-zinc-700"
                           onClick={(e) => {
                             e.stopPropagation();
                             fileInputRef.current?.click();
@@ -326,14 +349,14 @@ export default function MenuUploadPage() {
                         </Button>
                       </div>
                     </div>}
-              </label>
+              </section>
             </div>
 
-            <div className="p-6 sm:p-8 bg-zinc-50/50 dark:bg-zinc-900/50 flex justify-end">
+            <div className="flex flex-col gap-3 bg-zinc-50/50 p-4 sm:flex-row sm:items-center sm:justify-end sm:p-6 lg:p-8 dark:bg-zinc-900/50">
               <Button
                 onClick={handleUpload}
                 disabled={!file || isUploading || !hasProAccess}
-                className="w-full sm:w-auto bg-orange-600 hover:bg-orange-700 text-white shadow-sm h-12 px-8 text-base"
+                className="h-12 w-full touch-manipulation bg-orange-600 px-8 text-base text-white shadow-sm hover:bg-orange-700 sm:w-auto"
               >
                 {isUploading
                   ? <>
@@ -350,14 +373,17 @@ export default function MenuUploadPage() {
         </div>
 
         {/* Instructions / Sidebar */}
-        <div className="space-y-6">
-          <Card className="p-6 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
-            <h3 className="font-semibold text-zinc-900 dark:text-white mb-4">
+        <div className="min-w-0 space-y-6">
+          <Card className="border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h3 className="mb-4 font-semibold text-zinc-900 dark:text-white">
               How it works
             </h3>
-            <div className="space-y-6 relative">
-              {/* Connecting Line */}
-              <div className="absolute left-[15px] top-8 bottom-8 w-0.5 bg-zinc-100 dark:bg-zinc-800" />
+            <div className="relative space-y-6">
+              {/* Connecting Line — contained within the padded card */}
+              <div
+                className="absolute bottom-8 left-[15px] top-8 w-0.5 bg-zinc-100 dark:bg-zinc-800"
+                aria-hidden
+              />
 
               <div className="relative flex gap-4">
                 <div className="h-8 w-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 z-10 border border-white dark:border-zinc-900 ring-4 ring-white dark:ring-zinc-900">
@@ -407,14 +433,17 @@ export default function MenuUploadPage() {
             </div>
           </Card>
 
-          <Card className="p-6 bg-blue-50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-900/20 shadow-sm">
-            <div className="flex gap-3">
-              <AlertCircle className="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0" />
-              <div>
-                <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100 mb-1">
+          <Card className="border-blue-100 bg-blue-50 p-6 shadow-sm dark:border-blue-900/20 dark:bg-blue-900/10">
+            <div className="flex min-w-0 gap-3">
+              <AlertCircle
+                className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400"
+                aria-hidden
+              />
+              <div className="min-w-0">
+                <h4 className="mb-1 text-sm font-semibold text-blue-900 dark:text-blue-100">
                   Best Practices
                 </h4>
-                <p className="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+                <p className="text-xs leading-relaxed text-blue-700 dark:text-blue-300">
                   Ensure good lighting and avoid glare. Make sure all text is
                   readable. Cropping tightly to the catalog helps.
                 </p>
