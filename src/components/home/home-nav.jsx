@@ -22,12 +22,6 @@ export function HomeNav({ user, isLoading }) {
               How it Works
             </Link>
             <Link
-              href="#features"
-              className="hover:text-orange-600 dark:hover:text-orange-500 transition-colors"
-            >
-              Features
-            </Link>
-            <Link
               href="/pricing"
               className="hover:text-orange-600 dark:hover:text-orange-500 transition-colors"
             >

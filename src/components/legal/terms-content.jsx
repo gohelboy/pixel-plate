@@ -66,6 +66,17 @@ export function TermsContent() {
         a legal or policy violation.
       </p>
 
+      <h3 className={subTitle}>Payment information you display (e.g. UPI QR)</h3>
+      <p className={body}>
+        You may upload images such as a UPI or other payment QR code so visitors
+        to your public catalog can pay you directly. Digithela only hosts and
+        displays that image as part of your shop page; we do not process,
+        settle, or guarantee those peer-to-peer or bank-app payments. You are
+        solely responsible for the accuracy of payment details, compliance with
+        payment and advertising rules in your jurisdiction, and any disputes
+        between you and your customers.
+      </p>
+
       <h2 id="ai" className={sectionTitle}>
         4. AI-assisted features
       </h2>
@@ -125,6 +136,13 @@ export function TermsContent() {
         stops future renewals while allowing use of paid features until the end
         of the current billing period. Refunds, if any, are handled according to
         our policies and payment provider rules at the time of purchase.
+      </p>
+      <p className={`${body} mt-4`}>
+        We may also offer complimentary or promotional access to paid-tier
+        features (for example, Pro), including through redemption codes you enter
+        in the Service. Such access is granted at our discretion, may be subject
+        to limits or eligibility rules we publish, and may be changed or ended
+        where permitted by law and these Terms.
       </p>
 
       <h2 id="third-parties" className={sectionTitle}>

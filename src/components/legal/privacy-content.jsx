@@ -68,6 +68,11 @@ export function PrivacyContent() {
           phone, description, social handles, currency).
         </li>
         <li>
+          Optional payment-related images you upload for display to customers
+          (for example, a UPI or other payment QR code), which we store and may
+          show on your public catalog when you choose to expose that section.
+        </li>
+        <li>
           Catalog and menu data you create or upload (items, prices,
           descriptions, images, and uploaded source files for analysis).
         </li>
@@ -83,6 +88,11 @@ export function PrivacyContent() {
           processed by our payment partner. We do not store full payment card
           numbers on Digithela servers; card or wallet data is handled by the
           payment provider according to its terms and PCI standards.
+        </li>
+        <li>
+          If you redeem a complimentary or promotional code for paid-tier
+          access, we process that code on our servers to update your subscription
+          record; we do not display your code on public pages.
         </li>
       </ul>
       <h3 className={subTitle}>AI-assisted processing</h3>
@@ -142,8 +152,10 @@ export function PrivacyContent() {
         Information you publish as part of your public catalog or shop page
         (for example, business name, items, prices, and images you mark as
         visible) may be accessible to anyone with the link or who finds your
-        listing in public directories we operate. Do not publish data you are
-        not allowed to share publicly.
+        listing in public directories we operate. If you add a payment QR or
+        similar image, anyone who can view your public page may see it when you
+        choose to show that section—only upload what you intend customers to see.
+        Do not publish data you are not allowed to share publicly.
       </p>
 
       <h2 id="sharing" className={sectionTitle}>

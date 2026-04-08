@@ -142,6 +142,24 @@ export function PricingSection({ user }) {
 
         <AnimatedSection delay={300}>
           <p className="text-center text-sm text-zinc-500 dark:text-zinc-400 mt-12 max-w-2xl mx-auto">
+            Subscription billing, cancellation, and any complimentary or
+            promotional access are described in our{" "}
+            <Link
+              href="/terms"
+              className="text-orange-600 dark:text-orange-500 hover:underline font-medium"
+            >
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              className="text-orange-600 dark:text-orange-500 hover:underline font-medium"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
+          <p className="text-center text-sm text-zinc-500 dark:text-zinc-400 mt-4 max-w-2xl mx-auto">
             Questions?{" "}
             <Link
               href="/#features"
