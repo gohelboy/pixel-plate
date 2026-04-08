@@ -40,6 +40,7 @@ import {
   Loader2,
   MapPin,
   Phone,
+  QrCode,
   Store,
   Upload,
   X,
@@ -75,19 +76,26 @@ export default function ShopPage() {
   const {
     imagePreview,
     bannerPreview,
+    upiQrPreview,
     hasNewImage,
     hasNewBanner,
+    hasNewUpiQr,
     isUploadingImage,
     isUploadingBanner,
+    isUploadingUpiQr,
     handleImageChange,
     handleBannerChange,
+    handleUpiQrChange,
     handleImageUpload,
     handleBannerUpload,
+    handleUpiQrUpload,
     handleRemoveImage,
     handleRemoveBanner,
+    handleRemoveUpiQr,
     syncFromShop,
     imageInputId,
     bannerInputId,
+    upiQrInputId,
   } = useShopMedia(shop, setShop, supabase, confirm);
 
   const loadShop = useCallback(async () => {
@@ -309,7 +317,7 @@ export default function ShopPage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="w-32 h-32 sm:w-40 sm:h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
+                    <div className="w-32 h-32 sm:w-40 sm:h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
                       <div className="text-center">
                         <ImageIcon className="h-8 w-8 text-orange-400 dark:text-orange-500 mx-auto mb-1" />
                         <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
@@ -392,7 +400,7 @@ export default function ShopPage() {
                       </button>
                     </div>
                   ) : (
-                    <div className="w-full h-48 sm:h-64 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-gradient-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10">
+                    <div className="w-full h-48 sm:h-64 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10">
                       <div className="text-center">
                         <ImageIcon className="h-12 w-12 text-orange-400 dark:text-orange-500 mx-auto mb-2" />
                         <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3]">
@@ -441,6 +449,90 @@ export default function ShopPage() {
                       JPG, PNG, or WebP. This appears at the top of your public
                       catalog page.
                     </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* UPI QR Upload */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]">
+                    UPI QR Code
+                  </Label>
+                  <span className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
+                    (Optional)
+                  </span>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-4 items-start">
+                  {upiQrPreview ? (
+                    <div className="relative group shrink-0">
+                      <div className="relative w-40 h-40 rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm bg-white">
+                        <img
+                          src={upiQrPreview}
+                          alt="UPI QR code preview"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRemoveUpiQr}
+                        className="absolute -top-2 -right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Remove UPI QR"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="w-40 h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
+                      <div className="text-center">
+                        <QrCode className="h-8 w-8 text-orange-400 dark:text-orange-500 mx-auto mb-1" />
+                        <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
+                          No UPI QR
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex-1 space-y-3 min-w-0">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <Label
+                        htmlFor={upiQrInputId}
+                        className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 hover:border-orange-400 dark:hover:border-orange-600 transition-all text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]"
+                      >
+                        <Upload className="h-4 w-4" />
+                        {upiQrPreview ? "Change UPI QR" : "Upload UPI QR"}
+                      </Label>
+                      <input
+                        id={upiQrInputId}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleUpiQrChange}
+                        className="hidden"
+                      />
+                      {hasNewUpiQr && (
+                        <Button
+                          type="button"
+                          onClick={handleUpiQrUpload}
+                          disabled={isUploadingUpiQr}
+                          isLoading={isUploadingUpiQr}
+                          className="bg-orange-500 hover:bg-orange-600 text-white"
+                        >
+                          {!isUploadingUpiQr && (
+                            <>
+                              <CheckCircle2 className="mr-2 h-4 w-4" />
+                              Save UPI QR
+                            </>
+                          )}
+                          {isUploadingUpiQr && "Uploading..."}
+                        </Button>
+                      )}
+                    </div>
+                    <div className="flex items-start gap-2 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
+                      <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
+                      <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
+                        Upload a clear square UPI QR image (max 5MB). Customers
+                        can scan this on your public catalog to pay you quickly.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>

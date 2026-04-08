@@ -4,6 +4,7 @@ import { validateShopImageFile } from "@/lib/shop/media";
 
 const IMAGE_INPUT_ID = "shop-image-input";
 const BANNER_INPUT_ID = "shop-banner-input";
+const UPI_QR_INPUT_ID = "shop-upi-qr-input";
 
 /**
  * Logo + banner preview, upload, and remove (deduplicates repeated handlers).
@@ -14,21 +15,28 @@ export function useShopMedia(shop, setShop, supabase, confirm) {
   const [bannerPreview, setBannerPreview] = useState(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingBanner, setIsUploadingBanner] = useState(false);
+  const [isUploadingUpiQr, setIsUploadingUpiQr] = useState(false);
   const [hasNewImage, setHasNewImage] = useState(false);
   const [hasNewBanner, setHasNewBanner] = useState(false);
+  const [hasNewUpiQr, setHasNewUpiQr] = useState(false);
+  const [upiQrPreview, setUpiQrPreview] = useState(null);
 
   const syncFromShop = useCallback((row) => {
     if (!row) {
       setImagePreview(null);
       setBannerPreview(null);
+      setUpiQrPreview(null);
       setHasNewImage(false);
       setHasNewBanner(false);
+      setHasNewUpiQr(false);
       return;
     }
     setImagePreview(row.image_url || null);
     setBannerPreview(row.banner_url || null);
+    setUpiQrPreview(row.upi_qr_url || null);
     setHasNewImage(false);
     setHasNewBanner(false);
+    setHasNewUpiQr(false);
   }, []);
 
   const previewFile = useCallback((file, setPreview, setHasNew) => {
@@ -59,6 +67,15 @@ export function useShopMedia(shop, setShop, supabase, confirm) {
       const file = e.target.files?.[0];
       if (!file) return;
       previewFile(file, setBannerPreview, setHasNewBanner);
+    },
+    [previewFile],
+  );
+
+  const handleUpiQrChange = useCallback(
+    (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      previewFile(file, setUpiQrPreview, setHasNewUpiQr);
     },
     [previewFile],
   );
@@ -98,10 +115,14 @@ export function useShopMedia(shop, setShop, supabase, confirm) {
         setImagePreview(url);
         setShop((s) => (s ? { ...s, image_url: url } : s));
         setHasNewImage(false);
-      } else {
+      } else if (urlField === "banner_url") {
         setBannerPreview(url);
         setShop((s) => (s ? { ...s, banner_url: url } : s));
         setHasNewBanner(false);
+      } else {
+        setUpiQrPreview(url);
+        setShop((s) => (s ? { ...s, upi_qr_url: url } : s));
+        setHasNewUpiQr(false);
       }
 
       if (fileInput) fileInput.value = "";
@@ -141,6 +162,23 @@ export function useShopMedia(shop, setShop, supabase, confirm) {
       toast.error(error.message || "Failed to upload banner");
     } finally {
       setIsUploadingBanner(false);
+    }
+  }, [uploadViaApi]);
+
+  const handleUpiQrUpload = useCallback(async () => {
+    setIsUploadingUpiQr(true);
+    try {
+      await uploadViaApi(
+        UPI_QR_INPUT_ID,
+        "/api/shop/upload-upi-qr",
+        "upi_qr_url",
+        "UPI QR uploaded successfully!",
+      );
+    } catch (error) {
+      console.error("Error uploading UPI QR:", error);
+      toast.error(error.message || "Failed to upload UPI QR");
+    } finally {
+      setIsUploadingUpiQr(false);
     }
   }, [uploadViaApi]);
 
@@ -208,21 +246,60 @@ export function useShopMedia(shop, setShop, supabase, confirm) {
     }
   }, [shop, setShop, supabase, confirm]);
 
+  const handleRemoveUpiQr = useCallback(async () => {
+    if (!shop?.upi_qr_url) return;
+    const ok = await confirm({
+      title: "Remove UPI QR code?",
+      description: "Customers will no longer see scan-to-pay for this shop.",
+      confirmLabel: "Remove",
+      cancelLabel: "Keep",
+      destructive: true,
+    });
+    if (!ok) return;
+
+    try {
+      const { error } = await supabase
+        .from("shops")
+        .update({ upi_qr_url: null })
+        .eq("id", shop.id);
+
+      if (error) throw error;
+
+      setUpiQrPreview(null);
+      setShop((s) => (s ? { ...s, upi_qr_url: null } : s));
+      setHasNewUpiQr(false);
+      toast.success("UPI QR removed successfully!");
+
+      const fileInput = document.getElementById(UPI_QR_INPUT_ID);
+      if (fileInput) fileInput.value = "";
+    } catch (error) {
+      console.error("Error removing UPI QR:", error);
+      toast.error("Failed to remove UPI QR");
+    }
+  }, [shop, setShop, supabase, confirm]);
+
   return {
     imagePreview,
     bannerPreview,
+    upiQrPreview,
     hasNewImage,
     hasNewBanner,
+    hasNewUpiQr,
     isUploadingImage,
     isUploadingBanner,
+    isUploadingUpiQr,
     handleImageChange,
     handleBannerChange,
+    handleUpiQrChange,
     handleImageUpload,
     handleBannerUpload,
+    handleUpiQrUpload,
     handleRemoveImage,
     handleRemoveBanner,
+    handleRemoveUpiQr,
     syncFromShop,
     imageInputId: IMAGE_INPUT_ID,
     bannerInputId: BANNER_INPUT_ID,
+    upiQrInputId: UPI_QR_INPUT_ID,
   };
 }

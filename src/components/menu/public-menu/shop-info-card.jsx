@@ -1,15 +1,40 @@
-import { Instagram, MapPin, Phone, Store } from "lucide-react";
+import {
+  ChevronDown,
+  Instagram,
+  MapPin,
+  Phone,
+  QrCode,
+  Store,
+} from "lucide-react";
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { instagramProfileUrl } from "@/lib/instagram";
 import { mapsSearchUrl } from "@/lib/maps-links";
 import Image from "next/image";
+import { useState } from "react";
 
 export function PublicMenuShopInfoCard({ shop }) {
+  const [isUpiOpen, setIsUpiOpen] = useState(false);
   const description =
     shop.description ||
     "Welcome to our digital catalog. Browse items and details below.";
 
   return (
-    <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl p-4 sm:p-8 border border-white/20 dark:border-zinc-700/30 shadow-2xl max-w-4xl mx-auto mb-4 sm:mb-8">
+    <div className="relative bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl p-4 sm:p-8 border border-white/20 dark:border-zinc-700/30 shadow-2xl max-w-4xl mx-auto mb-4 sm:mb-8">
+      {shop.upi_qr_url && (
+        <button
+          type="button"
+          onClick={() => setIsUpiOpen((v) => !v)}
+          aria-label={isUpiOpen ? "Collapse UPI QR code" : "Expand UPI QR code"}
+          aria-expanded={isUpiOpen}
+          className="absolute top-4 right-4 sm:top-6 sm:right-6 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-orange-600 hover:bg-orange-100/70 dark:text-orange-400 dark:hover:bg-orange-900/25 transition-colors"
+        >
+          <span>Pay</span>
+          <ChevronDown
+            className={`h-4 w-4 transition-transform ${isUpiOpen ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
+      )}
       <div className="flex flex-row items-start gap-4 text-left">
         <div className="relative shrink-0">
           <div className="w-20 h-20 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-4 border-white dark:border-zinc-800 shadow-lg bg-white dark:bg-zinc-950">
@@ -111,6 +136,33 @@ export function PublicMenuShopInfoCard({ shop }) {
           </a>
         )}
       </div>
+      {shop.upi_qr_url && (
+        <Collapsible
+          open={isUpiOpen}
+          onOpenChange={setIsUpiOpen}
+          className="mt-4 sm:mt-6"
+        >
+          <CollapsibleContent>
+            <div className="rounded-2xl border border-orange-200/70 dark:border-orange-900/40 bg-orange-50/60 dark:bg-orange-950/20 p-3 sm:p-4">
+              <div className="flex items-center gap-2 px-1 py-1">
+                <QrCode className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                <span className="text-sm font-medium text-orange-700 dark:text-orange-300">
+                  Scan to pay via UPI
+                </span>
+              </div>
+              <div className="relative mt-3 w-40 h-40 sm:w-44 sm:h-44 overflow-hidden rounded-xl border border-orange-200 dark:border-orange-900/50 bg-white">
+                <Image
+                  src={shop.upi_qr_url}
+                  alt={`${shop.name} UPI QR code`}
+                  fill
+                  sizes="176px"
+                  className="object-contain"
+                />
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
     </div>
   );
 }
