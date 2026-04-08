@@ -1,9 +1,8 @@
 import { AnimatedSection } from "@/components/home/animated-section";
+import { HomeTrustedLogos } from "@/components/home/home-trusted-logos";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Sparkles, Store } from "lucide-react";
 import Link from "next/link";
-
-const TRUSTED_PLACEHOLDER_COUNT = 5;
 
 export function HomeHero({ user, isLoading }) {
   return (
@@ -18,7 +17,7 @@ export function HomeHero({ user, isLoading }) {
 
             <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.1] text-[#2C2C2C] dark:text-[#FAF8F3] mb-6">
               Text catalogs, <br className="hidden sm:block" />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 animate-gradient">
+              <span className="bg-clip-text text-transparent bg-linear-to-r from-orange-500 via-orange-600 to-amber-500 animate-gradient">
                 reborn as visuals.
               </span>
             </h1>
@@ -93,18 +92,8 @@ export function HomeHero({ user, isLoading }) {
           </AnimatedSection>
 
           <AnimatedSection delay={600}>
-            <div className="pt-16 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
-              <p className="text-sm font-medium text-[#6B6B6B] dark:text-[#A3A3A3] mb-6 uppercase tracking-wider">
-                Trusted by forward-thinking businesses
-              </p>
-              <div className="flex flex-wrap justify-center gap-8 sm:gap-16 items-center">
-                {Array.from({ length: TRUSTED_PLACEHOLDER_COUNT }, (_, i) => (
-                  <div
-                    key={`trusted-${i}`}
-                    className="h-8 w-24 bg-black/10 dark:bg-white/10 rounded animate-pulse"
-                  />
-                ))}
-              </div>
+            <div className="opacity-90 hover:opacity-100 transition-opacity duration-500">
+              <HomeTrustedLogos />
             </div>
           </AnimatedSection>
         </div>
