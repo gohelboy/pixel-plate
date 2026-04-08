@@ -1,20 +1,27 @@
 "use client";
 
-import { CheckCircle2, CreditCard, Loader2 } from "lucide-react";
+import { CheckCircle2, CreditCard, Loader2, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { startProSubscriptionCheckout } from "@/lib/billing/start-pro-checkout";
+import { useConfirm } from "@/hooks/use-confirm";
 
 export default function BillingPage() {
   const router = useRouter();
+  const { confirm, confirmDialog } = useConfirm();
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("inactive");
   const [hasAccess, setHasAccess] = useState(false);
   const [planDisplayName, setPlanDisplayName] = useState("Free");
   const [actionLoading, setActionLoading] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [canCancel, setCanCancel] = useState(false);
+  const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
+  const [currentPeriodEnd, setCurrentPeriodEnd] = useState(null);
+  const [isComplimentary, setIsComplimentary] = useState(false);
 
   useEffect(() => {
     async function loadStatus() {
@@ -25,6 +32,10 @@ export default function BillingPage() {
         setStatus(data.status);
         setHasAccess(Boolean(data.hasAccess));
         setPlanDisplayName(data.planDisplayName ?? "Free");
+        setCanCancel(Boolean(data.canCancel));
+        setCancelAtPeriodEnd(Boolean(data.cancelAtPeriodEnd));
+        setCurrentPeriodEnd(data.currentPeriodEnd ?? null);
+        setIsComplimentary(Boolean(data.isComplimentary));
       } catch {
         setStatus("inactive");
         setHasAccess(false);
@@ -52,6 +63,10 @@ export default function BillingPage() {
                 setStatus(data.status);
                 setHasAccess(Boolean(data.hasAccess));
                 setPlanDisplayName(data.planDisplayName ?? "Free");
+                setCanCancel(Boolean(data.canCancel));
+                setCancelAtPeriodEnd(Boolean(data.cancelAtPeriodEnd));
+                setCurrentPeriodEnd(data.currentPeriodEnd ?? null);
+                setIsComplimentary(Boolean(data.isComplimentary));
               }
             } catch {
               /* webhook may still be syncing */
@@ -69,20 +84,73 @@ export default function BillingPage() {
     }
   }
 
+  async function cancelSubscription() {
+    const endLabel = currentPeriodEnd
+      ? new Date(currentPeriodEnd).toLocaleDateString(undefined, {
+          dateStyle: "long",
+        })
+      : "the end of your billing period";
+    const ok = await confirm({
+      title: "Cancel subscription renewal?",
+      description: `You will keep Pro access until ${endLabel}. You will not be charged again after that.`,
+      confirmLabel: "Cancel renewal",
+      cancelLabel: "Keep Pro",
+      destructive: true,
+    });
+    if (!ok) return;
+
+    setCancelLoading(true);
+    try {
+      const res = await fetch("/api/billing/cancel-subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cancelAtCycleEnd: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Could not cancel subscription");
+      }
+      toast.success("Subscription cancelled — no further charges.");
+      router.refresh();
+      const statusRes = await fetch("/api/billing/status", {
+        cache: "no-store",
+      });
+      const s = await statusRes.json();
+      if (statusRes.ok) {
+        setStatus(s.status);
+        setHasAccess(Boolean(s.hasAccess));
+        setPlanDisplayName(s.planDisplayName ?? "Free");
+        setCanCancel(Boolean(s.canCancel));
+        setCancelAtPeriodEnd(Boolean(s.cancelAtPeriodEnd));
+        setCurrentPeriodEnd(s.currentPeriodEnd ?? null);
+        setIsComplimentary(Boolean(s.isComplimentary));
+      }
+    } catch (error) {
+      toast.error(error.message || "Could not cancel subscription");
+    } finally {
+      setCancelLoading(false);
+    }
+  }
+
   if (loading) {
     return (
-      <div
-        className="flex min-h-[min(50vh,320px)] items-center justify-center px-4"
-        aria-busy="true"
-      >
-        <span className="sr-only">Loading billing…</span>
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" aria-hidden />
-      </div>
+      <>
+        {confirmDialog}
+        <div
+          className="flex min-h-[min(50vh,320px)] items-center justify-center px-4"
+          aria-busy="true"
+        >
+          <span className="sr-only">Loading billing…</span>
+          <Loader2 className="h-8 w-8 animate-spin text-orange-500" aria-hidden />
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="space-y-6 pb-[env(safe-area-inset-bottom,0px)]">
+    <>
+      {confirmDialog}
+      <div className="space-y-6 pb-[env(safe-area-inset-bottom,0px)]">
       <div>
         <h1 className="text-balance text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">
           Billing
@@ -143,17 +211,44 @@ export default function BillingPage() {
                 Plan:{" "}
                 <span className="font-semibold text-zinc-800 dark:text-zinc-100">
                   {planDisplayName}
+                  {isComplimentary ? " (complimentary)" : ""}
                 </span>
               </p>
             </div>
             {hasAccess
-              ? <Button
-                  disabled
-                  size="lg"
-                  className="h-11 w-full touch-manipulation bg-green-600 text-white"
-                >
-                  Active subscription
-                </Button>
+              ? <div className="flex w-full flex-col gap-2">
+                  <Button
+                    disabled
+                    size="lg"
+                    className="h-11 w-full touch-manipulation bg-green-600 text-white"
+                  >
+                    Active subscription
+                  </Button>
+                  {cancelAtPeriodEnd && (
+                    <p className="text-left text-xs text-zinc-500 lg:text-right dark:text-zinc-400">
+                      Renewal cancelled
+                      {currentPeriodEnd
+                        ? ` — access until ${new Date(currentPeriodEnd).toLocaleDateString(undefined, { dateStyle: "long" })}`
+                        : "."}
+                    </p>
+                  )}
+                  {canCancel && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="h-11 w-full touch-manipulation border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
+                      isLoading={cancelLoading}
+                      disabled={cancelLoading}
+                      onClick={cancelSubscription}
+                    >
+                      {!cancelLoading && (
+                        <XCircle className="mr-2 h-4 w-4" aria-hidden />
+                      )}
+                      Cancel subscription
+                    </Button>
+                  )}
+                </div>
               : <Button
                   size="lg"
                   className="h-11 w-full touch-manipulation bg-orange-600 text-white hover:bg-orange-700"
@@ -166,5 +261,6 @@ export default function BillingPage() {
         </div>
       </Card>
     </div>
+    </>
   );
 }

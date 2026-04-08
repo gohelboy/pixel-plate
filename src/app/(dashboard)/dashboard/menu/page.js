@@ -4,7 +4,7 @@ import { MenuCard } from "@/components/menu/menu-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { getStorageObjectPathFromPublicUrl } from "@/lib/storage-path";
+import { useConfirm } from "@/hooks/use-confirm";
 import { createClient } from "@/lib/supabase/client";
 import {
   CheckCircle2,
@@ -29,6 +29,7 @@ export default function MenuPage() {
   const [deletingId, setDeletingId] = useState(null);
   const [shop, setShop] = useState(null);
   const supabase = createClient();
+  const { confirm, confirmDialog } = useConfirm();
 
   useEffect(() => {
     loadData();
@@ -100,55 +101,23 @@ export default function MenuPage() {
   };
 
   const handleDeleteMenu = async (menuId) => {
-    if (
-      !confirm(
-        "Are you sure you want to delete this catalog? This will also delete all items and associated images.",
-      )
-    ) {
-      return;
-    }
+    const ok = await confirm({
+      title: "Delete this catalog?",
+      description:
+        "This permanently deletes the catalog, all its items, and removes associated images from storage.",
+      confirmLabel: "Delete catalog",
+      cancelLabel: "Keep",
+      destructive: true,
+    });
+    if (!ok) return;
 
     setDeletingId(menuId);
 
     try {
-      const { data: menu, error: fetchError } = await supabase
-        .from("menus")
-        .select("original_image_url")
-        .eq("id", menuId)
-        .single();
-
-      if (fetchError) throw fetchError;
-
-      const { data: itemRows } = await supabase
-        .from("menu_items")
-        .select("image_url")
-        .eq("menu_id", menuId);
-
-      const paths = new Set();
-      const pushPath = (url) => {
-        const p = getStorageObjectPathFromPublicUrl(url, "menu-images");
-        if (p) paths.add(p);
-      };
-      pushPath(menu?.original_image_url);
-      for (const row of itemRows ?? []) {
-        pushPath(row.image_url);
-      }
-
-      const { error: deleteError } = await supabase
-        .from("menus")
-        .delete()
-        .eq("id", menuId);
-
-      if (deleteError) throw deleteError;
-
-      if (paths.size > 0) {
-        const { error: storageError } = await supabase.storage
-          .from("menu-images")
-          .remove([...paths]);
-
-        if (storageError) {
-          console.warn("Failed to delete menu storage files:", storageError);
-        }
+      const res = await fetch(`/api/menu/${menuId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete catalog");
       }
 
       toast.success("Catalog deleted successfully");
@@ -163,20 +132,25 @@ export default function MenuPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-zinc-500 dark:text-zinc-400">
-            Loading catalogs...
-          </p>
+      <>
+        {confirmDialog}
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
+            <p className="text-zinc-500 dark:text-zinc-400">
+              Loading catalogs...
+            </p>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (!shop) {
     return (
-      <Card className="p-12 text-center bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
+      <>
+        {confirmDialog}
+        <Card className="p-12 text-center bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
         <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
           <MenuIcon className="h-8 w-8 text-orange-600 dark:text-orange-500" />
         </div>
@@ -194,6 +168,7 @@ export default function MenuPage() {
           Create Shop Profile
         </Button>
       </Card>
+      </>
     );
   }
 
@@ -206,7 +181,9 @@ export default function MenuPage() {
   const publicMenuUrl = shop ? `${appUrl}/menu/${shop.slug}` : "";
 
   return (
-    <div className="space-y-8">
+    <>
+      {confirmDialog}
+      <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -326,5 +303,6 @@ export default function MenuPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

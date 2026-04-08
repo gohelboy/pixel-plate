@@ -7,8 +7,9 @@ const BANNER_INPUT_ID = "shop-banner-input";
 
 /**
  * Logo + banner preview, upload, and remove (deduplicates repeated handlers).
+ * @param {(opts: { title: string; description?: string; confirmLabel?: string; cancelLabel?: string; destructive?: boolean }) => Promise<boolean>} confirm - from useConfirm()
  */
-export function useShopMedia(shop, setShop, supabase) {
+export function useShopMedia(shop, setShop, supabase, confirm) {
   const [imagePreview, setImagePreview] = useState(null);
   const [bannerPreview, setBannerPreview] = useState(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -145,7 +146,14 @@ export function useShopMedia(shop, setShop, supabase) {
 
   const handleRemoveImage = useCallback(async () => {
     if (!shop?.image_url) return;
-    if (!confirm("Are you sure you want to remove the shop logo?")) return;
+    const ok = await confirm({
+      title: "Remove shop logo?",
+      description: "This will remove the logo from your public catalog and shop cards.",
+      confirmLabel: "Remove",
+      cancelLabel: "Keep",
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const { error } = await supabase
@@ -166,11 +174,18 @@ export function useShopMedia(shop, setShop, supabase) {
       console.error("Error removing logo:", error);
       toast.error("Failed to remove logo");
     }
-  }, [shop, setShop, supabase]);
+  }, [shop, setShop, supabase, confirm]);
 
   const handleRemoveBanner = useCallback(async () => {
     if (!shop?.banner_url) return;
-    if (!confirm("Are you sure you want to remove the shop banner?")) return;
+    const ok = await confirm({
+      title: "Remove shop banner?",
+      description: "This will remove the banner from the top of your public catalog.",
+      confirmLabel: "Remove",
+      cancelLabel: "Keep",
+      destructive: true,
+    });
+    if (!ok) return;
 
     try {
       const { error } = await supabase
@@ -191,7 +206,7 @@ export function useShopMedia(shop, setShop, supabase) {
       console.error("Error removing banner:", error);
       toast.error("Failed to remove banner");
     }
-  }, [shop, setShop, supabase]);
+  }, [shop, setShop, supabase, confirm]);
 
   return {
     imagePreview,

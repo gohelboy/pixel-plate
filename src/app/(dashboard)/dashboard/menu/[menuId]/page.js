@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useConfirm } from "@/hooks/use-confirm";
 import { formatPrice } from "@/lib/currency";
 import { getStorageObjectPathFromPublicUrl } from "@/lib/storage-path";
 import { createClient } from "@/lib/supabase/client";
@@ -42,6 +43,7 @@ export default function MenuDetailPage() {
   });
   const [shopCurrency, setShopCurrency] = useState("USD");
   const supabase = createClient();
+  const { confirm, confirmDialog } = useConfirm();
 
   useEffect(() => {
     if (menuId) {
@@ -221,9 +223,15 @@ export default function MenuDetailPage() {
   };
 
   const handleDelete = async (itemId) => {
-    if (!confirm("Are you sure you want to delete this item?")) {
-      return;
-    }
+    const ok = await confirm({
+      title: "Delete this item?",
+      description:
+        "This removes the item from your catalog and deletes its image from storage.",
+      confirmLabel: "Delete",
+      cancelLabel: "Cancel",
+      destructive: true,
+    });
+    if (!ok) return;
 
     setDeletingId(itemId);
     try {
@@ -332,14 +340,19 @@ export default function MenuDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
-      </div>
+      <>
+        {confirmDialog}
+        <div className="flex items-center justify-center min-h-[400px]">
+          <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <>
+      {confirmDialog}
+      <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col gap-6">
         <Link
@@ -600,5 +613,6 @@ export default function MenuDetailPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

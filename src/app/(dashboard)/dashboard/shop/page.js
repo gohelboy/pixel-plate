@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useConfirm } from "@/hooks/use-confirm";
 import { useShopMedia } from "@/hooks/use-shop-media";
 import { normalizeInstagramHandle } from "@/lib/instagram";
 import { SHOP_CURRENCIES } from "@/lib/shop/currencies";
@@ -54,6 +55,7 @@ export default function ShopPage() {
   const [isLoadingShop, setIsLoadingShop] = useState(true);
   const [shop, setShop] = useState(null);
   const supabase = createClient();
+  const { confirm, confirmDialog } = useConfirm();
 
   const form = useForm({
     resolver: zodResolver(shopFormSchema),
@@ -86,7 +88,7 @@ export default function ShopPage() {
     syncFromShop,
     imageInputId,
     bannerInputId,
-  } = useShopMedia(shop, setShop, supabase);
+  } = useShopMedia(shop, setShop, supabase, confirm);
 
   const loadShop = useCallback(async () => {
     try {
@@ -213,14 +215,17 @@ export default function ShopPage() {
 
   if (isLoadingShop) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
-          <p className="text-[#4A4A4A] dark:text-[#D4D4D4]">
-            Loading shop settings...
-          </p>
+      <>
+        {confirmDialog}
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-orange-500 mx-auto mb-4" />
+            <p className="text-[#4A4A4A] dark:text-[#D4D4D4]">
+              Loading shop settings...
+            </p>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -228,7 +233,9 @@ export default function ShopPage() {
   const menuUrl = shop ? `${appUrl}/menu/${shop.slug}` : "";
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <>
+      {confirmDialog}
+      <div className="space-y-6 sm:space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -691,5 +698,6 @@ export default function ShopPage() {
         </Form>
       </Card>
     </div>
+    </>
   );
 }

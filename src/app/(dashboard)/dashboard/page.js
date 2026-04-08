@@ -66,7 +66,7 @@ export default async function DashboardPage() {
           <Link href="/dashboard/menu/upload">
             <Button className="bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-900 shadow-sm">
               <Plus className="mr-2 h-4 w-4" />
-              New Upload
+              New Menu
             </Button>
           </Link>
         </div>
@@ -104,11 +104,11 @@ export default async function DashboardPage() {
           <div className="lg:col-span-2">
             {/* Quick Actions Grid */}
             <section>
-              <div className="mb-4 flex items-center justify-between">
+              {/* <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
                   Quick Actions
                 </h3>
-              </div>
+              </div> */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <ActionCard
                   href="/dashboard/menu/upload"

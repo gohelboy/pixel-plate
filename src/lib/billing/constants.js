@@ -25,3 +25,24 @@ export function hasAccess(subscription) {
     ACTIVE_STATUSES.has(subscription.status)
   );
 }
+
+const NON_CANCELLABLE_STATUSES = new Set([
+  "cancelled",
+  "expired",
+  "completed",
+  "inactive",
+]);
+
+/**
+ * Paid Razorpay subscription that can be cancelled (not complimentary / free grant).
+ */
+export function canCancelPaidSubscription(subscription) {
+  if (!subscription?.razorpay_subscription_id || subscription.is_free) {
+    return false;
+  }
+  if (subscription.plan_code !== BILLING_PLAN_CODE) return false;
+  if (subscription.cancel_at_period_end) return false;
+  const s = subscription.status;
+  if (!s || NON_CANCELLABLE_STATUSES.has(s)) return false;
+  return ACTIVE_STATUSES.has(s) || s === "created" || s === "pending";
+}

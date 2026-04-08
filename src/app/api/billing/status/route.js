@@ -3,6 +3,7 @@ import { requireAuthUser } from "@/lib/api/auth";
 import { fetchUserSubscription } from "@/lib/api/queries";
 import {
   FREE_PLAN_CODE,
+  canCancelPaidSubscription,
   getPlanDisplayName,
   hasAccess,
 } from "@/lib/billing/constants";
@@ -29,11 +30,17 @@ export async function GET() {
 
     const planCode = subscription?.plan_code || FREE_PLAN_CODE;
 
+    const access = hasAccess(subscription);
+
     return NextResponse.json({
-      hasAccess: hasAccess(subscription),
+      hasAccess: access,
       planDisplayName: getPlanDisplayName(planCode),
       status: subscription?.status || "inactive",
       amountInr: 199,
+      canCancel: canCancelPaidSubscription(subscription),
+      cancelAtPeriodEnd: Boolean(subscription?.cancel_at_period_end),
+      currentPeriodEnd: subscription?.current_period_end ?? null,
+      isComplimentary: Boolean(subscription?.is_free && access),
     });
   } catch (error) {
     console.error("Error in billing/status:", error);
