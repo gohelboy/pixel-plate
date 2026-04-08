@@ -4,7 +4,7 @@ export const FOOTER_COLUMNS = [
     links: [
       { href: "/#features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
-      { href: "/showcase", label: "Showcase" },
+      { href: "/shops", label: "Browse Shops" },
     ],
   },
   {

@@ -1,6 +1,7 @@
 import { Instagram, MapPin, Phone, Store } from "lucide-react";
 import { instagramProfileUrl } from "@/lib/instagram";
 import { mapsSearchUrl } from "@/lib/maps-links";
+import Image from "next/image";
 
 export function PublicMenuShopInfoCard({ shop }) {
   const description =
@@ -13,12 +14,12 @@ export function PublicMenuShopInfoCard({ shop }) {
         <div className="relative shrink-0">
           <div className="w-20 h-20 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-4 border-white dark:border-zinc-800 shadow-lg bg-white dark:bg-zinc-950">
             {shop.image_url ? (
-              <img
+              <Image
                 src={shop.image_url}
                 alt={shop.name}
-                width={256}
-                height={256}
-                className="w-full h-full object-cover"
+                fill
+                sizes="(min-width: 640px) 128px, 80px"
+                className="object-cover"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">

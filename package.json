@@ -7,6 +7,7 @@
     "dev:ngrok": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",
     "start": "next start",
+    "test": "node --test",
     "lint": "biome check",
     "format": "biome format --write"
   },
@@ -41,7 +42,6 @@
     "@radix-ui/react-tooltip": "^1.2.8",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.101.1",
-    "@tanstack/react-query": "^5.96.2",
     "@vercel/analytics": "^2.0.1",
     "axios": "^1.14.0",
     "class-variance-authority": "^0.7.1",

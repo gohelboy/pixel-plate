@@ -5,6 +5,7 @@ import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { instagramProfileUrl } from "@/lib/instagram";
 import { mapsSearchUrl } from "@/lib/maps-links";
 import { ClipboardList, Instagram, MapPin, Phone, Store } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 export function ShopCard({ shop, index }) {
@@ -27,22 +28,24 @@ export function ShopCard({ shop, index }) {
         <div className="relative w-full h-48 sm:h-56 overflow-hidden bg-linear-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30">
           {shop.banner_url ? (
             <>
-              <img
+              <Image
                 src={shop.banner_url}
                 alt={`${shop.name} banner`}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                loading="lazy"
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
             </>
           ) : shop.image_url ? (
             <div className="w-full h-full flex items-center justify-center p-8">
               <div className="relative rounded-2xl overflow-hidden border-4 border-white dark:border-zinc-900 shadow-2xl w-32 h-32 sm:w-40 sm:h-40 transition-transform duration-300 group-hover:scale-105">
-                <img
+                <Image
                   src={shop.image_url}
                   alt={shop.name}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
+                  fill
+                  sizes="(min-width: 640px) 160px, 128px"
+                  className="object-cover"
                 />
               </div>
             </div>
@@ -56,11 +59,12 @@ export function ShopCard({ shop, index }) {
           {shop.image_url && shop.banner_url && (
             <div className="absolute bottom-4 left-4">
               <div className="relative rounded-full overflow-hidden border-[3px] border-white dark:border-zinc-900 shadow-xl w-16 h-16 sm:w-20 sm:h-20 ring-2 ring-orange-200/50 dark:ring-orange-900/50">
-                <img
+                <Image
                   src={shop.image_url}
                   alt={shop.name}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
+                  fill
+                  sizes="(min-width: 640px) 80px, 64px"
+                  className="object-cover"
                 />
               </div>
             </div>

@@ -1,16 +1,18 @@
 import { ChevronLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 export function PublicMenuHeroBanner({ shopName, bannerUrl }) {
   return (
     <div className="relative h-[300px] sm:h-[400px] w-full overflow-hidden z-10">
       {bannerUrl ? (
-        <img
+        <Image
           src={bannerUrl}
           alt={`${shopName} banner`}
-          width={1200}
-          height={500}
-          className="w-full h-full object-cover"
+          fill
+          sizes="100vw"
+          className="object-cover"
+          priority
         />
       ) : (
         <div className="w-full h-full bg-linear-to-br from-orange-100 to-orange-200 dark:from-zinc-800 dark:to-zinc-900" />

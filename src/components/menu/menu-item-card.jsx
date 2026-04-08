@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { formatPrice } from "@/lib/currency";
 import { Loader2, ClipboardList } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
 export function MenuItemCard({ item, index, currency }) {
@@ -28,17 +29,16 @@ export function MenuItemCard({ item, index, currency }) {
                   <Loader2 className="h-8 w-8 animate-spin text-orange-400" />
                 </div>
               )}
-              <img
+              <Image
                 src={item.image_url}
                 alt={item.name}
-                width={600}
-                height={450}
-                className={`w-full h-full object-contain transition-transform duration-500 group-hover:scale-110 ${
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className={`object-contain transition-transform duration-500 group-hover:scale-110 ${
                   imageLoaded ? "opacity-100" : "opacity-0"
                 }`}
                 onLoad={() => setImageLoaded(true)}
                 onError={() => setImageError(true)}
-                loading="lazy"
               />
             </>
           ) : (

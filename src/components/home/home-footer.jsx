@@ -78,22 +78,6 @@ export function HomeFooter() {
                 View pricing
               </Link>
             </div>
-
-            <div className="mt-10 flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/10 px-3 py-1 text-xs font-medium text-orange-700 dark:text-orange-400">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                Share your catalog
-              </span>
-              <button
-                type="button"
-                onClick={copySiteUrl}
-                className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-600 shadow-sm transition hover:border-orange-200 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-orange-900/50 dark:hover:text-orange-400"
-                aria-label="Copy site URL to clipboard"
-              >
-                <Copy className="h-4 w-4 shrink-0 opacity-70" aria-hidden />
-                Copy site link
-              </button>
-            </div>
           </div>
 
           {/* Link columns */}
