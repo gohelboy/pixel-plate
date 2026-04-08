@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { startProSubscriptionCheckout } from "@/lib/billing/start-pro-checkout";
 import { useConfirm } from "@/hooks/use-confirm";
 
@@ -22,20 +23,26 @@ export default function BillingPage() {
   const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
   const [currentPeriodEnd, setCurrentPeriodEnd] = useState(null);
   const [isComplimentary, setIsComplimentary] = useState(false);
+  const [freeCode, setFreeCode] = useState("");
+  const [redeemLoading, setRedeemLoading] = useState(false);
+
+  async function refreshStatus() {
+    const res = await fetch("/api/billing/status", { cache: "no-store" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to load billing");
+    setStatus(data.status);
+    setHasAccess(Boolean(data.hasAccess));
+    setPlanDisplayName(data.planDisplayName ?? "Free");
+    setCanCancel(Boolean(data.canCancel));
+    setCancelAtPeriodEnd(Boolean(data.cancelAtPeriodEnd));
+    setCurrentPeriodEnd(data.currentPeriodEnd ?? null);
+    setIsComplimentary(Boolean(data.isComplimentary));
+  }
 
   useEffect(() => {
     async function loadStatus() {
       try {
-        const res = await fetch("/api/billing/status", { cache: "no-store" });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed to load billing");
-        setStatus(data.status);
-        setHasAccess(Boolean(data.hasAccess));
-        setPlanDisplayName(data.planDisplayName ?? "Free");
-        setCanCancel(Boolean(data.canCancel));
-        setCancelAtPeriodEnd(Boolean(data.cancelAtPeriodEnd));
-        setCurrentPeriodEnd(data.currentPeriodEnd ?? null);
-        setIsComplimentary(Boolean(data.isComplimentary));
+        await refreshStatus();
       } catch {
         setStatus("inactive");
         setHasAccess(false);
@@ -55,19 +62,7 @@ export default function BillingPage() {
           router.refresh();
           window.setTimeout(async () => {
             try {
-              const res = await fetch("/api/billing/status", {
-                cache: "no-store",
-              });
-              const data = await res.json();
-              if (res.ok) {
-                setStatus(data.status);
-                setHasAccess(Boolean(data.hasAccess));
-                setPlanDisplayName(data.planDisplayName ?? "Free");
-                setCanCancel(Boolean(data.canCancel));
-                setCancelAtPeriodEnd(Boolean(data.cancelAtPeriodEnd));
-                setCurrentPeriodEnd(data.currentPeriodEnd ?? null);
-                setIsComplimentary(Boolean(data.isComplimentary));
-              }
+              await refreshStatus();
             } catch {
               /* webhook may still be syncing */
             }
@@ -112,23 +107,39 @@ export default function BillingPage() {
       }
       toast.success("Subscription cancelled — no further charges.");
       router.refresh();
-      const statusRes = await fetch("/api/billing/status", {
-        cache: "no-store",
-      });
-      const s = await statusRes.json();
-      if (statusRes.ok) {
-        setStatus(s.status);
-        setHasAccess(Boolean(s.hasAccess));
-        setPlanDisplayName(s.planDisplayName ?? "Free");
-        setCanCancel(Boolean(s.canCancel));
-        setCancelAtPeriodEnd(Boolean(s.cancelAtPeriodEnd));
-        setCurrentPeriodEnd(s.currentPeriodEnd ?? null);
-        setIsComplimentary(Boolean(s.isComplimentary));
-      }
+      await refreshStatus();
     } catch (error) {
       toast.error(error.message || "Could not cancel subscription");
     } finally {
       setCancelLoading(false);
+    }
+  }
+
+  async function redeemFreeCode() {
+    const code = freeCode.trim();
+    if (!code) {
+      toast.error("Enter a free access code.");
+      return;
+    }
+
+    setRedeemLoading(true);
+    try {
+      const res = await fetch("/api/billing/redeem-free-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to redeem code");
+
+      toast.success("Free Pro access activated.");
+      setFreeCode("");
+      router.refresh();
+      await refreshStatus();
+    } catch (error) {
+      toast.error(error.message || "Failed to redeem code");
+    } finally {
+      setRedeemLoading(false);
     }
   }
 
@@ -257,6 +268,34 @@ export default function BillingPage() {
                 >
                   Upgrade to Pro
                 </Button>}
+          </div>
+        </div>
+      </Card>
+      <Card className="border-zinc-200 bg-white p-4 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="space-y-3">
+          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            Have a free access code?
+          </h3>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            Enter your code to activate complimentary Pro access.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              value={freeCode}
+              onChange={(event) => setFreeCode(event.target.value)}
+              placeholder="Enter code"
+              autoComplete="off"
+              className="sm:max-w-xs"
+            />
+            <Button
+              type="button"
+              onClick={redeemFreeCode}
+              isLoading={redeemLoading}
+              disabled={redeemLoading}
+              className="bg-orange-600 text-white hover:bg-orange-700"
+            >
+              Redeem code
+            </Button>
           </div>
         </div>
       </Card>
