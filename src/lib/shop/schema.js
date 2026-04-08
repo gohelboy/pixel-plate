@@ -23,5 +23,17 @@ export const shopFormSchema = z.object({
       },
     ),
   description: z.string().optional(),
+  upi_id: z
+    .string()
+    .optional()
+    .refine(
+      (val) => {
+        if (!val) return true;
+        const v = val.trim();
+        if (!v) return true;
+        return /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(v);
+      },
+      { message: "Use a valid UPI ID (example: name@bank)" },
+    ),
   currency: z.string().min(1, "Currency is required"),
 });

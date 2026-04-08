@@ -14,13 +14,17 @@ import { useState } from "react";
 
 export function PublicMenuShopInfoCard({ shop }) {
   const [isUpiOpen, setIsUpiOpen] = useState(false);
+  const hasPaymentInfo = Boolean(shop.upi_qr_url || shop.upi_id);
+  const upiPayLink = shop.upi_id
+    ? `upi://pay?pa=${encodeURIComponent(shop.upi_id)}&pn=${encodeURIComponent(shop.name)}`
+    : null;
   const description =
     shop.description ||
     "Welcome to our digital catalog. Browse items and details below.";
 
   return (
     <div className="relative bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl p-4 sm:p-8 border border-white/20 dark:border-zinc-700/30 shadow-2xl max-w-4xl mx-auto mb-4 sm:mb-8">
-      {shop.upi_qr_url && (
+      {hasPaymentInfo && (
         <button
           type="button"
           onClick={() => setIsUpiOpen((v) => !v)}
@@ -136,28 +140,60 @@ export function PublicMenuShopInfoCard({ shop }) {
           </a>
         )}
       </div>
-      {shop.upi_qr_url && (
+      {hasPaymentInfo && (
         <Collapsible
           open={isUpiOpen}
           onOpenChange={setIsUpiOpen}
           className="mt-4 sm:mt-6"
         >
-          <CollapsibleContent>
+          <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
             <div className="rounded-2xl border border-orange-200/70 dark:border-orange-900/40 bg-orange-50/60 dark:bg-orange-950/20 p-3 sm:p-4">
               <div className="flex items-center gap-2 px-1 py-1">
                 <QrCode className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                 <span className="text-sm font-medium text-orange-700 dark:text-orange-300">
-                  Scan to pay via UPI
+                  Pay via UPI
                 </span>
               </div>
-              <div className="relative mt-3 w-40 h-40 sm:w-44 sm:h-44 overflow-hidden rounded-xl border border-orange-200 dark:border-orange-900/50 bg-white">
-                <Image
-                  src={shop.upi_qr_url}
-                  alt={`${shop.name} UPI QR code`}
-                  fill
-                  sizes="176px"
-                  className="object-contain"
-                />
+              <div className="mt-3 flex flex-col items-center text-center gap-3 sm:gap-4 sm:flex-row sm:items-start sm:text-left">
+                {shop.upi_qr_url && (
+                  <div className="relative size-60 sm:size-72 overflow-hidden rounded-xl border border-orange-200 dark:border-orange-900/50 bg-white shadow-xs shrink-0">
+                    <Image
+                      src={shop.upi_qr_url}
+                      alt={`${shop.name} UPI QR code`}
+                      fill
+                      sizes="176px"
+                      className="object-contain"
+                    />
+                  </div>
+                )}
+                {shop.upi_id && (
+                  <div className="flex min-w-0 flex-col items-center text-center gap-2 pt-1 sm:items-start sm:text-left">
+                    <p className="text-sm text-orange-800 dark:text-orange-200 break-all">
+                      UPI ID:{" "}
+                      {upiPayLink ? (
+                        <a
+                          href={upiPayLink}
+                          className="font-semibold underline underline-offset-2 hover:text-orange-700 dark:hover:text-orange-100"
+                        >
+                          {shop.upi_id}
+                        </a>
+                      ) : (
+                        <span className="font-semibold">{shop.upi_id}</span>
+                      )}
+                    </p>
+                    {upiPayLink && (
+                      <a
+                        href={upiPayLink}
+                        className="inline-flex w-fit items-center justify-center rounded-full bg-orange-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-orange-700 transition-colors"
+                      >
+                        Click to Pay
+                      </a>
+                    )}
+                    <p className="text-xs text-orange-700/80 dark:text-orange-300/80">
+                      Opens supported UPI apps on your device.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </CollapsibleContent>
