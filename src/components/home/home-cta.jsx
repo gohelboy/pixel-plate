@@ -33,7 +33,7 @@ export function HomeCta() {
                     variant="outline"
                     className="h-14 px-8 text-lg rounded-full border-2 border-white/30 bg-transparent text-white hover:bg-white/10 backdrop-blur-sm"
                   >
-                    Browse Examples
+                    Browse Shops
                   </Button>
                 </Link>
               </div>

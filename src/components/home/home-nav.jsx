@@ -28,6 +28,12 @@ export function HomeNav({ user, isLoading }) {
               Features
             </Link>
             <Link
+              href="/pricing"
+              className="hover:text-orange-600 dark:hover:text-orange-500 transition-colors"
+            >
+              Pricing
+            </Link>
+            <Link
               href="/shops"
               className="hover:text-orange-600 dark:hover:text-orange-500 transition-colors"
             >
