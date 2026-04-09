@@ -1,6 +1,13 @@
 "use client";
 
-import { CheckCircle2, CreditCard, Loader2, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  CreditCard,
+  Gift,
+  Loader2,
+  Sparkles,
+  XCircle,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -157,7 +164,10 @@ export default function BillingPage() {
           aria-busy="true"
         >
           <span className="sr-only">Loading billing…</span>
-          <Loader2 className="h-8 w-8 animate-spin text-orange-500" aria-hidden />
+          <Loader2
+            className="h-8 w-8 animate-spin text-orange-500"
+            aria-hidden
+          />
         </div>
       </>
     );
@@ -167,95 +177,140 @@ export default function BillingPage() {
     <>
       {confirmDialog}
       <div className="space-y-6 pb-[env(safe-area-inset-bottom,0px)]">
-      <div>
-        <h1 className="text-balance text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">
-          Billing
-        </h1>
-        <p className="mt-1 text-zinc-500 dark:text-zinc-400">
-          Manage your plan and unlock premium features.
-        </p>
-      </div>
+        <div>
+          <h1 className="text-balance text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">
+            Billing
+          </h1>
+          <p className="mt-1 text-zinc-500 dark:text-zinc-400">
+            Manage your plan and unlock premium features.
+          </p>
+        </div>
 
-      <Card className="border-zinc-200 bg-white p-4 sm:p-6 lg:p-8 dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-          <div className="min-w-0 flex-1 space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1 text-sm text-orange-700 dark:bg-orange-900/20 dark:text-orange-300">
-              <CreditCard className="h-4 w-4 shrink-0" aria-hidden />
-              Pro Plan
-            </div>
-            <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-              <span className="text-lg font-semibold text-zinc-400 line-through dark:text-zinc-500">
-                ₹{BILLING_PLAN_LIST_PRICE_INR}
-              </span>
-              <h2 className="text-balance text-2xl font-bold text-zinc-900 dark:text-white">
-                ₹{BILLING_PLAN_PRICE_INR}{" "}
-                <span className="text-base font-normal text-zinc-500 dark:text-zinc-400">
-                  / month
-                </span>
-              </h2>
-            </div>
-            <p className="text-xs font-medium text-orange-700 dark:text-orange-300">
-              Limited-time offer (list ₹{BILLING_PLAN_LIST_PRICE_INR}/mo).
-            </p>
-            <p className="max-w-xl text-zinc-500 dark:text-zinc-400">
-              Full Pro access: AI catalog analysis, unlimited extraction, and
-              premium tools — see below.
-            </p>
-            <ul className="space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300 sm:space-y-2">
-              {PRO_PLAN_FEATURE_LINES.map((line) => (
-                <li
-                  key={line}
-                  className="flex items-start gap-2.5 sm:items-center"
+        <Card className="overflow-hidden border-zinc-200/90 bg-white shadow-sm ring-1 ring-zinc-950/5 dark:border-zinc-800 dark:bg-zinc-900 dark:ring-white/10">
+          <div className="border-b border-orange-100/90 bg-linear-to-br from-orange-50 via-white to-amber-50/40 px-5 py-6 sm:px-8 dark:border-orange-900/30 dark:from-orange-950/50 dark:via-zinc-900 dark:to-zinc-900">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0 space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/80 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-orange-800 shadow-sm dark:border-orange-800/60 dark:bg-orange-950/40 dark:text-orange-200">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                    Pro
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900/5 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:bg-white/10 dark:text-zinc-300">
+                    <CreditCard className="h-3 w-3 opacity-70" aria-hidden />
+                    Billed in INR
+                  </span>
+                </div>
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    Your price
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0">
+                    <span
+                      className="text-lg font-medium text-zinc-400 line-through decoration-zinc-300 dark:text-zinc-500"
+                      aria-label={`Previous list price ${BILLING_PLAN_LIST_PRICE_INR} rupees per month`}
+                    >
+                      ₹{BILLING_PLAN_LIST_PRICE_INR}
+                    </span>
+                    <span className="text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                      ₹{BILLING_PLAN_PRICE_INR}
+                      <span className="text-lg font-semibold text-zinc-500 dark:text-zinc-400">
+                        {" "}
+                        / mo
+                      </span>
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm text-orange-800/90 dark:text-orange-300/95">
+                    Limited-time offer · list ₹{BILLING_PLAN_LIST_PRICE_INR}/mo
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+                <span
+                  className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
+                    hasAccess
+                      ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/80 dark:text-emerald-200"
+                      : "bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                  }`}
                 >
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-green-600 sm:mt-0"
-                    aria-hidden
-                  />
-                  {line}
-                </li>
-              ))}
-            </ul>
+                  {hasAccess ? status : "Not subscribed"}
+                </span>
+                <span className="inline-flex w-fit items-center rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700 shadow-sm dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200">
+                  Plan: {planDisplayName}
+                  {isComplimentary ? " · Complimentary" : ""}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="flex w-full shrink-0 flex-col gap-4 border-t border-zinc-200 pt-6 sm:pt-6 lg:w-auto lg:min-w-[min(100%,220px)] lg:border-t-0 lg:pt-0 lg:text-right">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between lg:flex-col lg:items-end lg:gap-3">
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Status:{" "}
-                <span className="font-semibold uppercase text-zinc-800 dark:text-zinc-200">
-                  {status}
-                </span>
+          <div className="grid gap-0 lg:grid-cols-[1fr_min(100%,320px)] lg:divide-x lg:divide-zinc-200 dark:lg:divide-zinc-800">
+            <div className="p-5 sm:p-8">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                What&apos;s included
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+                Everything you need to run AI catalog extraction and publish
+                your storefront.
               </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Plan:{" "}
-                <span className="font-semibold text-zinc-800 dark:text-zinc-100">
-                  {planDisplayName}
-                  {isComplimentary ? " (complimentary)" : ""}
-                </span>
-              </p>
+              <ul className="mt-5 space-y-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+                {PRO_PLAN_FEATURE_LINES.map((line) => (
+                  <li key={line} className="flex gap-3">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-500"
+                      aria-hidden
+                    />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            {hasAccess
-              ? <div className="flex w-full flex-col gap-2">
-                  <Button
-                    disabled
-                    size="lg"
-                    className="h-11 w-full touch-manipulation bg-green-600 text-white"
-                  >
-                    Active subscription
-                  </Button>
-                  {cancelAtPeriodEnd && (
-                    <p className="text-left text-xs text-zinc-500 lg:text-right dark:text-zinc-400">
-                      Renewal cancelled
-                      {currentPeriodEnd
-                        ? ` — access until ${new Date(currentPeriodEnd).toLocaleDateString(undefined, { dateStyle: "long" })}`
-                        : "."}
-                    </p>
-                  )}
-                  {canCancel && (
+
+            <aside className="flex flex-col justify-between gap-6 border-t border-zinc-200 bg-zinc-50/80 p-5 sm:p-8 dark:border-zinc-800 dark:bg-zinc-950/40 lg:border-t-0">
+              <div className="space-y-3">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  Subscription
+                </h2>
+                {hasAccess ? (
+                  <>
+                    <div className="rounded-xl border border-emerald-200/90 bg-emerald-50/90 px-4 py-3 dark:border-emerald-900/50 dark:bg-emerald-950/30">
+                      <div className="flex items-start gap-2.5">
+                        <CheckCircle2
+                          className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                          aria-hidden
+                        />
+                        <div>
+                          <p className="text-sm font-semibold text-emerald-950 dark:text-emerald-100">
+                            You&apos;re on Pro
+                          </p>
+                          <p className="mt-0.5 text-xs text-emerald-900/85 dark:text-emerald-200/90">
+                            Full access to catalog AI and premium tools.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    {cancelAtPeriodEnd && (
+                      <p className="text-xs text-amber-800 dark:text-amber-200/90">
+                        Renewal cancelled
+                        {currentPeriodEnd
+                          ? ` — access until ${new Date(currentPeriodEnd).toLocaleDateString(undefined, { dateStyle: "long" })}`
+                          : "."}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                    Unlock AI catalog analysis and Pro features with a secure
+                    Razorpay checkout.
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col gap-2">
+                {hasAccess ? (
+                  canCancel && (
                     <Button
                       type="button"
                       variant="outline"
                       size="lg"
-                      className="h-11 w-full touch-manipulation border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/30"
+                      className="h-11 w-full touch-manipulation border-red-200/90 text-red-700 hover:bg-red-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/40"
                       isLoading={cancelLoading}
                       disabled={cancelLoading}
                       onClick={cancelSubscription}
@@ -263,50 +318,69 @@ export default function BillingPage() {
                       {!cancelLoading && (
                         <XCircle className="mr-2 h-4 w-4" aria-hidden />
                       )}
-                      Cancel subscription
+                      Cancel renewal
                     </Button>
-                  )}
-                </div>
-              : <Button
+                  )
+                ) : (
+                  <Button
+                    size="lg"
+                    className="h-11 w-full touch-manipulation bg-orange-600 text-white shadow-md hover:bg-orange-700"
+                    isLoading={actionLoading}
+                    onClick={startSubscription}
+                  >
+                    Upgrade to Pro
+                  </Button>
+                )}
+              </div>
+            </aside>
+          </div>
+        </Card>
+        <Card className="overflow-hidden border-zinc-200/90 bg-white shadow-sm ring-1 ring-zinc-950/5 dark:border-zinc-800 dark:bg-zinc-900 dark:ring-white/10">
+          <div className="border-b border-zinc-100 bg-linear-to-r from-zinc-50/90 to-white px-5 py-4 dark:border-zinc-800 dark:from-zinc-950/50 dark:to-zinc-900 sm:px-6">
+            <div className="flex gap-4">
+              <div
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-100 shadow-inner dark:bg-orange-950/60"
+                aria-hidden
+              >
+                <Gift className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+              </div>
+              <div className="min-w-0 pt-0.5">
+                <h3 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                  Promo code
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                  Got a complimentary Pro code from us? Enter it below to unlock
+                  access instantly.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="p-5 sm:p-6">
+            <div className="rounded-2xl border border-zinc-200/90 bg-zinc-50/90 p-3 shadow-inner dark:border-zinc-700/80 dark:bg-zinc-950/50">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+                <Input
+                  value={freeCode}
+                  onChange={(event) => setFreeCode(event.target.value)}
+                  placeholder="Paste your code"
+                  autoComplete="off"
+                  aria-label="Promo code"
+                  className="h-11 flex-1 rounded-xl border-zinc-200/90 bg-white text-base shadow-sm transition-shadow focus-visible:ring-2 focus-visible:ring-orange-500/30 dark:border-zinc-700 dark:bg-zinc-900 sm:min-w-0"
+                />
+                <Button
+                  type="button"
                   size="lg"
-                  className="h-11 w-full touch-manipulation bg-orange-600 text-white hover:bg-orange-700"
-                  isLoading={actionLoading}
-                  onClick={startSubscription}
+                  onClick={redeemFreeCode}
+                  isLoading={redeemLoading}
+                  disabled={redeemLoading}
+                  className="h-11 shrink-0 rounded-xl bg-orange-600 px-6 font-semibold text-white shadow-md hover:bg-orange-700 sm:w-auto"
                 >
-                  Upgrade to Pro
-                </Button>}
+                  Redeem
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-      </Card>
-      <Card className="border-zinc-200 bg-white p-4 sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="space-y-3">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            Have a free access code?
-          </h3>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Enter your code to activate complimentary Pro access.
-          </p>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
-              value={freeCode}
-              onChange={(event) => setFreeCode(event.target.value)}
-              placeholder="Enter code"
-              autoComplete="off"
-              className="sm:max-w-xs"
-            />
-            <Button
-              type="button"
-              onClick={redeemFreeCode}
-              isLoading={redeemLoading}
-              disabled={redeemLoading}
-              className="bg-orange-600 text-white hover:bg-orange-700"
-            >
-              Redeem code
-            </Button>
-          </div>
-        </div>
-      </Card>
-    </div>
+        </Card>
+      </div>
     </>
   );
 }
