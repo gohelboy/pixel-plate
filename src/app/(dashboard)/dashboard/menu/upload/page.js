@@ -12,6 +12,10 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  BILLING_PLAN_LIST_PRICE_INR,
+  BILLING_PLAN_PRICE_INR,
+} from "@/lib/billing/constants";
 import { startProSubscriptionCheckout } from "@/lib/billing/start-pro-checkout";
 import { createClient } from "@/lib/supabase/client";
 
@@ -237,7 +241,7 @@ export default function MenuUploadPage() {
                 Pro plan required
               </h3>
               <p className="text-sm text-zinc-600 dark:text-zinc-300 mb-4">
-                Catalog analysis is available on Pro at INR 199/month.
+                {`Catalog analysis is available on Pro — limited offer ₹${BILLING_PLAN_PRICE_INR}/mo (list ₹${BILLING_PLAN_LIST_PRICE_INR}/mo).`}
               </p>
               <Button
                 className="bg-orange-600 hover:bg-orange-700 text-white"

@@ -1,7 +1,7 @@
 export const metadata = {
   title: "Pricing",
   description:
-    "Digithela plans: publish your visual catalog for free, or unlock AI catalog analysis and Pro tools from ₹199/month.",
+    "Digithela plans: publish your visual catalog for free, or unlock AI catalog analysis and Pro tools — limited offer from ₹199/month (list ₹499).",
   openGraph: {
     title: "Pricing | Digithela",
     description:

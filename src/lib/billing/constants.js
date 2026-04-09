@@ -1,5 +1,8 @@
 export const BILLING_PLAN_CODE = "pro_199_inr_monthly";
+/** Current billed amount (INR / month). */
 export const BILLING_PLAN_PRICE_INR = 199;
+/** Shown as struck-through “original” price in marketing UI (not charged by Digithela). */
+export const BILLING_PLAN_LIST_PRICE_INR = 499;
 export const FREE_PLAN_CODE = "FREE";
 
 /** User-facing plan name — never show raw `plan_code` slugs in the UI. */

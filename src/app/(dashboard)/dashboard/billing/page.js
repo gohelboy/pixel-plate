@@ -7,6 +7,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  BILLING_PLAN_LIST_PRICE_INR,
+  BILLING_PLAN_PRICE_INR,
+} from "@/lib/billing/constants";
+import { PRO_PLAN_FEATURE_LINES } from "@/lib/billing/pro-plan-features";
 import { startProSubscriptionCheckout } from "@/lib/billing/start-pro-checkout";
 import { useConfirm } from "@/hooks/use-confirm";
 
@@ -178,35 +183,37 @@ export default function BillingPage() {
               <CreditCard className="h-4 w-4 shrink-0" aria-hidden />
               Pro Plan
             </div>
-            <h2 className="text-balance text-2xl font-bold text-zinc-900 dark:text-white">
-              INR 199 / month
-            </h2>
+            <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+              <span className="text-lg font-semibold text-zinc-400 line-through dark:text-zinc-500">
+                ₹{BILLING_PLAN_LIST_PRICE_INR}
+              </span>
+              <h2 className="text-balance text-2xl font-bold text-zinc-900 dark:text-white">
+                ₹{BILLING_PLAN_PRICE_INR}{" "}
+                <span className="text-base font-normal text-zinc-500 dark:text-zinc-400">
+                  / month
+                </span>
+              </h2>
+            </div>
+            <p className="text-xs font-medium text-orange-700 dark:text-orange-300">
+              Limited-time offer (list ₹{BILLING_PLAN_LIST_PRICE_INR}/mo).
+            </p>
             <p className="max-w-xl text-zinc-500 dark:text-zinc-400">
-              Includes unlimited catalog analysis, advanced branding, and
-              premium support.
+              Full Pro access: AI catalog analysis, unlimited extraction, and
+              premium tools — see below.
             </p>
             <ul className="space-y-2.5 text-sm text-zinc-600 dark:text-zinc-300 sm:space-y-2">
-              <li className="flex items-start gap-2.5 sm:items-center">
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-green-600 sm:mt-0"
-                  aria-hidden
-                />
-                Unlimited AI item extraction
-              </li>
-              <li className="flex items-start gap-2.5 sm:items-center">
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-green-600 sm:mt-0"
-                  aria-hidden
-                />
-                Priority processing
-              </li>
-              <li className="flex items-start gap-2.5 sm:items-center">
-                <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-green-600 sm:mt-0"
-                  aria-hidden
-                />
-                Premium support
-              </li>
+              {PRO_PLAN_FEATURE_LINES.map((line) => (
+                <li
+                  key={line}
+                  className="flex items-start gap-2.5 sm:items-center"
+                >
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-green-600 sm:mt-0"
+                    aria-hidden
+                  />
+                  {line}
+                </li>
+              ))}
             </ul>
           </div>
 
