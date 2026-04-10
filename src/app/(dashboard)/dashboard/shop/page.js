@@ -1,29 +1,5 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  CheckCircle2,
-  Columns2,
-  DollarSign,
-  FileText,
-  Globe,
-  Image as ImageIcon,
-  Instagram,
-  LayoutGrid,
-  List,
-  Loader2,
-  MapPin,
-  Palette,
-  Phone,
-  QrCode,
-  Store,
-  Upload,
-  X,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { AddressAutocompleteInput } from "@/components/address/address-autocomplete-input";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -51,6 +27,30 @@ import { SHOP_CURRENCIES } from "@/lib/shop/currencies";
 import { shopFormSchema } from "@/lib/shop/schema";
 import { generateSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  CheckCircle2,
+  Columns2,
+  DollarSign,
+  FileText,
+  Globe,
+  Image as ImageIcon,
+  Instagram,
+  LayoutGrid,
+  List,
+  Loader2,
+  MapPin,
+  Palette,
+  Phone,
+  QrCode,
+  Store,
+  Upload,
+  X,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 function SectionCard({ icon: Icon, title, children }) {
   return (
@@ -85,8 +85,6 @@ export default function ShopPage() {
       phone: "",
       instagram_handle: "",
       description: "",
-      seo_title: "",
-      seo_description: "",
       theme_color: "#f97316",
       layout_mode: "grid",
       upi_id: "",
@@ -151,8 +149,6 @@ export default function ShopPage() {
           phone: data.phone || "",
           instagram_handle: data.instagram_handle || "",
           description: data.description || "",
-          seo_title: data.seo_title || "",
-          seo_description: data.seo_description || "",
           theme_color: data.theme_color || "#f97316",
           layout_mode: data.layout_mode || "grid",
           upi_id: data.upi_id || "",
@@ -201,8 +197,6 @@ export default function ShopPage() {
             phone: data.phone || null,
             instagram_handle: ig || null,
             description: data.description || null,
-            seo_title: data.seo_title?.trim() || null,
-            seo_description: data.seo_description?.trim() || null,
             theme_color: data.theme_color || "#f97316",
             layout_mode: data.layout_mode || "grid",
             upi_id: data.upi_id?.trim() || null,
@@ -230,8 +224,6 @@ export default function ShopPage() {
           phone: data.phone || null,
           instagram_handle: ig || null,
           description: data.description || null,
-          seo_title: data.seo_title?.trim() || null,
-          seo_description: data.seo_description?.trim() || null,
           theme_color: data.theme_color || "#f97316",
           layout_mode: data.layout_mode || "grid",
           upi_id: data.upi_id?.trim() || null,
