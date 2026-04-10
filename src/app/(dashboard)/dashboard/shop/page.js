@@ -1,8 +1,31 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  CheckCircle2,
+  Columns2,
+  DollarSign,
+  FileText,
+  Globe,
+  Image as ImageIcon,
+  Instagram,
+  LayoutGrid,
+  List,
+  Loader2,
+  MapPin,
+  Palette,
+  Phone,
+  QrCode,
+  Store,
+  Upload,
+  X,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { AddressAutocompleteInput } from "@/components/address/address-autocomplete-input";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import {
   Form,
@@ -28,27 +51,22 @@ import { SHOP_CURRENCIES } from "@/lib/shop/currencies";
 import { shopFormSchema } from "@/lib/shop/schema";
 import { generateSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/client";
-import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  AlertCircle,
-  CheckCircle2,
-  DollarSign,
-  FileText,
-  Globe,
-  Image as ImageIcon,
-  Instagram,
-  Loader2,
-  MapPin,
-  Phone,
-  QrCode,
-  Store,
-  Upload,
-  X,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+
+function SectionCard({ icon: Icon, title, children }) {
+  return (
+    <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden shadow-xs">
+      <div className="px-5 py-3.5 border-b border-zinc-100 dark:border-zinc-800 flex items-center gap-2.5 bg-zinc-50/60 dark:bg-zinc-800/40">
+        <div className="p-1.5 rounded-lg bg-orange-100 dark:bg-orange-950/40">
+          <Icon className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500" />
+        </div>
+        <h2 className="text-sm font-semibold text-[#2C2C2C] dark:text-[#FAF8F3] tracking-tight">
+          {title}
+        </h2>
+      </div>
+      <div className="p-5">{children}</div>
+    </div>
+  );
+}
 
 export default function ShopPage() {
   const router = useRouter();
@@ -67,6 +85,10 @@ export default function ShopPage() {
       phone: "",
       instagram_handle: "",
       description: "",
+      seo_title: "",
+      seo_description: "",
+      theme_color: "#f97316",
+      layout_mode: "grid",
       upi_id: "",
       currency: "INR",
     },
@@ -129,6 +151,10 @@ export default function ShopPage() {
           phone: data.phone || "",
           instagram_handle: data.instagram_handle || "",
           description: data.description || "",
+          seo_title: data.seo_title || "",
+          seo_description: data.seo_description || "",
+          theme_color: data.theme_color || "#f97316",
+          layout_mode: data.layout_mode || "grid",
           upi_id: data.upi_id || "",
           currency: data.currency || "USD",
         });
@@ -175,6 +201,10 @@ export default function ShopPage() {
             phone: data.phone || null,
             instagram_handle: ig || null,
             description: data.description || null,
+            seo_title: data.seo_title?.trim() || null,
+            seo_description: data.seo_description?.trim() || null,
+            theme_color: data.theme_color || "#f97316",
+            layout_mode: data.layout_mode || "grid",
             upi_id: data.upi_id?.trim() || null,
             currency: data.currency || "USD",
           })
@@ -200,6 +230,10 @@ export default function ShopPage() {
           phone: data.phone || null,
           instagram_handle: ig || null,
           description: data.description || null,
+          seo_title: data.seo_title?.trim() || null,
+          seo_description: data.seo_description?.trim() || null,
+          theme_color: data.theme_color || "#f97316",
+          layout_mode: data.layout_mode || "grid",
           upi_id: data.upi_id?.trim() || null,
           currency: data.currency || "USD",
         });
@@ -247,178 +281,142 @@ export default function ShopPage() {
   return (
     <>
       {confirmDialog}
-      <div className="space-y-6 sm:space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 rounded-lg bg-orange-100 dark:bg-orange-950/30">
-                <Store className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">
-                Shop Settings
-              </h1>
-            </div>
-            <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] ml-11">
-              {shop
-                ? "Manage your shop information and branding"
-                : "Create your shop to get started with Digithela"}
-            </p>
-          </div>
-          {shop && menuUrl && (
-            <a
-              href={menuUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-orange-600 dark:text-orange-500 hover:text-orange-700 dark:hover:text-orange-400 border border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-colors"
-            >
-              <Globe className="h-4 w-4" />
-              View public catalog
-            </a>
-          )}
-        </div>
-
-        {/* Main Form Card */}
-        <Card className="p-4 sm:p-6 lg:p-8 bg-white dark:bg-zinc-900 border border-orange-200/50 dark:border-orange-900/30">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {/* Visual Branding Section */}
-              <div className="space-y-6">
-                <div className="flex items-center gap-2 pb-3 border-b border-orange-200/50 dark:border-orange-900/30">
-                  <ImageIcon className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-                  <h2 className="text-lg font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
-                    Visual Branding
-                  </h2>
-                </div>
-
-                {/* Shop Logo Upload */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]">
-                      Shop Logo / Icon
-                    </Label>
-                    <span className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                      (Optional)
-                    </span>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="space-y-5 max-w-full">
+            {/* ── Page Header ── */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1">
+              <div>
+                <div className="flex items-center gap-2.5 mb-1">
+                  <div className="p-1.5 rounded-lg bg-orange-100 dark:bg-orange-950/30">
+                    <Store className="h-4 w-4 text-orange-600 dark:text-orange-500" />
                   </div>
-                  <div className="flex flex-col sm:flex-row gap-4 items-start">
-                    {imagePreview ? (
-                      <div className="relative group shrink-0">
-                        <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
+                  <h1 className="text-xl sm:text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3]">
+                    Shop Settings
+                  </h1>
+                </div>
+                <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3] ml-9">
+                  {shop
+                    ? "Manage your shop information and branding"
+                    : "Create your shop to get started with Digithela"}
+                </p>
+              </div>
+              {shop && menuUrl && (
+                <a
+                  href={menuUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 self-start sm:self-auto px-3.5 py-2 text-sm font-medium text-orange-600 dark:text-orange-500 border border-orange-300 dark:border-orange-700 rounded-xl hover:bg-orange-50 dark:hover:bg-orange-950/30 transition-colors shrink-0"
+                >
+                  <Globe className="h-4 w-4" />
+                  View catalog
+                </a>
+              )}
+            </div>
+
+            {/* ── Visual Branding ── */}
+            <SectionCard icon={ImageIcon} title="Visual Branding">
+              <div className="space-y-5">
+                {/* Logo + Banner side-by-side on desktop */}
+                <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-5 items-start">
+                  {/* Logo */}
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="relative group">
+                      <div className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-dashed border-orange-200 dark:border-orange-800 bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 flex items-center justify-center">
+                        {imagePreview ? (
                           <img
                             src={imagePreview}
-                            alt="Shop logo preview"
+                            alt="Shop logo"
                             className="w-full h-full object-cover"
                           />
-                        </div>
+                        ) : (
+                          <ImageIcon className="h-7 w-7 text-orange-300 dark:text-orange-600" />
+                        )}
+                      </div>
+                      {imagePreview && (
                         <button
                           type="button"
                           onClick={handleRemoveImage}
-                          className="absolute -top-2 -right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute -top-1.5 -right-1.5 p-1 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
                           title="Remove logo"
                         >
-                          <X className="h-3.5 w-3.5" />
+                          <X className="h-3 w-3" />
                         </button>
-                      </div>
-                    ) : (
-                      <div className="w-32 h-32 sm:w-40 sm:h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
-                        <div className="text-center">
-                          <ImageIcon className="h-8 w-8 text-orange-400 dark:text-orange-500 mx-auto mb-1" />
-                          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                            No logo
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                    <div className="flex-1 space-y-3 min-w-0">
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <Label
-                          htmlFor={imageInputId}
-                          className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 hover:border-orange-400 dark:hover:border-orange-600 transition-all text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]"
-                        >
-                          <Upload className="h-4 w-4" />
-                          {imagePreview ? "Change Logo" : "Upload Logo"}
-                        </Label>
-                        <input
-                          id={imageInputId}
-                          type="file"
-                          accept="image/*"
-                          onChange={handleImageChange}
-                          className="hidden"
-                        />
-                        {hasNewImage && (
-                          <Button
-                            type="button"
-                            onClick={handleImageUpload}
-                            disabled={isUploadingImage}
-                            isLoading={isUploadingImage}
-                            className="bg-orange-500 hover:bg-orange-600 text-white"
-                          >
-                            {!isUploadingImage && (
-                              <>
-                                <CheckCircle2 className="mr-2 h-4 w-4" />
-                                Save Logo
-                              </>
-                            )}
-                            {isUploadingImage && "Uploading..."}
-                          </Button>
-                        )}
-                      </div>
-                      <div className="flex items-start gap-2 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
-                        <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
-                        <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                          Recommended: Square image (1:1 ratio), max 5MB. JPG,
-                          PNG, or WebP. This appears on your public catalog and
-                          shop cards.
-                        </p>
-                      </div>
+                      )}
                     </div>
-                  </div>
-                </div>
-
-                {/* Shop Banner Upload */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]">
-                      Shop Banner
-                    </Label>
-                    <span className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                      (Optional)
-                    </span>
-                  </div>
-                  <div className="space-y-3">
-                    {bannerPreview ? (
-                      <div className="relative group w-full rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm">
-                        <img
-                          src={bannerPreview}
-                          alt="Shop banner preview"
-                          className="w-full h-48 sm:h-64 object-cover"
-                        />
-                        <button
+                    <div className="flex flex-col items-center gap-2 w-full">
+                      <Label
+                        htmlFor={imageInputId}
+                        className="cursor-pointer w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] transition-colors"
+                      >
+                        <Upload className="h-3.5 w-3.5" />
+                        {imagePreview ? "Change" : "Upload Logo"}
+                      </Label>
+                      <input
+                        id={imageInputId}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        className="hidden"
+                      />
+                      {hasNewImage && (
+                        <Button
                           type="button"
-                          onClick={handleRemoveBanner}
-                          className="absolute top-3 right-3 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                          title="Remove banner"
+                          size="sm"
+                          onClick={handleImageUpload}
+                          disabled={isUploadingImage}
+                          isLoading={isUploadingImage}
+                          className="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs h-8"
                         >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="w-full h-48 sm:h-64 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10">
+                          {!isUploadingImage && (
+                            <>
+                              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                              Save
+                            </>
+                          )}
+                          {isUploadingImage && "Saving..."}
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[#9B9B9B] dark:text-[#666] text-center leading-tight">
+                      Square · max 5MB
+                    </p>
+                  </div>
+
+                  {/* Banner */}
+                  <div className="space-y-2.5">
+                    <div className="relative group w-full rounded-xl overflow-hidden border-2 border-dashed border-orange-200 dark:border-orange-800 bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 h-32 sm:h-40 flex items-center justify-center">
+                      {bannerPreview ? (
+                        <>
+                          <img
+                            src={bannerPreview}
+                            alt="Shop banner"
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleRemoveBanner}
+                            className="absolute top-2 right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+                            title="Remove banner"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </>
+                      ) : (
                         <div className="text-center">
-                          <ImageIcon className="h-12 w-12 text-orange-400 dark:text-orange-500 mx-auto mb-2" />
-                          <p className="text-sm text-[#6B6B6B] dark:text-[#A3A3A3]">
+                          <ImageIcon className="h-8 w-8 text-orange-300 dark:text-orange-700 mx-auto mb-1" />
+                          <p className="text-xs text-[#9B9B9B]">
                             No banner image
                           </p>
                         </div>
-                      </div>
-                    )}
-                    <div className="flex flex-col sm:flex-row gap-2">
+                      )}
+                    </div>
+                    <div className="flex gap-2">
                       <Label
                         htmlFor={bannerInputId}
-                        className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 hover:border-orange-400 dark:hover:border-orange-600 transition-all text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]"
+                        className="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] transition-colors"
                       >
-                        <Upload className="h-4 w-4" />
+                        <Upload className="h-3.5 w-3.5" />
                         {bannerPreview ? "Change Banner" : "Upload Banner"}
                       </Label>
                       <input
@@ -431,79 +429,311 @@ export default function ShopPage() {
                       {hasNewBanner && (
                         <Button
                           type="button"
+                          size="sm"
                           onClick={handleBannerUpload}
                           disabled={isUploadingBanner}
                           isLoading={isUploadingBanner}
-                          className="bg-orange-500 hover:bg-orange-600 text-white"
+                          className="bg-orange-500 hover:bg-orange-600 text-white text-xs h-8"
                         >
                           {!isUploadingBanner && (
                             <>
-                              <CheckCircle2 className="mr-2 h-4 w-4" />
-                              Save Banner
+                              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                              Save
                             </>
                           )}
-                          {isUploadingBanner && "Uploading..."}
+                          {isUploadingBanner && "Saving..."}
                         </Button>
                       )}
                     </div>
-                    <div className="flex items-start gap-2 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
-                      <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
-                      <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                        Recommended: Wide image (16:9 or 21:9 ratio), max 5MB.
-                        JPG, PNG, or WebP. This appears at the top of your
-                        public catalog page.
-                      </p>
-                    </div>
+                    <p className="text-[11px] text-[#9B9B9B] dark:text-[#666]">
+                      16:9 or 21:9 · max 5MB · JPG, PNG, WebP
+                    </p>
                   </div>
                 </div>
+              </div>
+            </SectionCard>
 
-                {/* UPI QR Upload */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Label className="text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]">
-                      UPI QR Code
-                    </Label>
-                    <span className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                      (Optional)
-                    </span>
+            {/* ── Basic Information ── */}
+            <SectionCard icon={FileText} title="Basic Information">
+              <div className="space-y-4">
+                {/* Name + Slug */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <Store className="h-3.5 w-3.5 text-orange-500" />
+                          Shop Name *
+                        </FormLabel>
+                        <Input
+                          placeholder="The Burger Shack"
+                          {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            handleNameChange(e);
+                          }}
+                          disabled={isLoading}
+                          className="h-9 text-sm"
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="slug"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <Globe className="h-3.5 w-3.5 text-orange-500" />
+                          URL Slug *
+                          {shop && (
+                            <span className="text-[10px] text-[#9B9B9B] font-normal ml-1">
+                              (locked)
+                            </span>
+                          )}
+                        </FormLabel>
+                        <Input
+                          placeholder="the-burger-shack"
+                          {...field}
+                          disabled={isLoading || !!shop}
+                          className="h-9 text-sm font-mono"
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Public URL preview */}
+                <FormField
+                  control={form.control}
+                  name="slug"
+                  render={({ field }) => (
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700">
+                      <Globe className="h-3.5 w-3.5 text-orange-500 shrink-0" />
+                      <code className="text-xs text-orange-600 dark:text-orange-400 font-mono flex-1 min-w-0 truncate">
+                        {appUrl}/menu/{field.value || "your-slug"}
+                      </code>
+                      {field.value && (
+                        <CopyButton text={`${appUrl}/menu/${field.value}`} />
+                      )}
+                    </div>
+                  )}
+                />
+
+                {/* Address + Phone */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 text-orange-500" />
+                          Address
+                        </FormLabel>
+                        <AddressAutocompleteInput
+                          field={field}
+                          disabled={isLoading}
+                          placeholder="Start typing your address..."
+                          className="h-9 text-sm"
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <Phone className="h-3.5 w-3.5 text-orange-500" />
+                          Phone
+                        </FormLabel>
+                        <Input
+                          placeholder="+91 98765 43210"
+                          {...field}
+                          disabled={isLoading}
+                          className="h-9 text-sm"
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Instagram */}
+                <FormField
+                  control={form.control}
+                  name="instagram_handle"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                        <Instagram className="h-3.5 w-3.5 text-orange-500" />
+                        Instagram
+                      </FormLabel>
+                      <div className="flex min-w-0 rounded-md shadow-xs">
+                        <span className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+                          @
+                        </span>
+                        <Input
+                          placeholder="yourshop"
+                          {...field}
+                          disabled={isLoading}
+                          className="min-w-0 flex-1 rounded-l-none h-9 text-sm"
+                          autoComplete="off"
+                        />
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Description */}
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-medium">
+                        Description
+                      </FormLabel>
+                      <Textarea
+                        placeholder="Tell customers about your shop, specialties, and what makes you unique..."
+                        {...field}
+                        disabled={isLoading}
+                        rows={3}
+                        className="text-sm resize-none"
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </SectionCard>
+
+            {/* ── Business Settings ── */}
+            <SectionCard icon={DollarSign} title="Business Settings">
+              <div className="space-y-5">
+                {/* Currency + UPI ID side by side */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="currency"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <DollarSign className="h-3.5 w-3.5 text-orange-500" />
+                          Currency *
+                        </FormLabel>
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          disabled={isLoading}
+                        >
+                          <SelectTrigger className="h-9 text-sm">
+                            <SelectValue placeholder="Select currency" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {SHOP_CURRENCIES.map((currency) => (
+                              <SelectItem
+                                key={currency.code}
+                                value={currency.code}
+                              >
+                                <span className="flex items-center gap-2">
+                                  <span className="font-medium w-6">
+                                    {currency.symbol}
+                                  </span>
+                                  <span>{currency.code}</span>
+                                  <span className="text-zinc-400 text-xs hidden sm:inline">
+                                    {currency.name}
+                                  </span>
+                                </span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="upi_id"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <QrCode className="h-3.5 w-3.5 text-orange-500" />
+                          UPI ID
+                        </FormLabel>
+                        <Input
+                          placeholder="yourname@bank"
+                          {...field}
+                          disabled={isLoading}
+                          autoComplete="off"
+                          className="h-9 text-sm font-mono"
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* UPI QR — compact horizontal block */}
+                <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 bg-zinc-50/50 dark:bg-zinc-800/30">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <QrCode className="h-4 w-4 text-orange-500" />
+                      <p className="text-xs font-medium text-[#2C2C2C] dark:text-[#FAF8F3]">
+                        UPI QR Code
+                      </p>
+                      <span className="text-[11px] text-[#9B9B9B]">
+                        (optional)
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col sm:flex-row gap-4 items-start">
-                    {upiQrPreview ? (
-                      <div className="relative group shrink-0">
-                        <div className="relative w-40 h-40 rounded-xl overflow-hidden border-2 border-orange-200 dark:border-orange-900/50 shadow-sm bg-white">
+                  <div className="flex items-center gap-4">
+                    {/* QR preview */}
+                    <div className="relative group shrink-0">
+                      <div className="w-20 h-20 rounded-xl overflow-hidden border-2 border-dashed border-orange-200 dark:border-orange-800 bg-white dark:bg-zinc-900 flex items-center justify-center">
+                        {upiQrPreview ? (
                           <img
                             src={upiQrPreview}
-                            alt="UPI QR code preview"
+                            alt="UPI QR code"
                             className="w-full h-full object-contain"
                           />
-                        </div>
+                        ) : (
+                          <QrCode className="h-7 w-7 text-orange-300 dark:text-orange-700" />
+                        )}
+                      </div>
+                      {upiQrPreview && (
                         <button
                           type="button"
                           onClick={handleRemoveUpiQr}
-                          className="absolute -top-2 -right-2 p-1.5 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute -top-1.5 -right-1.5 p-1 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
                           title="Remove UPI QR"
                         >
-                          <X className="h-3.5 w-3.5" />
+                          <X className="h-3 w-3" />
                         </button>
-                      </div>
-                    ) : (
-                      <div className="w-40 h-40 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-xl flex items-center justify-center bg-linear-to-br from-orange-50 to-orange-100/50 dark:from-orange-950/20 dark:to-orange-900/10 shrink-0">
-                        <div className="text-center">
-                          <QrCode className="h-8 w-8 text-orange-400 dark:text-orange-500 mx-auto mb-1" />
-                          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                            No UPI QR
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                    <div className="flex-1 space-y-3 min-w-0">
-                      <div className="flex flex-col sm:flex-row gap-2">
+                      )}
+                    </div>
+
+                    {/* Upload controls */}
+                    <div className="flex-1 space-y-2">
+                      <div className="flex flex-wrap gap-2">
                         <Label
                           htmlFor={upiQrInputId}
-                          className="cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-orange-300 dark:border-orange-700 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/30 hover:border-orange-400 dark:hover:border-orange-600 transition-all text-sm font-medium text-[#2C2C2C] dark:text-[#FAF8F3]"
+                          className="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] transition-colors"
                         >
-                          <Upload className="h-4 w-4" />
-                          {upiQrPreview ? "Change UPI QR" : "Upload UPI QR"}
+                          <Upload className="h-3.5 w-3.5" />
+                          {upiQrPreview ? "Change QR" : "Upload QR"}
                         </Label>
                         <input
                           id={upiQrInputId}
@@ -515,314 +745,230 @@ export default function ShopPage() {
                         {hasNewUpiQr && (
                           <Button
                             type="button"
+                            size="sm"
                             onClick={handleUpiQrUpload}
                             disabled={isUploadingUpiQr}
                             isLoading={isUploadingUpiQr}
-                            className="bg-orange-500 hover:bg-orange-600 text-white"
+                            className="bg-orange-500 hover:bg-orange-600 text-white text-xs h-8"
                           >
                             {!isUploadingUpiQr && (
                               <>
-                                <CheckCircle2 className="mr-2 h-4 w-4" />
-                                Save UPI QR
+                                <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                                Save
                               </>
                             )}
-                            {isUploadingUpiQr && "Uploading..."}
+                            {isUploadingUpiQr && "Saving..."}
                           </Button>
                         )}
                       </div>
-                      <div className="flex items-start gap-2 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
-                        <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
-                        <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                          Upload a clear square UPI QR image (max 5MB).
-                          Customers can scan this on your public catalog to pay
-                          you quickly.
-                        </p>
-                      </div>
+                      <p className="text-[11px] text-[#9B9B9B] dark:text-[#666]">
+                        Square image · max 5MB. Customers can scan to pay
+                        directly.
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
+            </SectionCard>
 
-              {/* Basic Information Section */}
-              <div className="space-y-6">
-                <div className="flex items-center gap-2 pb-3 border-b border-orange-200/50 dark:border-orange-900/30">
-                  <FileText className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-                  <h2 className="text-lg font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
-                    Basic Information
-                  </h2>
-                </div>
-
+            {/* ── Brand & Layout ── */}
+            <SectionCard icon={Palette} title="Brand & Layout">
+              <div className="space-y-5">
+                {/* Accent Color */}
                 <FormField
                   control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <Store className="h-4 w-4 text-orange-600 dark:text-orange-500" />
-                        Shop Name *
-                      </FormLabel>
-                      <Input
-                        placeholder="The Burger Shack"
-                        {...field}
-                        onChange={(e) => {
-                          field.onChange(e);
-                          handleNameChange(e);
-                        }}
-                        disabled={isLoading}
-                        className="text-[#2C2C2C] dark:text-[#FAF8F3]"
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="slug"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <Globe className="h-4 w-4 text-orange-600 dark:text-orange-500" />
-                        URL Slug *
-                      </FormLabel>
-                      <Input
-                        placeholder="the-burger-shack"
-                        {...field}
-                        disabled={isLoading || !!shop}
-                        className="text-[#2C2C2C] dark:text-[#FAF8F3] font-mono text-sm"
-                      />
-                      <div className="flex items-start gap-2 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
-                        <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] mb-2">
-                            Your public catalog will be available at:
-                            {shop && " (Cannot be changed after creation)"}
-                          </p>
-                          <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 px-2 py-1 rounded border border-orange-200/50 dark:border-orange-900/30">
-                            <code className="text-xs text-orange-600 dark:text-orange-500 font-mono break-all flex-1 min-w-0">
-                              {appUrl}/menu/{field.value || "your-slug"}
-                            </code>
-                            {field.value && (
-                              <CopyButton
-                                text={`${appUrl}/menu/${field.value}`}
+                  name="theme_color"
+                  render={({ field }) => {
+                    const PRESETS = [
+                      { label: "Orange", value: "#f97316" },
+                      { label: "Red", value: "#ef4444" },
+                      { label: "Rose", value: "#f43f5e" },
+                      { label: "Violet", value: "#8b5cf6" },
+                      { label: "Blue", value: "#3b82f6" },
+                      { label: "Indigo", value: "#6366f1" },
+                      { label: "Teal", value: "#14b8a6" },
+                      { label: "Green", value: "#22c55e" },
+                      { label: "Amber", value: "#f59e0b" },
+                      { label: "Slate", value: "#64748b" },
+                    ];
+                    return (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <Palette className="h-3.5 w-3.5 text-orange-500" />
+                          Accent Color
+                        </FormLabel>
+                        <div className="space-y-3">
+                          {/* Swatches + custom picker in one row */}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {PRESETS.map((preset) => (
+                              <button
+                                key={preset.value}
+                                type="button"
+                                title={preset.label}
+                                onClick={() => field.onChange(preset.value)}
+                                className="w-7 h-7 rounded-full border-2 transition-all hover:scale-110 focus:outline-none"
+                                style={{
+                                  backgroundColor: preset.value,
+                                  borderColor:
+                                    field.value === preset.value
+                                      ? "#1a1a1a"
+                                      : "transparent",
+                                  boxShadow:
+                                    field.value === preset.value
+                                      ? `0 0 0 3px ${preset.value}50`
+                                      : undefined,
+                                }}
                               />
-                            )}
+                            ))}
+                            {/* Divider */}
+                            <div className="w-px h-6 bg-zinc-200 dark:bg-zinc-700 mx-1" />
+                            {/* Native color picker */}
+                            <label
+                              className="relative cursor-pointer group"
+                              title="Pick any color"
+                            >
+                              <div
+                                className="w-7 h-7 rounded-full border-2 border-zinc-300 dark:border-zinc-600 shadow-sm transition-all group-hover:scale-110"
+                                style={{
+                                  backgroundColor: field.value || "#f97316",
+                                }}
+                              />
+                              <input
+                                type="color"
+                                value={field.value || "#f97316"}
+                                onChange={(e) => field.onChange(e.target.value)}
+                                disabled={isLoading}
+                                className="sr-only"
+                              />
+                            </label>
+                          </div>
+                          {/* Hex input row */}
+                          <div className="flex items-center gap-2.5">
+                            <div
+                              className="w-8 h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 shrink-0"
+                              style={{
+                                backgroundColor: field.value || "#f97316",
+                              }}
+                            />
+                            <Input
+                              placeholder="#f97316"
+                              {...field}
+                              onChange={(e) => field.onChange(e.target.value)}
+                              disabled={isLoading}
+                              maxLength={7}
+                              className="font-mono text-sm h-8 w-28"
+                            />
+                            <p className="text-[11px] text-[#9B9B9B]">
+                              Or type a hex value
+                            </p>
                           </div>
                         </div>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="address"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4 text-orange-600 dark:text-orange-500" />
-                          Address
-                        </FormLabel>
-                        <AddressAutocompleteInput
-                          field={field}
-                          disabled={isLoading}
-                          placeholder="Start typing to search for an address"
-                          className="text-[#2C2C2C] dark:text-[#FAF8F3]"
-                        />
-
                         <FormMessage />
                       </FormItem>
-                    )}
-                  />
+                    );
+                  }}
+                />
 
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
+                {/* Layout Mode */}
+                <FormField
+                  control={form.control}
+                  name="layout_mode"
+                  render={({ field }) => {
+                    const LAYOUTS = [
+                      {
+                        value: "grid",
+                        label: "Grid",
+                        desc: "3-column",
+                        Icon: LayoutGrid,
+                      },
+                      {
+                        value: "list",
+                        label: "List",
+                        desc: "1-column",
+                        Icon: List,
+                      },
+                      {
+                        value: "showcase",
+                        label: "Showcase",
+                        desc: "2-column",
+                        Icon: Columns2,
+                      },
+                    ];
+                    return (
                       <FormItem>
-                        <FormLabel className="flex items-center gap-2">
-                          <Phone className="h-4 w-4 text-orange-600 dark:text-orange-500" />
-                          Phone
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <LayoutGrid className="h-3.5 w-3.5 text-orange-500" />
+                          Catalog Layout
                         </FormLabel>
-                        <Input
-                          placeholder="+1 (555) 123-4567"
-                          {...field}
-                          disabled={isLoading}
-                          className="text-[#2C2C2C] dark:text-[#FAF8F3]"
-                        />
+                        <div className="grid grid-cols-3 gap-2.5">
+                          {LAYOUTS.map(({ value, label, desc, Icon }) => {
+                            const active = field.value === value;
+                            return (
+                              <button
+                                key={value}
+                                type="button"
+                                onClick={() => field.onChange(value)}
+                                className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl border-2 transition-all text-center ${
+                                  active
+                                    ? "border-orange-500 bg-orange-50 dark:bg-orange-950/30"
+                                    : "border-zinc-200 dark:border-zinc-700 hover:border-orange-300 dark:hover:border-orange-700 bg-white dark:bg-zinc-800/50"
+                                }`}
+                              >
+                                <Icon
+                                  className={`h-5 w-5 ${active ? "text-orange-500" : "text-zinc-400 dark:text-zinc-500"}`}
+                                />
+                                <span
+                                  className={`text-xs font-semibold ${active ? "text-orange-600 dark:text-orange-400" : "text-[#2C2C2C] dark:text-[#FAF8F3]"}`}
+                                >
+                                  {label}
+                                </span>
+                                <span className="text-[11px] text-[#9B9B9B]">
+                                  {desc}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
                         <FormMessage />
                       </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="instagram_handle"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <Instagram className="h-4 w-4 text-orange-600 dark:text-orange-500" />
-                        Instagram
-                      </FormLabel>
-                      <div className="flex min-w-0 rounded-md shadow-xs">
-                        <span className="inline-flex shrink-0 items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">
-                          @
-                        </span>
-                        <Input
-                          placeholder="yourshop"
-                          {...field}
-                          disabled={isLoading}
-                          className="min-w-0 flex-1 rounded-l-none text-[#2C2C2C] dark:text-[#FAF8F3]"
-                          autoComplete="off"
-                        />
-                      </div>
-                      <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                        Optional. Shown on your public catalog and shop listing.
-                      </p>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Description</FormLabel>
-                      <Textarea
-                        placeholder="Tell customers about your shop, your specialties, and what makes you unique..."
-                        {...field}
-                        disabled={isLoading}
-                        rows={4}
-                        className="text-[#2C2C2C] dark:text-[#FAF8F3] resize-none"
-                      />
-                      <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                        A brief description helps customers understand what your
-                        shop offers
-                      </p>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="upi_id"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2">
-                        <QrCode className="h-4 w-4 text-orange-600 dark:text-orange-500" />
-                        UPI ID
-                      </FormLabel>
-                      <Input
-                        placeholder="yourname@bank"
-                        {...field}
-                        disabled={isLoading}
-                        autoComplete="off"
-                        className="text-[#2C2C2C] dark:text-[#FAF8F3]"
-                      />
-                      <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                        Optional. Shown in the payment section on your public
-                        catalog.
-                      </p>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                    );
+                  }}
                 />
               </div>
+            </SectionCard>
 
-              {/* Business Settings Section */}
-              <div className="space-y-6">
-                <div className="flex items-center gap-2 pb-3 border-b border-orange-200/50 dark:border-orange-900/30">
-                  <DollarSign className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-                  <h2 className="text-lg font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
-                    Business Settings
-                  </h2>
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="currency"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Currency *</FormLabel>
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        disabled={isLoading}
-                      >
-                        <SelectTrigger className="w-full sm:w-[300px] text-[#2C2C2C] dark:text-[#FAF8F3]">
-                          <SelectValue placeholder="Select currency" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {SHOP_CURRENCIES.map((currency) => (
-                            <SelectItem
-                              key={currency.code}
-                              value={currency.code}
-                            >
-                              <span className="flex items-center gap-2">
-                                <span className="font-medium">
-                                  {currency.symbol}
-                                </span>
-                                <span>{currency.code}</span>
-                                <span className="text-[#6B6B6B] dark:text-[#A3A3A3] text-xs">
-                                  ({currency.name})
-                                </span>
-                              </span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <div className="flex items-start gap-2 p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg">
-                        <AlertCircle className="h-4 w-4 text-[#6B6B6B] dark:text-[#A3A3A3] shrink-0 mt-0.5" />
-                        <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3]">
-                          All item prices will be displayed in this currency on
-                          your public catalog
-                        </p>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              {/* Submit Button */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-orange-200/50 dark:border-orange-900/30">
-                <p className="text-xs text-[#6B6B6B] dark:text-[#A3A3A3] text-center sm:text-left">
-                  {shop
-                    ? 'Changes are saved automatically when you click "Update Shop"'
-                    : "Fill in the required fields to create your shop"}
-                </p>
-                <Button
-                  type="submit"
-                  disabled={isLoading}
-                  isLoading={isLoading}
-                  size="lg"
-                  className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white shadow-lg hover:shadow-xl transition-all"
-                >
-                  {!isLoading &&
-                    (shop ? (
-                      <>
-                        <CheckCircle2 className="mr-2 h-4 w-4" />
-                        Update Shop
-                      </>
-                    ) : (
-                      <>
-                        <Store className="mr-2 h-4 w-4" />
-                        Create Shop
-                      </>
-                    ))}
-                  {isLoading && "Saving..."}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </Card>
-      </div>
+            {/* ── Submit ── */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 py-4 px-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+              <p className="text-xs text-[#9B9B9B] dark:text-[#666] text-center sm:text-left">
+                {shop
+                  ? "Changes take effect after you save"
+                  : "Fill in the required fields (*) to create your shop"}
+              </p>
+              <Button
+                type="submit"
+                disabled={isLoading}
+                isLoading={isLoading}
+                size="default"
+                className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white shadow-md hover:shadow-lg transition-all rounded-xl px-6"
+              >
+                {!isLoading &&
+                  (shop ? (
+                    <>
+                      <CheckCircle2 className="mr-2 h-4 w-4" />
+                      Update Shop
+                    </>
+                  ) : (
+                    <>
+                      <Store className="mr-2 h-4 w-4" />
+                      Create Shop
+                    </>
+                  ))}
+                {isLoading && "Saving..."}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </Form>
     </>
   );
 }

@@ -6,11 +6,11 @@ import {
   QrCode,
   Store,
 } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { instagramProfileUrl } from "@/lib/instagram";
 import { mapsSearchUrl } from "@/lib/maps-links";
-import Image from "next/image";
-import { useState } from "react";
 
 export function PublicMenuShopInfoCard({ shop }) {
   const [isUpiOpen, setIsUpiOpen] = useState(false);
@@ -30,7 +30,8 @@ export function PublicMenuShopInfoCard({ shop }) {
           onClick={() => setIsUpiOpen((v) => !v)}
           aria-label={isUpiOpen ? "Collapse UPI QR code" : "Expand UPI QR code"}
           aria-expanded={isUpiOpen}
-          className="absolute top-4 right-4 sm:top-6 sm:right-6 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-orange-600 hover:bg-orange-100/70 dark:text-orange-400 dark:hover:bg-orange-900/25 transition-colors"
+          className="absolute top-4 right-4 sm:top-6 sm:right-6 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors"
+          style={{ color: "var(--shop-accent)" }}
         >
           <span>Pay</span>
           <ChevronDown
@@ -53,7 +54,8 @@ export function PublicMenuShopInfoCard({ shop }) {
             ) : (
               <div className="w-full h-full flex items-center justify-center">
                 <Store
-                  className="h-8 w-8 sm:h-10 sm:w-10 text-orange-500"
+                  className="h-8 w-8 sm:h-10 sm:w-10"
+                  style={{ color: "var(--shop-accent)" }}
                   aria-hidden="true"
                 />
               </div>
@@ -69,6 +71,7 @@ export function PublicMenuShopInfoCard({ shop }) {
             {description}
           </p>
 
+          {/* Desktop chips */}
           <div className="hidden sm:flex flex-wrap items-center justify-start gap-3">
             {shop.address && (
               <a
@@ -76,7 +79,8 @@ export function PublicMenuShopInfoCard({ shop }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open address in Maps"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-sm text-orange-700 dark:text-orange-400 hover:bg-orange-100/80 dark:hover:bg-orange-900/35 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-sm hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] dark:hover:bg-[color-mix(in_srgb,var(--shop-accent)_25%,#18181b)] transition-colors"
+                style={{ color: "var(--shop-accent)" }}
               >
                 <MapPin className="h-4 w-4 shrink-0" />
                 <span>{shop.address}</span>
@@ -96,7 +100,8 @@ export function PublicMenuShopInfoCard({ shop }) {
                 href={instagramProfileUrl(shop.instagram_handle)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-sm text-orange-700 dark:text-orange-400 hover:bg-orange-100/80 dark:hover:bg-orange-900/35 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-sm hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] dark:hover:bg-[color-mix(in_srgb,var(--shop-accent)_25%,#18181b)] transition-colors"
+                style={{ color: "var(--shop-accent)" }}
               >
                 <Instagram className="h-4 w-4 shrink-0" />
                 <span>@{shop.instagram_handle}</span>
@@ -106,6 +111,7 @@ export function PublicMenuShopInfoCard({ shop }) {
         </div>
       </div>
 
+      {/* Mobile chips */}
       <div className="flex sm:hidden flex-wrap items-center gap-2 mt-4">
         {shop.address && (
           <a
@@ -113,7 +119,8 @@ export function PublicMenuShopInfoCard({ shop }) {
             target="_blank"
             rel="noopener noreferrer"
             title="Open address in Maps"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-xs text-orange-700 dark:text-orange-400 max-w-full min-w-0 hover:bg-orange-100/80 dark:hover:bg-orange-900/35 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
+            style={{ color: "var(--shop-accent)" }}
           >
             <MapPin className="h-3 w-3 shrink-0" />
             <span className="truncate">{shop.address}</span>
@@ -133,13 +140,15 @@ export function PublicMenuShopInfoCard({ shop }) {
             href={instagramProfileUrl(shop.instagram_handle)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 dark:bg-orange-900/20 border border-orange-100 dark:border-orange-800/50 text-xs text-orange-700 dark:text-orange-400 max-w-full min-w-0 hover:bg-orange-100/80 dark:hover:bg-orange-900/35 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
+            style={{ color: "var(--shop-accent)" }}
           >
             <Instagram className="h-3 w-3 shrink-0" />
             <span className="truncate">@{shop.instagram_handle}</span>
           </a>
         )}
       </div>
+
       {hasPaymentInfo && (
         <Collapsible
           open={isUpiOpen}
@@ -147,16 +156,34 @@ export function PublicMenuShopInfoCard({ shop }) {
           className="mt-4 sm:mt-6"
         >
           <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-            <div className="rounded-2xl border border-orange-200/70 dark:border-orange-900/40 bg-orange-50/60 dark:bg-orange-950/20 p-3 sm:p-4">
+            <div
+              className="rounded-2xl border bg-[color-mix(in_srgb,var(--shop-accent)_5%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_10%,#09090b)] p-3 sm:p-4"
+              style={{
+                borderColor:
+                  "color-mix(in srgb, var(--shop-accent) 30%, transparent)",
+              }}
+            >
               <div className="flex items-center gap-2 px-1 py-1">
-                <QrCode className="h-4 w-4 text-orange-600 dark:text-orange-400" />
-                <span className="text-sm font-medium text-orange-700 dark:text-orange-300">
+                <QrCode
+                  className="h-4 w-4"
+                  style={{ color: "var(--shop-accent)" }}
+                />
+                <span
+                  className="text-sm font-medium"
+                  style={{ color: "var(--shop-accent)" }}
+                >
                   Pay via UPI
                 </span>
               </div>
               <div className="mt-3 flex flex-col items-center text-center gap-3 sm:gap-4 sm:flex-row sm:items-start sm:text-left">
                 {shop.upi_qr_url && (
-                  <div className="relative size-60 sm:size-72 overflow-hidden rounded-xl border border-orange-200 dark:border-orange-900/50 bg-white shadow-xs shrink-0">
+                  <div
+                    className="relative size-60 sm:size-72 overflow-hidden rounded-xl border bg-white shadow-xs shrink-0"
+                    style={{
+                      borderColor:
+                        "color-mix(in srgb, var(--shop-accent) 30%, transparent)",
+                    }}
+                  >
                     <Image
                       src={shop.upi_qr_url}
                       alt={`${shop.name} UPI QR code`}
@@ -168,12 +195,19 @@ export function PublicMenuShopInfoCard({ shop }) {
                 )}
                 {shop.upi_id && (
                   <div className="flex min-w-0 flex-col items-center text-center gap-2 pt-1 sm:items-start sm:text-left">
-                    <p className="text-sm text-orange-800 dark:text-orange-200 break-all">
+                    <p
+                      className="text-sm break-all"
+                      style={{
+                        color:
+                          "color-mix(in srgb, var(--shop-accent) 80%, black)",
+                      }}
+                    >
                       UPI ID:{" "}
                       {upiPayLink ? (
                         <a
                           href={upiPayLink}
-                          className="font-semibold underline underline-offset-2 hover:text-orange-700 dark:hover:text-orange-100"
+                          className="font-semibold underline underline-offset-2"
+                          style={{ color: "var(--shop-accent)" }}
                         >
                           {shop.upi_id}
                         </a>
@@ -184,12 +218,13 @@ export function PublicMenuShopInfoCard({ shop }) {
                     {upiPayLink && (
                       <a
                         href={upiPayLink}
-                        className="inline-flex w-fit items-center justify-center rounded-full bg-orange-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-orange-700 transition-colors"
+                        className="inline-flex w-fit items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:opacity-90"
+                        style={{ backgroundColor: "var(--shop-accent)" }}
                       >
                         Click to Pay
                       </a>
                     )}
-                    <p className="text-xs text-orange-700/80 dark:text-orange-300/80">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400">
                       Opens supported UPI apps on your device.
                     </p>
                   </div>

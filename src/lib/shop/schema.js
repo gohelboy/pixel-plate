@@ -23,6 +23,11 @@ export const shopFormSchema = z.object({
       },
     ),
   description: z.string().optional(),
+  theme_color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Must be a valid hex color like #f97316")
+    .optional(),
+  layout_mode: z.enum(["grid", "list", "showcase"]).optional(),
   upi_id: z
     .string()
     .optional()

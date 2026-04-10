@@ -1,8 +1,8 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { usePublicMenuData } from "@/hooks/use-public-menu-data";
 import { filterMenuItemsByQuery } from "@/lib/menu/filter-menu-items";
-import { useMemo, useState } from "react";
 
 import { AnimatedSection } from "./public-menu/animated-section";
 import { PublicMenuBrandFooter } from "./public-menu/brand-footer";
@@ -31,11 +31,21 @@ export function PublicMenuView({ slug }) {
     return <PublicMenuNotFoundView message={error} />;
   }
 
+  const accentColor = shop.theme_color || "#f97316";
+  const layoutMode = shop.layout_mode || "grid";
+
   return (
-    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] selection:bg-orange-500/20 pb-20">
+    <div
+      className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] selection:bg-[color-mix(in_srgb,var(--shop-accent)_20%,transparent)] pb-20"
+      style={{ "--shop-accent": accentColor }}
+    >
       <PageBackgroundPattern />
 
-      <PublicMenuHeroBanner shopName={shop.name} bannerUrl={shop.banner_url} />
+      <PublicMenuHeroBanner
+        shopName={shop.name}
+        bannerUrl={shop.banner_url}
+        accentColor={accentColor}
+      />
 
       <div className="relative z-20 -mt-32 sm:-mt-40 pt-4">
         <div className="container mx-auto px-4">
@@ -64,6 +74,7 @@ export function PublicMenuView({ slug }) {
               searchQuery={searchQuery}
               onClearSearch={() => setSearchQuery("")}
               currency={shop.currency}
+              layoutMode={layoutMode}
             />
           </div>
         </div>

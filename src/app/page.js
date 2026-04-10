@@ -7,6 +7,7 @@ import { HomeHero } from "@/components/home/home-hero";
 import { HomeHowItWorks } from "@/components/home/home-how-it-works";
 import { HomeNav } from "@/components/home/home-nav";
 import { HomePageBackground } from "@/components/home/home-page-background";
+import { HomeProblemsBenefits } from "@/components/home/home-problems-benefits";
 import { useLandingAuth } from "@/hooks/use-landing-auth";
 
 export default function Home() {
@@ -18,6 +19,7 @@ export default function Home() {
       <HomeNav user={user} isLoading={isLoading} />
       <HomeHero user={user} isLoading={isLoading} />
       <HomeHowItWorks />
+      <HomeProblemsBenefits />
       <HomeFeatures />
       <HomeCta />
       <HomeFooter />

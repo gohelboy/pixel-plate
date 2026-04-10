@@ -1,9 +1,15 @@
-import { Search, ClipboardList } from "lucide-react";
+import { ClipboardList, Search } from "lucide-react";
 import { MenuItemCard } from "@/components/menu/menu-item-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 
 import { AnimatedSection } from "./animated-section";
+
+const LAYOUT_CLASSES = {
+  grid: "grid-cols-1 sm:grid-cols-3",
+  list: "grid-cols-1 max-w-2xl mx-auto",
+  showcase: "grid-cols-1 sm:grid-cols-2",
+};
 
 export function PublicMenuItemsSection({
   menuItems,
@@ -11,6 +17,7 @@ export function PublicMenuItemsSection({
   searchQuery,
   onClearSearch,
   currency,
+  layoutMode = "grid",
 }) {
   if (menuItems.length === 0) {
     return (
@@ -25,9 +32,11 @@ export function PublicMenuItemsSection({
     );
   }
 
+  const gridClass = LAYOUT_CLASSES[layoutMode] ?? LAYOUT_CLASSES.grid;
+
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className={`grid gap-6 ${gridClass}`}>
         {filteredItems.map((item, index) => (
           <MenuItemCard
             key={item.id}
@@ -53,7 +62,8 @@ export function PublicMenuItemsSection({
             variant="link"
             type="button"
             onClick={onClearSearch}
-            className="mt-2 text-orange-600 dark:text-orange-500"
+            className="mt-2"
+            style={{ color: "var(--shop-accent)" }}
           >
             Clear Search
           </Button>

@@ -1,6 +1,6 @@
+import Link from "next/link";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
 
 export function HomeNav({ user, isLoading }) {
   return (
