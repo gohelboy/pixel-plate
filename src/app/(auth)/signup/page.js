@@ -74,7 +74,13 @@ export default function SignupPage() {
   const onSubmit = async (data) => {
     setIsLoading(true);
     try {
-      const emailRedirectTo = `${window.location.origin}/login`;
+      // Must match Supabase Dashboard → Authentication → URL Configuration → Redirect URLs.
+      // Prefer NEXT_PUBLIC_APP_URL so production builds match your canonical domain (avoids localhost
+      // in emails when Site URL / allowlist were misconfigured). Falls back to current origin (e.g. previews).
+      const base =
+        process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
+        window.location.origin;
+      const emailRedirectTo = `${base}/login`;
       const { error } = await supabase.auth.signUp({
         email: data.email,
         password: data.password,
