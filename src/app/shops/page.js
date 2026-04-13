@@ -11,12 +11,8 @@ import { useShopsListing } from "@/hooks/use-shops-listing";
 
 export default function ShopsPage() {
   const { user, isLoading: authLoading } = useLandingAuth();
-  const {
-    filteredShops,
-    loading,
-    searchQuery,
-    setSearchQuery,
-  } = useShopsListing();
+  const { filteredShops, loading, searchQuery, setSearchQuery } =
+    useShopsListing();
 
   if (loading) {
     return <ShopsLoadingView />;

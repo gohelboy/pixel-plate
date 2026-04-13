@@ -1,4 +1,4 @@
-const TAP_SOUND_SRC = "/UI_TAP.wav";
+const TAP_SOUND_SRC = "/UI_TAP.mp3";
 
 let audio;
 

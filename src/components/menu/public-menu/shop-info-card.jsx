@@ -1,3 +1,6 @@
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
+import { instagramProfileUrl } from "@/lib/instagram";
+import { mapsSearchUrl } from "@/lib/maps-links";
 import {
   ChevronDown,
   Instagram,
@@ -8,9 +11,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { instagramProfileUrl } from "@/lib/instagram";
-import { mapsSearchUrl } from "@/lib/maps-links";
 
 export function PublicMenuShopInfoCard({ shop }) {
   const [isUpiOpen, setIsUpiOpen] = useState(false);
@@ -24,22 +24,6 @@ export function PublicMenuShopInfoCard({ shop }) {
 
   return (
     <div className="relative bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl p-4 sm:p-8 border border-white/20 dark:border-zinc-700/30 shadow-2xl max-w-4xl mx-auto mb-4 sm:mb-8">
-      {hasPaymentInfo && (
-        <button
-          type="button"
-          onClick={() => setIsUpiOpen((v) => !v)}
-          aria-label={isUpiOpen ? "Collapse UPI QR code" : "Expand UPI QR code"}
-          aria-expanded={isUpiOpen}
-          className="absolute top-4 right-4 sm:top-6 sm:right-6 inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors"
-          style={{ color: "var(--shop-accent)" }}
-        >
-          <span>Pay</span>
-          <ChevronDown
-            className={`h-4 w-4 transition-transform ${isUpiOpen ? "rotate-180" : ""}`}
-            aria-hidden="true"
-          />
-        </button>
-      )}
       <div className="flex flex-row items-start gap-4 text-left">
         <div className="relative shrink-0">
           <div className="w-20 h-20 sm:w-32 sm:h-32 rounded-2xl overflow-hidden border-4 border-white dark:border-zinc-800 shadow-lg bg-white dark:bg-zinc-950">
@@ -64,9 +48,29 @@ export function PublicMenuShopInfoCard({ shop }) {
         </div>
 
         <div className="flex-1 min-w-0 pt-1 sm:pt-2">
-          <h1 className="text-2xl sm:text-4xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-1 sm:mb-2 tracking-tight line-clamp-1">
-            {shop.name}
-          </h1>
+          <div className="flex items-start justify-between gap-3 mb-1 sm:mb-2">
+            <h1 className="min-w-0 flex-1 text-xl sm:text-4xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] tracking-tight line-clamp-2 sm:line-clamp-1">
+              {shop.name}
+            </h1>
+            {hasPaymentInfo && (
+              <button
+                type="button"
+                onClick={() => setIsUpiOpen((v) => !v)}
+                aria-label={
+                  isUpiOpen ? "Collapse UPI QR code" : "Expand UPI QR code"
+                }
+                aria-expanded={isUpiOpen}
+                className="hidden sm:inline-flex shrink-0 z-10  items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm transition-colors hover:opacity-90 active:scale-[0.98] bg-[color-mix(in_srgb,var(--shop-accent)_12%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_20%,#18181b)] border-[color-mix(in_srgb,var(--shop-accent)_35%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_40%,#27272a)]"
+                style={{ color: "var(--shop-accent)" }}
+              >
+                <span>Pay</span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 transition-transform ${isUpiOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
+          </div>
           <p className="text-zinc-600 dark:text-zinc-400 mb-2 sm:mb-4 leading-relaxed max-w-2xl text-sm sm:text-base line-clamp-2">
             {description}
           </p>
@@ -112,40 +116,59 @@ export function PublicMenuShopInfoCard({ shop }) {
       </div>
 
       {/* Mobile chips */}
-      <div className="flex sm:hidden flex-wrap items-center gap-2 mt-4">
+      <div className="flex sm:hidden  items-center justify-between gap-2 mt-4">
+        {shop.phone && (
+          <a
+            href={`tel:${shop.phone}`}
+            className="w-full size-8 flex items-center justify-center  gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
+            style={{ color: "var(--shop-accent)" }}
+          >
+            <Phone className="size-4 shrink-0" />
+          </a>
+        )}
+
         {shop.address && (
           <a
             href={mapsSearchUrl(shop.address)}
             target="_blank"
             rel="noopener noreferrer"
             title="Open address in Maps"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
+            className="w-full size-8 flex items-center justify-center  gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
             style={{ color: "var(--shop-accent)" }}
           >
-            <MapPin className="h-3 w-3 shrink-0" />
-            <span className="truncate">{shop.address}</span>
+            <MapPin className="size-4 shrink-0" />
           </a>
         )}
-        {shop.phone && (
-          <a
-            href={`tel:${shop.phone}`}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-700 dark:text-zinc-300"
-          >
-            <Phone className="h-3 w-3 shrink-0" />
-            <span>{shop.phone}</span>
-          </a>
-        )}
+
         {shop.instagram_handle && (
           <a
             href={instagramProfileUrl(shop.instagram_handle)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
+            className="w-full size-8 flex items-center justify-center  gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
             style={{ color: "var(--shop-accent)" }}
           >
-            <Instagram className="h-3 w-3 shrink-0" />
-            <span className="truncate">@{shop.instagram_handle}</span>
+            <Instagram className="size-4 shrink-0" />
           </a>
+        )}
+
+        {hasPaymentInfo && (
+          <button
+            type="button"
+            onClick={() => setIsUpiOpen((v) => !v)}
+            aria-label={
+              isUpiOpen ? "Collapse UPI QR code" : "Expand UPI QR code"
+            }
+            aria-expanded={isUpiOpen}
+            className="w-full size-8 flex items-center justify-center  gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
+            style={{ color: "var(--shop-accent)" }}
+          >
+            <span>Pay</span>
+            <ChevronDown
+              className={`size-4 shrink-0 transition-transform ${isUpiOpen ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
         )}
       </div>
 
