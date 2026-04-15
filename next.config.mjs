@@ -36,6 +36,7 @@ const nextConfig = {
     "*.ngrok-free.app",
     "*.ngrok.io",
     "*.ngrok.app",
+    "192.168.1.10",
     ...(tunnelHost ? [tunnelHost] : []),
   ],
   env: {
