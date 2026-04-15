@@ -1,11 +1,15 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MenuCard } from "@/components/menu/menu-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useConfirm } from "@/hooks/use-confirm";
-import { createClient } from "@/lib/supabase/client";
+import {
+  DASHBOARD_MENUS_QUERY_KEY,
+  fetchDashboardMenusData,
+} from "@/lib/menu/dashboard-menus-query";
 import {
   CheckCircle2,
   ClipboardList,
@@ -24,81 +28,56 @@ import { toast } from "sonner";
 
 export default function MenuPage() {
   const router = useRouter();
-  const [menus, setMenus] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [deletingId, setDeletingId] = useState(null);
-  const [shop, setShop] = useState(null);
-  const supabase = createClient();
   const { confirm, confirmDialog } = useConfirm();
+  const { data, isPending, error } = useQuery({
+    queryKey: DASHBOARD_MENUS_QUERY_KEY,
+    queryFn: fetchDashboardMenusData,
+    retry: false,
+  });
+  const menus = data?.menus || [];
+  const shop = data?.shop || null;
 
   useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
-    try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        router.push("/login");
-        return;
-      }
-
-      // Get shop
-      const { data: shopData } = await supabase
-        .from("shops")
-        .select("id, name, slug")
-        .eq("owner_id", user.id)
-        .single();
-
-      if (!shopData) {
-        toast.error("Please create a shop first");
-        router.push("/dashboard/shop");
-        return;
-      }
-
-      setShop(shopData);
-
-      // Get menus
-      const { data: menusData, error } = await supabase
-        .from("menus")
-        .select("*")
-        .eq("shop_id", shopData.id)
-        .order("created_at", { ascending: false });
-
-      // Get item counts for each menu
-      if (menusData && menusData.length > 0) {
-        const menuIds = menusData.map((m) => m.id);
-        const { data: countsData } = await supabase
-          .from("menu_items")
-          .select("menu_id")
-          .in("menu_id", menuIds);
-
-        const countsMap = {};
-        countsData?.forEach((item) => {
-          countsMap[item.menu_id] = (countsMap[item.menu_id] || 0) + 1;
-        });
-
-        menusData.forEach((menu) => {
-          menu.itemsCount = countsMap[menu.id] || 0;
-        });
-      }
-
-      if (error) {
-        console.error("Error loading menus:", error);
-        toast.error("Failed to load catalogs");
-        return;
-      }
-
-      setMenus(menusData || []);
-    } catch (error) {
-      console.error("Error:", error);
-      toast.error("An error occurred");
-    } finally {
-      setLoading(false);
+    if (!data?.redirectTo) {
+      return;
     }
-  };
+
+    if (data.missingShop) {
+      toast.error("Please create a shop first");
+    }
+
+    router.push(data.redirectTo);
+  }, [data?.missingShop, data?.redirectTo, router]);
+
+  useEffect(() => {
+    if (!error) {
+      return;
+    }
+
+    console.error("Error loading menus:", error);
+    toast.error(error.message || "Failed to load catalogs");
+  }, [error]);
+
+  const deleteMenuMutation = useMutation({
+    mutationFn: async (menuId) => {
+      const res = await fetch(`/api/menu/${menuId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to delete catalog");
+      }
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Catalog deleted successfully");
+      await queryClient.invalidateQueries({ queryKey: DASHBOARD_MENUS_QUERY_KEY });
+    },
+    onError: (error) => {
+      console.error("Error deleting menu:", error);
+      toast.error(error.message || "Failed to delete catalog");
+    },
+  });
 
   const handleDeleteMenu = async (menuId) => {
     const ok = await confirm({
@@ -114,23 +93,13 @@ export default function MenuPage() {
     setDeletingId(menuId);
 
     try {
-      const res = await fetch(`/api/menu/${menuId}`, { method: "DELETE" });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to delete catalog");
-      }
-
-      toast.success("Catalog deleted successfully");
-      loadData();
-    } catch (error) {
-      console.error("Error deleting menu:", error);
-      toast.error(error.message || "Failed to delete catalog");
+      await deleteMenuMutation.mutateAsync(menuId);
     } finally {
       setDeletingId(null);
     }
   };
 
-  if (loading) {
+  if (isPending) {
     return (
       <>
         {confirmDialog}

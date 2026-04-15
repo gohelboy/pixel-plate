@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -9,6 +10,10 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useConfirm } from "@/hooks/use-confirm";
 import { formatPrice } from "@/lib/currency";
+import {
+  fetchDashboardMenuDetail,
+  makeDashboardMenuDetailQueryKey,
+} from "@/lib/menu/dashboard-menu-detail-query";
 import { getStorageObjectPathFromPublicUrl } from "@/lib/storage-path";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -28,8 +33,7 @@ import { toast } from "sonner";
 export default function MenuDetailPage() {
   const params = useParams();
   const menuId = params.menuId;
-  const [menuItems, setMenuItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -41,61 +45,30 @@ export default function MenuDetailPage() {
     description: "",
     price: "",
   });
-  const [shopCurrency, setShopCurrency] = useState("USD");
   const supabase = createClient();
   const { confirm, confirmDialog } = useConfirm();
+  const menuDetailQueryKey = makeDashboardMenuDetailQueryKey(menuId);
+  const {
+    data,
+    isPending: loading,
+    error: menuDetailError,
+  } = useQuery({
+    queryKey: menuDetailQueryKey,
+    queryFn: () => fetchDashboardMenuDetail(menuId),
+    enabled: Boolean(menuId),
+    retry: false,
+  });
+  const menuItems = data?.menuItems ?? [];
+  const shopCurrency = data?.shopCurrency ?? "USD";
 
   useEffect(() => {
-    if (menuId) {
-      loadMenuItems();
+    if (!menuDetailError) {
+      return;
     }
-  }, [menuId]);
 
-  const loadMenuItems = async () => {
-    try {
-      // First, get the menu to find the shop
-      const { data: menuData, error: menuError } = await supabase
-        .from("menus")
-        .select("shop_id")
-        .eq("id", menuId)
-        .single();
-
-      if (menuError) {
-        console.error("Error loading menu:", menuError);
-      } else if (menuData) {
-        // Get shop currency
-        const { data: shopData } = await supabase
-          .from("shops")
-          .select("currency")
-          .eq("id", menuData.shop_id)
-          .single();
-
-        if (shopData?.currency) {
-          setShopCurrency(shopData.currency);
-        }
-      }
-
-      // Load menu items
-      const { data, error } = await supabase
-        .from("menu_items")
-        .select("*")
-        .eq("menu_id", menuId)
-        .order("display_order", { ascending: true });
-
-      if (error) {
-        console.error("Error loading menu items:", error);
-        toast.error("Failed to load items");
-        return;
-      }
-
-      setMenuItems(data || []);
-    } catch (error) {
-      console.error("Error:", error);
-      toast.error("An error occurred");
-    } finally {
-      setLoading(false);
-    }
-  };
+    console.error("Error loading menu items:", menuDetailError);
+    toast.error(menuDetailError.message || "Failed to load items");
+  }, [menuDetailError]);
 
   const handleEdit = (item) => {
     setEditingId(item.id);
@@ -132,7 +105,12 @@ export default function MenuDetailPage() {
         }
 
         // Keep UI consistent immediately
-        setMenuItems((prev) => prev.filter((it) => it.id !== itemIdToCancel));
+        queryClient.setQueryData(menuDetailQueryKey, (current) => ({
+          shopCurrency: current?.shopCurrency ?? "USD",
+          menuItems: (current?.menuItems ?? []).filter(
+            (it) => it.id !== itemIdToCancel,
+          ),
+        }));
       } catch (error) {
         console.error("Error cancelling temp menu item:", error);
         toast.error("Failed to cancel adding item");
@@ -167,7 +145,7 @@ export default function MenuDetailPage() {
           is_active: true,
           display_order: nextDisplayOrder,
         })
-        .select("id, name, description, price")
+        .select("*")
         .single();
 
       if (error) throw error;
@@ -180,7 +158,10 @@ export default function MenuDetailPage() {
         price: inserted.price ? inserted.price.toString() : "",
       });
 
-      setMenuItems((prev) => [...prev, inserted]);
+      queryClient.setQueryData(menuDetailQueryKey, (current) => ({
+        shopCurrency: current?.shopCurrency ?? "USD",
+        menuItems: [...(current?.menuItems ?? []), inserted],
+      }));
     } catch (error) {
       console.error("Error adding menu item:", error);
       toast.error("Failed to add item");
@@ -213,7 +194,12 @@ export default function MenuDetailPage() {
       toast.success("Item updated successfully");
       setEditingId(null);
       if (tempItemId && itemId === tempItemId) setTempItemId(null);
-      loadMenuItems();
+      queryClient.setQueryData(menuDetailQueryKey, (current) => ({
+        shopCurrency: current?.shopCurrency ?? "USD",
+        menuItems: (current?.menuItems ?? []).map((item) =>
+          item.id === itemId ? { ...item, ...updateData } : item,
+        ),
+      }));
     } catch (error) {
       console.error("Error updating item:", error);
       toast.error("Failed to update item");
@@ -258,7 +244,10 @@ export default function MenuDetailPage() {
       }
 
       toast.success("Item deleted successfully");
-      loadMenuItems();
+      queryClient.setQueryData(menuDetailQueryKey, (current) => ({
+        shopCurrency: current?.shopCurrency ?? "USD",
+        menuItems: (current?.menuItems ?? []).filter((item) => item.id !== itemId),
+      }));
     } catch (error) {
       console.error("Error deleting item:", error);
       toast.error("Failed to delete item");
@@ -277,7 +266,12 @@ export default function MenuDetailPage() {
       if (error) throw error;
 
       toast.success(`Item ${!currentStatus ? "activated" : "deactivated"}`);
-      loadMenuItems();
+      queryClient.setQueryData(menuDetailQueryKey, (current) => ({
+        shopCurrency: current?.shopCurrency ?? "USD",
+        menuItems: (current?.menuItems ?? []).map((item) =>
+          item.id === itemId ? { ...item, is_active: !currentStatus } : item,
+        ),
+      }));
     } catch (error) {
       console.error("Error toggling item:", error);
       toast.error("Failed to update item status");
@@ -322,13 +316,14 @@ export default function MenuDetailPage() {
 
       toast.success("Item image updated");
 
-      setMenuItems((items) =>
-        items.map((item) =>
+      queryClient.setQueryData(menuDetailQueryKey, (current) => ({
+        shopCurrency: current?.shopCurrency ?? "USD",
+        menuItems: (current?.menuItems ?? []).map((item) =>
           item.id === itemId
             ? { ...item, image_url: data.imageUrl, image_type: "uploaded" }
             : item,
         ),
-      );
+      }));
     } catch (error) {
       console.error("Error uploading image:", error);
       toast.error("Failed to upload image");
@@ -504,11 +499,14 @@ export default function MenuDetailPage() {
                   {/* Image Section */}
                   <div className="shrink-0 flex flex-col items-center gap-2">
                     {item.image_url ? (
-                      <img
+                      <>
+                        {/* biome-ignore lint/performance/noImgElement: dashboard item thumbnails are editor previews sourced from uploaded URLs */}
+                        <img
                         src={item.image_url}
                         alt={item.name}
                         className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg object-cover border border-zinc-100 dark:border-zinc-800 shadow-sm"
-                      />
+                        />
+                      </>
                     ) : (
                       <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-300 dark:text-zinc-600">
                         <ImageIcon className="h-8 w-8" />

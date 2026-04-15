@@ -1,9 +1,14 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
-import { createClient } from "@/lib/supabase/client";
+import { fetchDashboardQrCode, makeDashboardQrQueryKey } from "@/lib/qr/dashboard-qr-query";
+import {
+  fetchOwnedShopForDashboard,
+  makeOwnedShopQueryKey,
+} from "@/lib/shop/dashboard-owned-shop-query";
 import {
   ArrowRight,
   Download,
@@ -13,72 +18,62 @@ import {
   QrCode,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 
 export default function QRCodePage() {
   const router = useRouter();
-  const [shop, setShop] = useState(null);
-  const [qrData, setQrData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [generating, setGenerating] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const supabase = createClient();
+  const {
+    data: shopResult,
+    isPending: shopLoading,
+    error: shopError,
+  } = useQuery({
+    queryKey: makeOwnedShopQueryKey("id, name, slug, image_url"),
+    queryFn: () => fetchOwnedShopForDashboard("id, name, slug, image_url"),
+    retry: false,
+  });
+  const shop = shopResult?.shop ?? null;
+  const {
+    data: qrData,
+    isFetching: generating,
+    error: qrError,
+    refetch: regenerateQrCode,
+  } = useQuery({
+    queryKey: makeDashboardQrQueryKey(shop?.id),
+    queryFn: () => fetchDashboardQrCode(shop.id),
+    enabled: Boolean(shop?.id),
+    retry: false,
+  });
 
   useEffect(() => {
-    loadShop();
-  }, []);
-
-  const loadShop = async () => {
-    try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        router.push("/login");
-        return;
-      }
-
-      const { data: shopData, error } = await supabase
-        .from("shops")
-        .select("id, name, slug, image_url")
-        .eq("owner_id", user.id)
-        .single();
-
-      if (error || !shopData) {
-        toast.error("Please create a shop first");
-        router.push("/dashboard/shop");
-        return;
-      }
-
-      setShop(shopData);
-      generateQRCode(shopData.id);
-    } catch (error) {
-      console.error("Error:", error);
-      toast.error("An error occurred");
-    } finally {
-      setLoading(false);
+    if (!shopResult?.redirectTo) {
+      return;
     }
-  };
 
-  const generateQRCode = async (shopId) => {
-    setGenerating(true);
-    try {
-      const response = await fetch(`/api/qr/${shopId}`);
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to generate QR code");
-      }
-
-      setQrData(data.qrCode);
-    } catch (error) {
-      console.error("Error generating QR code:", error);
-      toast.error(error.message || "Failed to generate QR code");
-    } finally {
-      setGenerating(false);
+    if (shopResult.missingShop) {
+      toast.error("Please create a shop first");
     }
-  };
+
+    router.push(shopResult.redirectTo);
+  }, [router, shopResult?.missingShop, shopResult?.redirectTo]);
+
+  useEffect(() => {
+    if (!shopError) {
+      return;
+    }
+
+    console.error("Error loading shop:", shopError);
+    toast.error("An error occurred");
+  }, [shopError]);
+
+  useEffect(() => {
+    if (!qrError) {
+      return;
+    }
+
+    console.error("Error generating QR code:", qrError);
+    toast.error(qrError.message || "Failed to generate QR code");
+  }, [qrError]);
 
   const handleDownload = async () => {
     if (!qrData?.dataUrl) return;
@@ -332,19 +327,7 @@ export default function QRCodePage() {
     }
   };
 
-  const handleCopyLink = async () => {
-    if (!qrData?.url) return;
-    try {
-      await navigator.clipboard.writeText(qrData.url);
-      setCopied(true);
-      toast.success("Link copied!");
-      setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      toast.error("Failed to copy link");
-    }
-  };
-
-  if (loading) {
+  if (shopLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
@@ -389,6 +372,7 @@ export default function QRCodePage() {
               <div className="bg-linear-to-br from-orange-100 to-orange-50 dark:from-orange-900/30 dark:to-zinc-900 p-6 rounded-3xl shadow-xl border-4 border-white dark:border-zinc-800">
                 <div className="bg-white p-4 rounded-xl shadow-inner">
                   <div className="relative">
+                    {/* biome-ignore lint/performance/noImgElement: QR data URL is generated client-side for preview/download parity */}
                     <img
                       src={qrData.dataUrl}
                       alt="QR Code"
@@ -397,6 +381,7 @@ export default function QRCodePage() {
                     {shop.image_url && (
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                         <div className="bg-white dark:bg-zinc-900 p-2 rounded-xl shadow-lg border border-zinc-100 dark:border-zinc-800">
+                          {/* biome-ignore lint/performance/noImgElement: external shop logos are decorative in the QR preview overlay */}
                           <img
                             src={shop.image_url}
                             alt={shop.name}
@@ -413,7 +398,7 @@ export default function QRCodePage() {
               </div>
             </div>
           ) : (
-            <Button onClick={() => generateQRCode(shop.id)}>Generate QR</Button>
+            <Button onClick={() => regenerateQrCode()}>Generate QR</Button>
           )}
 
           <p className="text-sm text-zinc-500 mt-8 flex items-center gap-2">

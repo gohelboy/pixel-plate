@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { loadShopsWithItemCounts } from "@/lib/shops/load-shops-with-item-counts";
 import { createClient } from "@/lib/supabase/client";
 
@@ -19,36 +20,19 @@ function filterShopsByQuery(shops, query) {
 }
 
 export function useShopsListing() {
-  const [shops, setShops] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const supabase = createClient();
-
-  useEffect(() => {
-    let cancelled = false;
-
-    (async () => {
+  const { data: shops = [], isPending } = useQuery({
+    queryKey: ["shops", "listing"],
+    queryFn: async () => {
       try {
-        const data = await loadShopsWithItemCounts(supabase);
-        if (!cancelled) {
-          setShops(data);
-        }
+        return await loadShopsWithItemCounts(supabase);
       } catch (err) {
         console.error("Error loading shops:", err);
-        if (!cancelled) {
-          setShops([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        return [];
       }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [supabase]);
+    },
+  });
 
   const filteredShops = useMemo(
     () => filterShopsByQuery(shops, searchQuery),
@@ -58,7 +42,7 @@ export function useShopsListing() {
   return {
     shops,
     filteredShops,
-    loading,
+    loading: isPending,
     searchQuery,
     setSearchQuery,
   };

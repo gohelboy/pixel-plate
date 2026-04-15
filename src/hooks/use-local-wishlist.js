@@ -4,6 +4,24 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 const STORAGE_KEY_PREFIX = "digithela.catalog.wishlist";
 
+function areSameIds(left, right) {
+  if (left === right) {
+    return true;
+  }
+
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== right[index]) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 function getStorageKey(shopId) {
   return `${STORAGE_KEY_PREFIX}.${shopId}`;
 }
@@ -55,7 +73,8 @@ function persistWishlistIds(storageKey, ids) {
 export function useLocalWishlist(shopId, validItemIds = []) {
   const [savedIds, setSavedIds] = useState([]);
   const [isReady, setIsReady] = useState(false);
-  const validItemIdSet = useMemo(() => new Set(validItemIds), [validItemIds]);
+  const validItemIdsKey = useMemo(() => validItemIds.join("|"), [validItemIds]);
+  const validItemIdSet = useMemo(() => new Set(validItemIds), [validItemIdsKey]);
   const storageKey = useMemo(
     () => (shopId ? getStorageKey(shopId) : null),
     [shopId],
@@ -63,17 +82,19 @@ export function useLocalWishlist(shopId, validItemIds = []) {
 
   useEffect(() => {
     if (!storageKey) {
-      setSavedIds([]);
-      setIsReady(true);
+      setSavedIds((currentIds) => (currentIds.length === 0 ? currentIds : []));
+      setIsReady((currentValue) => (currentValue ? currentValue : true));
       return;
     }
 
     const storedIds = readWishlistIds(storageKey);
     const prunedIds = storedIds.filter((id) => validItemIdSet.has(id));
 
-    setSavedIds(prunedIds);
+    setSavedIds((currentIds) =>
+      areSameIds(currentIds, prunedIds) ? currentIds : prunedIds,
+    );
     persistWishlistIds(storageKey, prunedIds);
-    setIsReady(true);
+    setIsReady((currentValue) => (currentValue ? currentValue : true));
   }, [storageKey, validItemIdSet]);
 
   const toggleSaved = useCallback(

@@ -30,6 +30,7 @@
 - Match the requested UI simplicity. If the user wants a direct inline action, avoid introducing an extra component abstraction unless it clearly solves a real reuse or maintenance problem.
 - For mobile Web Share flows, do not over-gate `navigator.share()` behind `navigator.canShare()` for simple text/url payloads. Prefer trying native share first when available, then fall back to copy only on actual failure.
 - When a user asks to move a control “next to” another element, prefer integrating it into the same compact row instead of leaving it in a separate block below.
+- For architecture migrations, avoid all-at-once rewrites when the codebase mixes server components, client-side fetches, API routes, and subscriptions. Plan a phased rollout with clear boundaries first.
 
 ## Migration Constraint Tightening
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AddressAutocompleteInput } from "@/components/address/address-autocomplete-input";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -24,6 +25,10 @@ import { useConfirm } from "@/hooks/use-confirm";
 import { useShopMedia } from "@/hooks/use-shop-media";
 import { normalizeInstagramHandle } from "@/lib/instagram";
 import { SHOP_CURRENCIES } from "@/lib/shop/currencies";
+import {
+  fetchOwnedShopForDashboard,
+  makeOwnedShopQueryKey,
+} from "@/lib/shop/dashboard-owned-shop-query";
 import { shopFormSchema } from "@/lib/shop/schema";
 import { generateSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/client";
@@ -48,7 +53,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -70,11 +75,13 @@ function SectionCard({ icon: Icon, title, children }) {
 
 export default function ShopPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
-  const [isLoadingShop, setIsLoadingShop] = useState(true);
   const [shop, setShop] = useState(null);
   const supabase = createClient();
   const { confirm, confirmDialog } = useConfirm();
+  const shopQueryOptions = { redirectOnMissingShop: false };
+  const shopQueryKey = makeOwnedShopQueryKey("*", shopQueryOptions);
 
   const form = useForm({
     resolver: zodResolver(shopFormSchema),
@@ -119,52 +126,72 @@ export default function ShopPage() {
     upiQrInputId,
   } = useShopMedia(shop, setShop, supabase, confirm);
 
-  const loadShop = useCallback(async () => {
-    try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        router.push("/login");
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from("shops")
-        .select("*")
-        .eq("owner_id", user.id)
-        .single();
-
-      if (error && error.code !== "PGRST116") {
-        console.error("Error loading shop:", error);
-      }
-
-      if (data) {
-        setShop(data);
-        syncFromShop(data);
-        reset({
-          name: data.name,
-          slug: data.slug,
-          address: data.address || "",
-          phone: data.phone || "",
-          instagram_handle: data.instagram_handle || "",
-          description: data.description || "",
-          theme_color: data.theme_color || "#f97316",
-          layout_mode: data.layout_mode || "grid",
-          upi_id: data.upi_id || "",
-          currency: data.currency || "USD",
-        });
-      }
-    } catch (error) {
-      console.error("Error:", error);
-    } finally {
-      setIsLoadingShop(false);
+  const applyShopToForm = (shopData) => {
+    if (!shopData) {
+      setShop(null);
+      syncFromShop(null);
+      reset({
+        name: "",
+        slug: "",
+        address: "",
+        phone: "",
+        instagram_handle: "",
+        description: "",
+        theme_color: "#f97316",
+        layout_mode: "grid",
+        upi_id: "",
+        currency: "INR",
+      });
+      return;
     }
-  }, [reset, router, supabase, syncFromShop]);
+
+    setShop(shopData);
+    syncFromShop(shopData);
+    reset({
+      name: shopData.name,
+      slug: shopData.slug,
+      address: shopData.address || "",
+      phone: shopData.phone || "",
+      instagram_handle: shopData.instagram_handle || "",
+      description: shopData.description || "",
+      theme_color: shopData.theme_color || "#f97316",
+      layout_mode: shopData.layout_mode || "grid",
+      upi_id: shopData.upi_id || "",
+      currency: shopData.currency || "USD",
+    });
+  };
+
+  const {
+    data: shopResult,
+    isPending: isLoadingShop,
+    error: shopError,
+  } = useQuery({
+    queryKey: shopQueryKey,
+    queryFn: () => fetchOwnedShopForDashboard("*", shopQueryOptions),
+    retry: false,
+  });
 
   useEffect(() => {
-    loadShop();
-  }, [loadShop]);
+    if (!shopResult) {
+      return;
+    }
+
+    if (shopResult.redirectTo) {
+      router.push(shopResult.redirectTo);
+      return;
+    }
+
+    applyShopToForm(shopResult.shop);
+  }, [reset, router, shopResult, syncFromShop]);
+
+  useEffect(() => {
+    if (!shopError) {
+      return;
+    }
+
+    console.error("Error loading shop:", shopError);
+    toast.error("Failed to load shop settings.");
+  }, [shopError]);
 
   const handleNameChange = (e) => {
     const name = e.target.value;
@@ -174,21 +201,19 @@ export default function ShopPage() {
     }
   };
 
-  const onSubmit = async (data) => {
-    setIsLoading(true);
-    try {
+  const saveShopMutation = useMutation({
+    mutationFn: async (data) => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        toast.error("You must be logged in");
-        return;
+        throw new Error("You must be logged in");
       }
 
       const ig = normalizeInstagramHandle(data.instagram_handle);
 
       if (shop) {
-        const { error } = await supabase
+        const { data: updatedShop, error } = await supabase
           .from("shops")
           .update({
             name: data.name,
@@ -202,50 +227,77 @@ export default function ShopPage() {
             upi_id: data.upi_id?.trim() || null,
             currency: data.currency || "USD",
           })
-          .eq("id", shop.id);
+          .eq("id", shop.id)
+          .select("*")
+          .single();
 
         if (error) {
-          if (error.code === "23505") {
-            toast.error("This slug is already taken. Please choose another.");
-            return;
-          }
-          toast.error(error.message);
-          return;
+          throw error;
         }
 
-        toast.success("Shop updated successfully!");
-        router.refresh();
+        return {
+          shop: updatedShop,
+          created: false,
+        };
       } else {
-        const { error } = await supabase.from("shops").insert({
-          owner_id: user.id,
-          name: data.name,
-          slug: data.slug,
-          address: data.address || null,
-          phone: data.phone || null,
-          instagram_handle: ig || null,
-          description: data.description || null,
-          theme_color: data.theme_color || "#f97316",
-          layout_mode: data.layout_mode || "grid",
-          upi_id: data.upi_id?.trim() || null,
-          currency: data.currency || "USD",
-        });
+        const { data: createdShop, error } = await supabase
+          .from("shops")
+          .insert({
+            owner_id: user.id,
+            name: data.name,
+            slug: data.slug,
+            address: data.address || null,
+            phone: data.phone || null,
+            instagram_handle: ig || null,
+            description: data.description || null,
+            theme_color: data.theme_color || "#f97316",
+            layout_mode: data.layout_mode || "grid",
+            upi_id: data.upi_id?.trim() || null,
+            currency: data.currency || "USD",
+          })
+          .select("*")
+          .single();
 
         if (error) {
-          if (error.code === "23505") {
-            toast.error("This slug is already taken. Please choose another.");
-            return;
-          }
-          toast.error(error.message);
-          return;
+          throw error;
         }
 
-        toast.success("Shop created successfully!");
-        router.refresh();
-        loadShop();
+        return {
+          shop: createdShop,
+          created: true,
+        };
       }
-    } catch (error) {
-      toast.error("An unexpected error occurred");
+    },
+    onSuccess: ({ shop: nextShop, created }) => {
+      queryClient.setQueryData(shopQueryKey, {
+        shop: nextShop,
+        redirectTo: null,
+        missingShop: false,
+      });
+      applyShopToForm(nextShop);
+      toast.success(
+        created ? "Shop created successfully!" : "Shop updated successfully!",
+      );
+      router.refresh();
+    },
+    onError: (error) => {
+      if (error.code === "23505") {
+        toast.error("This slug is already taken. Please choose another.");
+        return;
+      }
+      if (error.message === "You must be logged in") {
+        toast.error(error.message);
+        return;
+      }
+      toast.error(error.message || "An unexpected error occurred");
       console.error("Error:", error);
+    },
+  });
+
+  const onSubmit = async (data) => {
+    setIsLoading(true);
+    try {
+      await saveShopMutation.mutateAsync(data);
     } finally {
       setIsLoading(false);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   CheckCircle2,
@@ -13,82 +14,61 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
+  BILLING_STATUS_QUERY_KEY,
+  fetchBillingStatus,
+} from "@/lib/billing/billing-status-query";
+import {
   BILLING_PLAN_LIST_PRICE_INR,
   BILLING_PLAN_PRICE_INR,
 } from "@/lib/billing/constants";
 import { startProSubscriptionCheckout } from "@/lib/billing/start-pro-checkout";
-import { createClient } from "@/lib/supabase/client";
+import {
+  fetchOwnedShopForDashboard,
+  makeOwnedShopQueryKey,
+} from "@/lib/shop/dashboard-owned-shop-query";
 
 export default function MenuUploadPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [shop, setShop] = useState(null);
-  const [loadingShop, setLoadingShop] = useState(true);
-  const [hasProAccess, setHasProAccess] = useState(false);
-  const [loadingBilling, setLoadingBilling] = useState(true);
-  const [checkingOut, setCheckingOut] = useState(false);
   const fileInputRef = useRef(null);
-  const supabase = createClient();
-
-  // Load user's shop
-  useEffect(() => {
-    async function loadShop() {
-      try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) {
-          router.push("/login");
-          return;
-        }
-
-        const { data, error } = await supabase
-          .from("shops")
-          .select("id, name")
-          .eq("owner_id", user.id)
-          .single();
-
-        if (error && error.code !== "PGRST116") {
-          console.error("Error loading shop:", error);
-          toast.error("Failed to load shop.");
-          return;
-        }
-
-        if (!data) {
-          toast.error("Please create a shop first");
-          router.push("/dashboard/shop");
-          return;
-        }
-
-        setShop(data);
-      } catch (error) {
-        console.error("Error:", error);
-        toast.error("An error occurred");
-      } finally {
-        setLoadingShop(false);
-      }
-    }
-    loadShop();
-  }, [router, supabase]);
+  const {
+    data: shopResult,
+    isPending: loadingShop,
+    error: shopError,
+  } = useQuery({
+    queryKey: makeOwnedShopQueryKey("id, name"),
+    queryFn: () => fetchOwnedShopForDashboard("id, name"),
+    retry: false,
+  });
+  const shop = shopResult?.shop ?? null;
+  const { data: billingStatus, isPending: loadingBilling } = useQuery({
+    queryKey: BILLING_STATUS_QUERY_KEY,
+    queryFn: fetchBillingStatus,
+  });
+  const hasProAccess = Boolean(billingStatus?.hasAccess);
 
   useEffect(() => {
-    async function loadBilling() {
-      try {
-        const res = await fetch("/api/billing/status", { cache: "no-store" });
-        const data = await res.json();
-        if (res.ok) {
-          setHasProAccess(Boolean(data.hasAccess));
-        }
-      } catch {
-        setHasProAccess(false);
-      } finally {
-        setLoadingBilling(false);
-      }
+    if (!shopResult?.redirectTo) {
+      return;
     }
-    loadBilling();
-  }, []);
+
+    if (shopResult.missingShop) {
+      toast.error("Please create a shop first");
+    }
+
+    router.push(shopResult.redirectTo);
+  }, [router, shopResult?.missingShop, shopResult?.redirectTo]);
+
+  useEffect(() => {
+    if (!shopError) {
+      return;
+    }
+
+    console.error("Error loading shop:", shopError);
+    toast.error("Failed to load shop.");
+  }, [shopError]);
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files?.[0];
@@ -116,19 +96,15 @@ export default function MenuUploadPage() {
     reader.readAsDataURL(selectedFile);
   };
 
-  const handleUpload = async () => {
-    if (!hasProAccess) {
-      toast.error("Pro subscription required to analyze catalogs.");
-      return;
-    }
-    if (!file || !shop) {
-      toast.error("Please select a file and ensure you have a shop");
-      return;
-    }
+  const uploadMutation = useMutation({
+    mutationFn: async () => {
+      if (!hasProAccess) {
+        throw new Error("Pro subscription required to analyze catalogs.");
+      }
+      if (!file || !shop) {
+        throw new Error("Please select a file and ensure you have a shop");
+      }
 
-    setIsUploading(true);
-
-    try {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("shopId", shop.id);
@@ -141,30 +117,33 @@ export default function MenuUploadPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        // Handle quota errors with helpful message
-        if (response.status === 429 || data.error?.includes("quota")) {
-          toast.error(
-            "Google AI API quota exceeded. Please wait a few minutes and try again.",
-            { duration: 8000 },
-          );
-        } else {
-          toast.error(data.error || "Failed to upload catalog");
-        }
-        return;
+        const uploadError = new Error(data.error || "Failed to upload catalog");
+        uploadError.status = response.status;
+        throw uploadError;
       }
 
+      return data;
+    },
+    onSuccess: (data) => {
       toast.success(`Success! ${data.menu.itemsCount} items extracted.`);
       router.push("/dashboard/menu");
       router.refresh();
-    } catch (error) {
+    },
+    onError: (error) => {
       console.error("Upload error:", error);
-      toast.error(
-        error.message || "Failed to upload catalog. Please try again.",
-      );
-    } finally {
-      setIsUploading(false);
-    }
-  };
+      if (
+        error?.status === 429 ||
+        typeof error?.message === "string" && error.message.includes("quota")
+      ) {
+        toast.error(
+          "Google AI API quota exceeded. Please wait a few minutes and try again.",
+          { duration: 8000 },
+        );
+        return;
+      }
+      toast.error(error.message || "Failed to upload catalog. Please try again.");
+    },
+  });
 
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -184,24 +163,33 @@ export default function MenuUploadPage() {
     }
   };
 
-  const handleUpgrade = async () => {
-    setCheckingOut(true);
-    try {
-      await startProSubscriptionCheckout({
+  const checkoutMutation = useMutation({
+    mutationFn: () =>
+      startProSubscriptionCheckout({
         onPaymentSuccess: () => {
           toast.success("Payment authorized. You can upload shortly.");
-          setHasProAccess(true);
+          queryClient.setQueryData(BILLING_STATUS_QUERY_KEY, (current) =>
+            current ? { ...current, hasAccess: true } : current,
+          );
+          router.refresh();
+          window.setTimeout(async () => {
+            try {
+              await queryClient.invalidateQueries({
+                queryKey: BILLING_STATUS_QUERY_KEY,
+              });
+            } catch {
+              // Webhook sync may still be catching up.
+            }
+          }, 2000);
         },
         onPaymentFailure: () => {
           toast.error("Payment could not be completed.");
         },
-      });
-    } catch (error) {
+      }),
+    onError: (error) => {
       toast.error(error.message || "Unable to start checkout");
-    } finally {
-      setCheckingOut(false);
-    }
-  };
+    },
+  });
 
   if (loadingShop || loadingBilling) {
     return (
@@ -245,8 +233,8 @@ export default function MenuUploadPage() {
               </p>
               <Button
                 className="bg-orange-600 hover:bg-orange-700 text-white"
-                onClick={handleUpgrade}
-                isLoading={checkingOut}
+                  onClick={() => checkoutMutation.mutate()}
+                  isLoading={checkoutMutation.isPending}
               >
                 Upgrade to Pro
               </Button>
@@ -358,11 +346,11 @@ export default function MenuUploadPage() {
 
             <div className="flex flex-col gap-3 bg-zinc-50/50 p-4 sm:flex-row sm:items-center sm:justify-end sm:p-6 lg:p-8 dark:bg-zinc-900/50">
               <Button
-                onClick={handleUpload}
-                disabled={!file || isUploading || !hasProAccess}
+                onClick={() => uploadMutation.mutate()}
+                disabled={!file || uploadMutation.isPending || !hasProAccess}
                 className="h-12 w-full touch-manipulation bg-orange-600 px-8 text-base text-white shadow-sm hover:bg-orange-700 sm:w-auto"
               >
-                {isUploading
+                {uploadMutation.isPending
                   ? <>
                       <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Analyzing catalog...

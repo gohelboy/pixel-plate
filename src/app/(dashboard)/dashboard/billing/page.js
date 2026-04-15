@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
   CreditCard,
@@ -9,7 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,63 +19,55 @@ import {
   BILLING_PLAN_LIST_PRICE_INR,
   BILLING_PLAN_PRICE_INR,
 } from "@/lib/billing/constants";
+import {
+  BILLING_STATUS_QUERY_KEY,
+  fetchBillingStatus,
+} from "@/lib/billing/billing-status-query";
 import { PRO_PLAN_FEATURE_LINES } from "@/lib/billing/pro-plan-features";
 import { startProSubscriptionCheckout } from "@/lib/billing/start-pro-checkout";
 import { useConfirm } from "@/hooks/use-confirm";
 
+const FALLBACK_BILLING_STATUS = {
+  status: "inactive",
+  hasAccess: false,
+  planDisplayName: "Free",
+  canCancel: false,
+  cancelAtPeriodEnd: false,
+  currentPeriodEnd: null,
+  isComplimentary: false,
+};
+
 export default function BillingPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { confirm, confirmDialog } = useConfirm();
-  const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState("inactive");
-  const [hasAccess, setHasAccess] = useState(false);
-  const [planDisplayName, setPlanDisplayName] = useState("Free");
-  const [actionLoading, setActionLoading] = useState(false);
-  const [cancelLoading, setCancelLoading] = useState(false);
-  const [canCancel, setCanCancel] = useState(false);
-  const [cancelAtPeriodEnd, setCancelAtPeriodEnd] = useState(false);
-  const [currentPeriodEnd, setCurrentPeriodEnd] = useState(null);
-  const [isComplimentary, setIsComplimentary] = useState(false);
   const [freeCode, setFreeCode] = useState("");
-  const [redeemLoading, setRedeemLoading] = useState(false);
+  const { data, isPending } = useQuery({
+    queryKey: BILLING_STATUS_QUERY_KEY,
+    queryFn: fetchBillingStatus,
+  });
+  const billingStatus = data ?? FALLBACK_BILLING_STATUS;
+  const {
+    status,
+    hasAccess,
+    planDisplayName,
+    canCancel,
+    cancelAtPeriodEnd,
+    currentPeriodEnd,
+    isComplimentary,
+  } = billingStatus;
 
-  async function refreshStatus() {
-    const res = await fetch("/api/billing/status", { cache: "no-store" });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Failed to load billing");
-    setStatus(data.status);
-    setHasAccess(Boolean(data.hasAccess));
-    setPlanDisplayName(data.planDisplayName ?? "Free");
-    setCanCancel(Boolean(data.canCancel));
-    setCancelAtPeriodEnd(Boolean(data.cancelAtPeriodEnd));
-    setCurrentPeriodEnd(data.currentPeriodEnd ?? null);
-    setIsComplimentary(Boolean(data.isComplimentary));
-  }
-
-  useEffect(() => {
-    async function loadStatus() {
-      try {
-        await refreshStatus();
-      } catch {
-        setStatus("inactive");
-        setHasAccess(false);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadStatus();
-  }, []);
-
-  async function startSubscription() {
-    setActionLoading(true);
-    try {
-      await startProSubscriptionCheckout({
+  const startSubscriptionMutation = useMutation({
+    mutationFn: () =>
+      startProSubscriptionCheckout({
         onPaymentSuccess: () => {
           toast.success("Payment authorized. Updating your plan…");
           router.refresh();
           window.setTimeout(async () => {
             try {
-              await refreshStatus();
+              await queryClient.invalidateQueries({
+                queryKey: BILLING_STATUS_QUERY_KEY,
+              });
             } catch {
               /* webhook may still be syncing */
             }
@@ -83,13 +76,58 @@ export default function BillingPage() {
         onPaymentFailure: () => {
           toast.error("Payment could not be completed. Try again.");
         },
-      });
-    } catch (error) {
+      }),
+    onError: (error) => {
       toast.error(error.message || "Unable to start subscription");
-    } finally {
-      setActionLoading(false);
-    }
-  }
+    },
+  });
+
+  const cancelSubscriptionMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/billing/cancel-subscription", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cancelAtCycleEnd: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Could not cancel subscription");
+      }
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Subscription cancelled — no further charges.");
+      router.refresh();
+      await queryClient.invalidateQueries({ queryKey: BILLING_STATUS_QUERY_KEY });
+    },
+    onError: (error) => {
+      toast.error(error.message || "Could not cancel subscription");
+    },
+  });
+
+  const redeemFreeCodeMutation = useMutation({
+    mutationFn: async (code) => {
+      const res = await fetch("/api/billing/redeem-free-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to redeem code");
+      }
+      return data;
+    },
+    onSuccess: async () => {
+      toast.success("Free Pro access activated.");
+      setFreeCode("");
+      router.refresh();
+      await queryClient.invalidateQueries({ queryKey: BILLING_STATUS_QUERY_KEY });
+    },
+    onError: (error) => {
+      toast.error(error.message || "Failed to redeem code");
+    },
+  });
 
   async function cancelSubscription() {
     const endLabel = currentPeriodEnd
@@ -106,25 +144,7 @@ export default function BillingPage() {
     });
     if (!ok) return;
 
-    setCancelLoading(true);
-    try {
-      const res = await fetch("/api/billing/cancel-subscription", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cancelAtCycleEnd: true }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Could not cancel subscription");
-      }
-      toast.success("Subscription cancelled — no further charges.");
-      router.refresh();
-      await refreshStatus();
-    } catch (error) {
-      toast.error(error.message || "Could not cancel subscription");
-    } finally {
-      setCancelLoading(false);
-    }
+    await cancelSubscriptionMutation.mutateAsync();
   }
 
   async function redeemFreeCode() {
@@ -134,28 +154,10 @@ export default function BillingPage() {
       return;
     }
 
-    setRedeemLoading(true);
-    try {
-      const res = await fetch("/api/billing/redeem-free-code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to redeem code");
-
-      toast.success("Free Pro access activated.");
-      setFreeCode("");
-      router.refresh();
-      await refreshStatus();
-    } catch (error) {
-      toast.error(error.message || "Failed to redeem code");
-    } finally {
-      setRedeemLoading(false);
-    }
+    await redeemFreeCodeMutation.mutateAsync(code);
   }
 
-  if (loading) {
+  if (isPending) {
     return (
       <>
         {confirmDialog}
@@ -311,11 +313,11 @@ export default function BillingPage() {
                       variant="outline"
                       size="lg"
                       className="h-11 w-full touch-manipulation border-red-200/90 text-red-700 hover:bg-red-50 dark:border-red-900/50 dark:text-red-300 dark:hover:bg-red-950/40"
-                      isLoading={cancelLoading}
-                      disabled={cancelLoading}
+                      isLoading={cancelSubscriptionMutation.isPending}
+                      disabled={cancelSubscriptionMutation.isPending}
                       onClick={cancelSubscription}
                     >
-                      {!cancelLoading && (
+                      {!cancelSubscriptionMutation.isPending && (
                         <XCircle className="mr-2 h-4 w-4" aria-hidden />
                       )}
                       Cancel renewal
@@ -325,8 +327,8 @@ export default function BillingPage() {
                   <Button
                     size="lg"
                     className="h-11 w-full touch-manipulation bg-orange-600 text-white shadow-md hover:bg-orange-700"
-                    isLoading={actionLoading}
-                    onClick={startSubscription}
+                    isLoading={startSubscriptionMutation.isPending}
+                    onClick={() => startSubscriptionMutation.mutate()}
                   >
                     Upgrade to Pro
                   </Button>
@@ -370,8 +372,8 @@ export default function BillingPage() {
                   type="button"
                   size="lg"
                   onClick={redeemFreeCode}
-                  isLoading={redeemLoading}
-                  disabled={redeemLoading}
+                  isLoading={redeemFreeCodeMutation.isPending}
+                  disabled={redeemFreeCodeMutation.isPending}
                   className="h-11 shrink-0 rounded-xl bg-orange-600 px-6 font-semibold text-white shadow-md hover:bg-orange-700 sm:w-auto"
                 >
                   Redeem
