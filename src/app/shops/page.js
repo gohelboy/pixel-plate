@@ -13,13 +13,17 @@ export default function ShopsPage() {
   const { user, isLoading: authLoading } = useLandingAuth();
   const { filteredShops, loading, searchQuery, setSearchQuery } =
     useShopsListing();
+  const pageAccentColor = filteredShops[0]?.theme_color || "#f97316";
 
   if (loading) {
     return <ShopsLoadingView />;
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] selection:bg-orange-500/20">
+    <div
+      className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] selection:bg-[color-mix(in_srgb,var(--shop-accent)_20%,transparent)]"
+      style={{ "--shop-accent": pageAccentColor }}
+    >
       <ShopsPageBackground />
       <ShopsNav user={user} isLoading={authLoading} />
       <ShopsHero

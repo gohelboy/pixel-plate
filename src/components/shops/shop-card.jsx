@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 export function ShopCard({ shop, index }) {
   const [ref, isVisible] = useIntersectionObserver();
   const router = useRouter();
+  const accentColor = shop.theme_color || "#f97316";
 
   const openShop = () => router.push(`/menu/${shop.slug}`);
 
@@ -26,7 +27,8 @@ export function ShopCard({ shop, index }) {
         role="button"
         tabIndex={0}
         aria-label={`Open ${shop.name} public catalog`}
-        className="group overflow-hidden bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm p-0 border border-orange-100 dark:border-white/10 hover:border-orange-300 dark:hover:border-orange-500/50 hover:shadow-xl transition-all duration-300 cursor-pointer h-full flex flex-col transform hover:-translate-y-1"
+        className="group overflow-hidden bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm p-0 border border-[color-mix(in_srgb,var(--shop-card-accent)_18%,white)] dark:border-white/10 hover:border-[color-mix(in_srgb,var(--shop-card-accent)_34%,white)] dark:hover:border-[color-mix(in_srgb,var(--shop-card-accent)_45%,#27272a)] hover:shadow-xl transition-all duration-300 cursor-pointer h-full flex flex-col transform hover:-translate-y-1"
+        style={{ "--shop-card-accent": accentColor }}
         onClick={openShop}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -36,7 +38,13 @@ export function ShopCard({ shop, index }) {
         }}
       >
         {/* Image Section - Modern Hero Image Style */}
-        <div className="relative w-full h-48 sm:h-56 overflow-hidden bg-linear-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30">
+        <div
+          className="relative w-full h-48 sm:h-56 overflow-hidden"
+          style={{
+            background:
+              "linear-gradient(to bottom right, color-mix(in srgb, var(--shop-card-accent) 12%, white), color-mix(in srgb, var(--shop-card-accent) 22%, white))",
+          }}
+        >
           {shop.banner_url ? (
             <>
               <Image
@@ -62,14 +70,23 @@ export function ShopCard({ shop, index }) {
             </div>
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <Store className="h-20 w-20 text-orange-400 dark:text-orange-500" />
+              <Store
+                className="h-20 w-20"
+                style={{ color: "var(--shop-card-accent)" }}
+              />
             </div>
           )}
 
           {/* Logo Badge - Floating on Image */}
           {shop.image_url && shop.banner_url && (
             <div className="absolute bottom-4 left-4">
-              <div className="relative rounded-full overflow-hidden border-[3px] border-white dark:border-zinc-900 shadow-xl w-16 h-16 sm:w-20 sm:h-20 ring-2 ring-orange-200/50 dark:ring-orange-900/50">
+              <div
+                className="relative rounded-full overflow-hidden border-[3px] border-white dark:border-zinc-900 shadow-xl w-16 h-16 sm:w-20 sm:h-20 ring-2"
+                style={{
+                  "--tw-ring-color":
+                    "color-mix(in srgb, var(--shop-card-accent) 28%, transparent)",
+                }}
+              >
                 <Image
                   src={shop.image_url}
                   alt={shop.name}
@@ -83,9 +100,18 @@ export function ShopCard({ shop, index }) {
 
           {/* Items Count Badge */}
           {shop.items_count > 0 && (
-            <div className="absolute top-3 right-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg border border-orange-200/50 dark:border-orange-900/50">
+            <div
+              className="absolute top-3 right-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg border"
+              style={{
+                borderColor:
+                  "color-mix(in srgb, var(--shop-card-accent) 24%, white)",
+              }}
+            >
               <div className="flex items-center gap-1.5">
-                <ClipboardList className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500" />
+                <ClipboardList
+                  className="h-3.5 w-3.5"
+                  style={{ color: "var(--shop-card-accent)" }}
+                />
                 <span className="text-xs font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
                   {shop.items_count}
                 </span>
@@ -97,7 +123,7 @@ export function ShopCard({ shop, index }) {
         {/* Content Section - Clean & Spacious */}
         <div className="p-5 sm:p-6 flex-1 flex flex-col">
           {/* Shop Name - Prominent */}
-          <h3 className="text-xl sm:text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-2 group-hover:text-orange-600 dark:group-hover:text-orange-500 transition-colors line-clamp-1">
+          <h3 className="text-xl sm:text-2xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-2 group-hover:text-(--shop-card-accent) transition-colors line-clamp-1">
             {shop.name}
           </h3>
 
@@ -116,18 +142,38 @@ export function ShopCard({ shop, index }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open address in Maps"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50 hover:bg-orange-100/80 dark:hover:bg-orange-950/50 hover:border-orange-300 dark:hover:border-orange-800/60 transition-colors max-w-[min(100%,14rem)]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors max-w-[min(100%,14rem)]"
+                style={{
+                  backgroundColor:
+                    "color-mix(in srgb, var(--shop-card-accent) 8%, white)",
+                  borderColor:
+                    "color-mix(in srgb, var(--shop-card-accent) 20%, white)",
+                }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <MapPin className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
+                <MapPin
+                  className="h-3.5 w-3.5 shrink-0"
+                  style={{ color: "var(--shop-card-accent)" }}
+                />
                 <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate">
                   {shop.address}
                 </span>
               </a>
             )}
             {shop.phone && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50">
-                <Phone className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
+              <div
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border"
+                style={{
+                  backgroundColor:
+                    "color-mix(in srgb, var(--shop-card-accent) 8%, white)",
+                  borderColor:
+                    "color-mix(in srgb, var(--shop-card-accent) 20%, white)",
+                }}
+              >
+                <Phone
+                  className="h-3.5 w-3.5 shrink-0"
+                  style={{ color: "var(--shop-card-accent)" }}
+                />
                 <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4]">
                   {shop.phone}
                 </span>
@@ -139,10 +185,19 @@ export function ShopCard({ shop, index }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open Instagram profile"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-orange-50 dark:bg-orange-950/30 rounded-full border border-orange-200/50 dark:border-orange-900/50 hover:bg-orange-100/80 dark:hover:bg-orange-950/50 transition-colors max-w-[min(100%,12rem)]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors max-w-[min(100%,12rem)]"
+                style={{
+                  backgroundColor:
+                    "color-mix(in srgb, var(--shop-card-accent) 8%, white)",
+                  borderColor:
+                    "color-mix(in srgb, var(--shop-card-accent) 20%, white)",
+                }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <Instagram className="h-3.5 w-3.5 text-orange-600 dark:text-orange-500 shrink-0" />
+                <Instagram
+                  className="h-3.5 w-3.5 shrink-0"
+                  style={{ color: "var(--shop-card-accent)" }}
+                />
                 <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate">
                   @{shop.instagram_handle}
                 </span>
