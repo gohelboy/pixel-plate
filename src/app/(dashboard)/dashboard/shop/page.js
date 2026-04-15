@@ -29,6 +29,7 @@ import {
   fetchOwnedShopForDashboard,
   makeOwnedShopQueryKey,
 } from "@/lib/shop/dashboard-owned-shop-query";
+import { SHOP_CATEGORIES } from "@/lib/shop/categories";
 import { shopFormSchema } from "@/lib/shop/schema";
 import { generateSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/client";
@@ -49,6 +50,7 @@ import {
   Phone,
   QrCode,
   Store,
+  Tag,
   Upload,
   X,
 } from "lucide-react";
@@ -92,7 +94,9 @@ export default function ShopPage() {
       phone: "",
       instagram_handle: "",
       description: "",
+      category: "other",
       theme_color: "#f97316",
+      theme_name: "classic",
       layout_mode: "grid",
       upi_id: "",
       currency: "INR",
@@ -137,7 +141,9 @@ export default function ShopPage() {
         phone: "",
         instagram_handle: "",
         description: "",
+        category: "other",
         theme_color: "#f97316",
+        theme_name: "classic",
         layout_mode: "grid",
         upi_id: "",
         currency: "INR",
@@ -154,7 +160,9 @@ export default function ShopPage() {
       phone: shopData.phone || "",
       instagram_handle: shopData.instagram_handle || "",
       description: shopData.description || "",
+      category: shopData.category || "other",
       theme_color: shopData.theme_color || "#f97316",
+      theme_name: shopData.theme_name || "classic",
       layout_mode: shopData.layout_mode || "grid",
       upi_id: shopData.upi_id || "",
       currency: shopData.currency || "USD",
@@ -222,7 +230,9 @@ export default function ShopPage() {
             phone: data.phone || null,
             instagram_handle: ig || null,
             description: data.description || null,
+            category: data.category || "other",
             theme_color: data.theme_color || "#f97316",
+            theme_name: data.theme_name || "classic",
             layout_mode: data.layout_mode || "grid",
             upi_id: data.upi_id?.trim() || null,
             currency: data.currency || "USD",
@@ -250,7 +260,9 @@ export default function ShopPage() {
             phone: data.phone || null,
             instagram_handle: ig || null,
             description: data.description || null,
+            category: data.category || "other",
             theme_color: data.theme_color || "#f97316",
+            theme_name: data.theme_name || "classic",
             layout_mode: data.layout_mode || "grid",
             upi_id: data.upi_id?.trim() || null,
             currency: data.currency || "USD",
@@ -659,6 +671,47 @@ export default function ShopPage() {
                     </FormItem>
                   )}
                 />
+
+                {/* Category */}
+                <FormField
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                        <Tag className="h-3.5 w-3.5 text-orange-500" />
+                        Business Category
+                      </FormLabel>
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        {SHOP_CATEGORIES.map((cat) => {
+                          const active = field.value === cat.value;
+                          const Icon = cat.icon;
+                          return (
+                            <button
+                              key={cat.value}
+                              type="button"
+                              onClick={() => field.onChange(cat.value)}
+                              className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl border-2 transition-all text-center ${
+                                active
+                                  ? "border-orange-500 bg-orange-50 dark:bg-orange-950/30 scale-[1.02]"
+                                  : "border-zinc-200 dark:border-zinc-700 hover:border-orange-300 dark:hover:border-orange-700 bg-white dark:bg-zinc-800/50"
+                              }`}
+                            >
+                              <Icon
+                                className="h-5 w-5"
+                                style={{ color: active ? "#f97316" : cat.color }}
+                              />
+                              <span className={`text-[11px] font-semibold leading-tight ${active ? "text-orange-600 dark:text-orange-400" : "text-[#2C2C2C] dark:text-[#FAF8F3]"}`}>
+                                {cat.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
             </SectionCard>
 
@@ -906,6 +959,121 @@ export default function ShopPage() {
                               Or type a hex value
                             </p>
                           </div>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+
+                {/* Theme Template */}
+                <FormField
+                  control={form.control}
+                  name="theme_name"
+                  render={({ field }) => {
+                    const accentHex = form.watch("theme_color") || "#f97316";
+                    const THEMES = [
+                      { value: "classic",  label: "Classic",  desc: "Warm editorial",    font: "System Sans", bg: "#FAF8F3", card: "#FFFFFF", border: "#EAE6DD", text: "#1A1A1A", muted: "#9B9B9B", priceBg: "#FFFFFF", priceText: accentHex, radius: "6px" },
+                      { value: "minimal",  label: "Minimal",  desc: "Swiss content-first", font: "Helvetica", bg: "#FFFFFF", card: "#FFFFFF", border: "#E5E5E5", text: "#0A0A0A", muted: "#A3A3A3", priceBg: "#0A0A0A", priceText: "#FFFFFF", radius: "1px" },
+                      { value: "midnight", label: "Midnight", desc: "Deep space glow",   font: "Monospace", bg: "#09090F", card: "#16161D", border: "#1E1E2E", text: "#E8E8F0", muted: "#555570", priceBg: "rgba(0,0,0,0.7)", priceText: "#FFFFFF", radius: "5px" },
+                      { value: "cafe",     label: "Cafe",     desc: "Espresso warmth",   font: "Georgia Serif", bg: "#F3EAE0", card: "#FFFBF5", border: "#DDD0BE", text: "#2E1E10", muted: "#A09080", priceBg: "#2E1E10", priceText: "#FFFBF5", radius: "4px" },
+                      { value: "neon",     label: "Neon",     desc: "Electric nightlife", font: "System Sans", bg: "#050505", card: "#0D0D0D", border: accentHex, text: "#F5F5F5", muted: "#555555", priceBg: accentHex, priceText: "#FFFFFF", radius: "6px", glow: true },
+                      { value: "candy",    label: "Candy",    desc: "Pastel dreamscape",  font: "Rounded", bg: "#FFF5F8", card: "#FFFFFF", border: "#FADCE6", text: "#3D1233", muted: "#C09AB0", priceBg: "#FFFFFF", priceText: accentHex, radius: "8px" },
+                      { value: "ocean",    label: "Ocean",    desc: "Coastal breeze",    font: "Avenir", bg: "#EFF6FA", card: "#FFFFFF", border: "#C5DCE8", text: "#0B2A40", muted: "#7DA0B5", priceBg: "#0B2A40", priceText: "#FFFFFF", radius: "6px" },
+                      { value: "luxury",   label: "Luxury",   desc: "Black & gold",     font: "Didot Serif", bg: "#080808", card: "#111111", border: "#2A2520", text: "#F0EBE0", muted: "#605840", priceBg: "#C9A84C", priceText: "#080808", radius: "2px", goldAccent: true },
+                    ];
+                    return (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium flex items-center gap-1.5">
+                          <Palette className="h-3.5 w-3.5 text-orange-500" />
+                          Theme Template
+                        </FormLabel>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                          {THEMES.map((t) => {
+                            const active = field.value === t.value;
+                            const glowShadow = t.glow ? `0 0 12px ${accentHex}30` : undefined;
+                            return (
+                              <button
+                                key={t.value}
+                                type="button"
+                                onClick={() => field.onChange(t.value)}
+                                className={`relative flex flex-col rounded-xl border-2 transition-all overflow-hidden ${
+                                  active
+                                    ? "border-orange-500 ring-2 ring-orange-500/20 scale-[1.02]"
+                                    : "border-zinc-200 dark:border-zinc-700 hover:border-orange-300 dark:hover:border-orange-700 hover:scale-[1.01]"
+                                }`}
+                              >
+                                {/* Mini app preview */}
+                                <div
+                                  className="w-full px-2.5 pt-2.5 pb-2"
+                                  style={{ backgroundColor: t.bg }}
+                                >
+                                  {/* Mini header bar */}
+                                  <div className="flex items-center gap-1.5 mb-2">
+                                    <div className="w-4 h-4 rounded-full" style={{ backgroundColor: t.border, border: `1px solid ${t.border}` }} />
+                                    <div className="flex-1 space-y-0.5">
+                                      <div className="h-[3px] rounded-full w-3/4" style={{ backgroundColor: t.text, opacity: 0.8 }} />
+                                      <div className="h-[2px] rounded-full w-1/2" style={{ backgroundColor: t.muted, opacity: 0.6 }} />
+                                    </div>
+                                  </div>
+
+                                  {/* Mini cards row */}
+                                  <div className="flex gap-1.5">
+                                    {[1, 2].map((i) => (
+                                      <div
+                                        key={i}
+                                        className="flex-1 overflow-hidden"
+                                        style={{
+                                          backgroundColor: t.card,
+                                          border: `1px solid ${t.border}`,
+                                          borderRadius: t.radius,
+                                          boxShadow: glowShadow,
+                                        }}
+                                      >
+                                        <div
+                                          className="w-full h-5"
+                                          style={{
+                                            background: `linear-gradient(135deg, ${t.border}, ${t.bg === t.card ? t.border : t.card})`,
+                                          }}
+                                        />
+                                        <div className="px-1 py-1 space-y-0.5">
+                                          <div className="flex items-center justify-between">
+                                            <div className="h-[2px] rounded-full w-3/5" style={{ backgroundColor: t.text, opacity: 0.7 }} />
+                                            <div
+                                              className="h-2 w-3 shrink-0"
+                                              style={{
+                                                backgroundColor: t.priceBg,
+                                                borderRadius: t.radius,
+                                              }}
+                                            />
+                                          </div>
+                                          <div className="h-[2px] rounded-full w-4/5" style={{ backgroundColor: t.muted, opacity: 0.4 }} />
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                {/* Label area */}
+                                <div className="px-2.5 py-2 text-center bg-white dark:bg-zinc-900">
+                                  <span className={`text-[11px] font-semibold leading-none ${active ? "text-orange-600 dark:text-orange-400" : "text-[#2C2C2C] dark:text-[#FAF8F3]"}`}>
+                                    {t.label}
+                                  </span>
+                                  <span className="block text-[9px] text-[#9B9B9B] mt-0.5 leading-none">
+                                    {t.desc} · {t.font}
+                                  </span>
+                                </div>
+
+                                {active && (
+                                  <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-orange-500 flex items-center justify-center">
+                                    <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                  </div>
+                                )}
+                              </button>
+                            );
+                          })}
                         </div>
                         <FormMessage />
                       </FormItem>

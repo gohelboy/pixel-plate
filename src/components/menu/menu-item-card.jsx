@@ -1,17 +1,11 @@
 "use client";
 
 import { buildUpiPayUrl } from "@/lib/upi";
-import { Card } from "@/components/ui/card";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { formatPrice } from "@/lib/currency";
 import { Loader2, ClipboardList, Heart } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-
-const itemPayButtonClass =
-  "mt-4 inline-flex w-full items-center justify-center rounded-full border px-3 py-2 text-sm font-semibold transition-colors hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-950 bg-[color-mix(in_srgb,var(--shop-accent)_10%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border-[color-mix(in_srgb,var(--shop-accent)_30%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_30%,#27272a)]";
-const wishlistButtonClass =
-  "absolute top-3 right-3 z-10 inline-flex size-10 items-center justify-center rounded-full border bg-white/95 text-zinc-500 shadow-lg backdrop-blur-sm transition-colors hover:text-[var(--shop-accent)] outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-white/10 dark:bg-zinc-900/95 dark:text-zinc-300 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-950";
 
 export function MenuItemCard({
   item,
@@ -60,16 +54,32 @@ export function MenuItemCard({
       }`}
       style={{ transitionDelay: `${index * 50}ms` }}
     >
-      <Card
-        className="group overflow-hidden bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm border border-orange-100 dark:border-white/10 hover:border-orange-300 dark:hover:border-orange-500/50 hover:shadow-xl transition-transform duration-300 h-full flex flex-col transform hover:-translate-y-1"
+      <div
+        className="group overflow-hidden backdrop-blur-sm border transition-all duration-300 h-full flex flex-col transform hover:-translate-y-1 cursor-pointer"
+        style={{
+          backgroundColor: "var(--card-bg)",
+          borderColor: "var(--card-border)",
+          borderRadius: "var(--radius-card)",
+          boxShadow: "var(--shadow-card)",
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = "var(--card-bg-hover)";
+          e.currentTarget.style.borderColor = "var(--card-border-hover)";
+          e.currentTarget.style.boxShadow = "var(--shadow-card-hover)";
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = "var(--card-bg)";
+          e.currentTarget.style.borderColor = "var(--card-border)";
+          e.currentTarget.style.boxShadow = "var(--shadow-card)";
+        }}
         onClick={() => onItemClick?.(item, index)}
       >
-        <div className="relative w-full h-48 sm:h-72 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+        <div className="relative w-full h-48 sm:h-72 overflow-hidden" style={{ backgroundColor: "var(--card-border)" }}>
           {item.image_url && !imageError ? (
             <>
               {!imageLoaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-zinc-100 dark:bg-zinc-800">
-                  <Loader2 className="h-8 w-8 animate-spin text-orange-400" />
+                <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: "var(--card-border)" }}>
+                  <Loader2 className="h-8 w-8 animate-spin" style={{ color: "var(--text-muted)" }} />
                 </div>
               )}
               <Image
@@ -77,7 +87,7 @@ export function MenuItemCard({
                 alt={item.name}
                 fill
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                className={`object-contain transition-transform duration-500 group-hover:scale-110 ${
+                className={`object-contain transition-transform duration-500 group-hover:scale-105 ${
                   imageLoaded ? "opacity-100" : "opacity-0"
                 }`}
                 onLoad={() => setImageLoaded(true)}
@@ -85,29 +95,36 @@ export function MenuItemCard({
               />
             </>
           ) : (
-            <div className="w-full h-full bg-linear-to-br from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30 flex items-center justify-center">
+            <div
+              className="w-full h-full flex items-center justify-center"
+              style={{ background: `linear-gradient(135deg, var(--card-bg), var(--card-border))` }}
+            >
               <ClipboardList
-                className="h-16 w-16 text-orange-400 dark:text-orange-500"
+                className="h-14 w-14"
+                style={{ color: "var(--text-muted)" }}
                 aria-hidden="true"
               />
             </div>
           )}
+
+          <div
+            className="absolute inset-x-0 bottom-0 h-16 pointer-events-none"
+            style={{ background: "var(--image-overlay)" }}
+          />
+
           <button
             type="button"
             aria-label={isWishlisted ? `Remove ${item.name} from saved items` : `Save ${item.name}`}
             aria-pressed={isWishlisted}
             title={isWishlisted ? "Remove from saved items" : "Save item"}
             onClick={handleWishlistClick}
-            className={wishlistButtonClass}
-            style={
-              isWishlisted
-                ? {
-                    color: "var(--shop-accent)",
-                    borderColor:
-                      "color-mix(in srgb, var(--shop-accent) 30%, white)",
-                  }
-                : undefined
-            }
+            className="absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center border backdrop-blur-md transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+            style={{
+              borderRadius: "var(--radius-badge)",
+              backgroundColor: "var(--surface-glass)",
+              borderColor: "var(--surface-glass-border)",
+              color: isWishlisted ? "var(--shop-accent)" : "var(--text-secondary)",
+            }}
           >
             <Heart
               className="size-4"
@@ -115,20 +132,34 @@ export function MenuItemCard({
               aria-hidden="true"
             />
           </button>
+
           {item.price && (
-            <div className="absolute top-3 left-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg">
-              <span className="text-lg font-bold text-orange-600 dark:text-orange-500">
+            <div
+              className="absolute top-3 left-3 backdrop-blur-md px-3 py-1.5 shadow-lg"
+              style={{
+                borderRadius: "var(--radius-badge)",
+                backgroundColor: "var(--price-bg)",
+              }}
+            >
+              <span className="text-base font-bold" style={{ color: "var(--price-text)" }}>
                 {formatPrice(item.price, currency)}
               </span>
             </div>
           )}
         </div>
-        <div className="p-4 pt-0! sm:p-6 flex-1 flex flex-col">
-          <h3 className="text-lg sm:text-xl font-bold text-[#2C2C2C] dark:text-[#FAF8F3] mb-2 group-hover:text-orange-600 dark:group-hover:text-orange-500 transition-colors">
+
+        <div className="p-4 sm:p-5 flex-1 flex flex-col">
+          <h3
+            className="text-base sm:text-lg font-semibold mb-1.5 transition-colors duration-200 line-clamp-2"
+            style={{ color: "var(--text-primary)" }}
+          >
             {item.name}
           </h3>
           {item.description && (
-            <p className="text-sm sm:text-base text-[#4A4A4A] dark:text-[#D4D4D4] line-clamp-3 flex-1">
+            <p
+              className="text-sm leading-relaxed line-clamp-2 flex-1"
+              style={{ color: "var(--text-secondary)" }}
+            >
               {item.description}
             </p>
           )}
@@ -136,14 +167,19 @@ export function MenuItemCard({
             <a
               href={itemUpiPayLink}
               onClick={handleItemPayClick}
-              className={itemPayButtonClass}
-              style={{ color: "var(--shop-accent)" }}
+              className="mt-3 inline-flex w-full items-center justify-center border px-3 py-2 text-sm font-semibold transition-all duration-200 hover:opacity-90 outline-none focus-visible:ring-2"
+              style={{
+                borderRadius: "var(--radius-badge)",
+                backgroundColor: "color-mix(in srgb, var(--shop-accent) 10%, var(--card-bg))",
+                borderColor: "color-mix(in srgb, var(--shop-accent) 25%, var(--card-border))",
+                color: "var(--shop-accent)",
+              }}
             >
               Pay via UPI
             </a>
           ) : null}
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

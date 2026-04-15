@@ -47,7 +47,7 @@ export function HomeFeatures() {
                   from names and descriptions.
                 </p>
               </div>
-              <div className="absolute right-0 bottom-0 w-2/3 h-2/3 bg-gradient-to-tl from-orange-100/50 to-transparent dark:from-orange-900/20 rounded-tl-[100px] translate-x-1/3 translate-y-1/3 group-hover:translate-x-1/4 group-hover:translate-y-1/4 transition-transform duration-500" />
+              <div className="absolute right-0 bottom-0 w-2/3 h-2/3 bg-linear-to-tl from-orange-100/50 to-transparent dark:from-orange-900/20 rounded-tl-[100px] translate-x-1/3 translate-y-1/3 group-hover:translate-x-1/4 group-hover:translate-y-1/4 transition-transform duration-500" />
               <ImageIcon className="absolute right-8 bottom-8 w-32 h-32 text-orange-200 dark:text-orange-900/30 opacity-50 group-hover:scale-110 transition-transform duration-500" />
             </div>
           </AnimatedSection>
@@ -70,25 +70,26 @@ export function HomeFeatures() {
             </AnimatedSection>
           ))}
 
-          <AnimatedSection className="md:col-span-2 lg:col-span-4" delay={500}>
+          <AnimatedSection className="md:col-span-2 lg:col-span-4" delay={900}>
             <div className="h-full bg-zinc-900 dark:bg-zinc-800 rounded-3xl p-8 relative overflow-hidden group text-white">
               <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-6">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-4 text-orange-400 font-medium">
                     <Store className="w-5 h-5" />
-                    <span>Shop Branding</span>
+                    <span>Built for Every Business</span>
                   </div>
-                  <h3 className="text-2xl font-bold mb-2">Your Brand, Your Way</h3>
+                  <h3 className="text-2xl font-bold mb-2">Not Just Food — List Anything</h3>
                   <p className="text-zinc-400">
-                    Customize colors, banners, and layouts to match your
-                    brand&apos;s unique identity.
+                    Restaurants, clinics, salons, retail stores, freelancers —
+                    any business can create a stunning digital catalog with
+                    branded themes, UPI payments & analytics.
                   </p>
                 </div>
                 <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center shrink-0 group-hover:bg-white/20 transition-colors">
                   <Palette className="w-8 h-8 text-white" />
                 </div>
               </div>
-              <div className="absolute inset-0 bg-gradient-to-r from-zinc-900 to-transparent z-0" />
+              <div className="absolute inset-0 bg-linear-to-r from-zinc-900 to-transparent z-0" />
             </div>
           </AnimatedSection>
         </div>

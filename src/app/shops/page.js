@@ -11,8 +11,15 @@ import { useShopsListing } from "@/hooks/use-shops-listing";
 
 export default function ShopsPage() {
   const { user, isLoading: authLoading } = useLandingAuth();
-  const { filteredShops, loading, searchQuery, setSearchQuery } =
-    useShopsListing();
+  const {
+    filteredShops,
+    loading,
+    searchQuery,
+    setSearchQuery,
+    selectedCategory,
+    setSelectedCategory,
+    activeCategories,
+  } = useShopsListing();
   const pageAccentColor = filteredShops[0]?.theme_color || "#f97316";
 
   if (loading) {
@@ -31,10 +38,14 @@ export default function ShopsPage() {
         onSearchChange={setSearchQuery}
         onClearSearch={() => setSearchQuery("")}
         resultCount={filteredShops.length}
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
+        activeCategories={activeCategories}
       />
       <ShopsGridSection
         filteredShops={filteredShops}
         searchQuery={searchQuery}
+        selectedCategory={selectedCategory}
       />
       <ShopsFooter />
     </div>

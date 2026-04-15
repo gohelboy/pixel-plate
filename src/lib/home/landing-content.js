@@ -1,8 +1,13 @@
 import {
+  BarChart3,
   DollarSign,
   FileText,
+  LayoutGrid,
+  Palette,
   QrCode,
+  Search,
   Smartphone,
+  Tag,
   Upload,
   Wand2,
 } from "lucide-react";
@@ -34,26 +39,50 @@ export const HOW_IT_WORKS_STEPS = [
 export const FEATURE_GRID_ITEMS = [
   {
     title: "Instant QR Codes",
-    desc: "Generate branded QR codes instantly.",
+    desc: "Generate branded QR codes for tables, counters & print materials.",
     icon: QrCode,
     className: "",
   },
   {
-    title: "Mobile Optimized",
-    desc: "Looks perfect on every phone.",
-    icon: Smartphone,
+    title: "8 Theme Presets",
+    desc: "Professional themes with curated fonts — Cafe, Neon, Luxury & more.",
+    icon: Palette,
+    className: "",
+  },
+  {
+    title: "Business Categories",
+    desc: "Tag your shop type — restaurants, clinics, salons, retail & more.",
+    icon: Tag,
+    className: "",
+  },
+  {
+    title: "Analytics Dashboard",
+    desc: "Track views, taps, searches & traffic sources in real time.",
+    icon: BarChart3,
+    className: "",
+  },
+  {
+    title: "3 Layout Modes",
+    desc: "Grid, List or Showcase — pick the perfect display for your catalog.",
+    icon: LayoutGrid,
+    className: "",
+  },
+  {
+    title: "Smart Search",
+    desc: "Customers find items instantly with built-in search & wishlists.",
+    icon: Search,
     className: "",
   },
   {
     title: "Multi-Currency",
-    desc: "Support for 20+ global currencies.",
+    desc: "Support for 20+ global currencies including INR, USD & EUR.",
     icon: DollarSign,
     className: "",
   },
   {
-    title: "Catalog management",
-    desc: "Edit items and prices in real time.",
-    icon: FileText,
+    title: "Mobile Optimized",
+    desc: "Lightning-fast pages that look perfect on every device.",
+    icon: Smartphone,
     className: "",
   },
 ];

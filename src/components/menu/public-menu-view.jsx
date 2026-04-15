@@ -164,8 +164,9 @@ export function PublicMenuView({ slug }) {
 
   return (
     <div
-      className="min-h-screen bg-[#FAF8F3] dark:bg-[#0A0A0A] selection:bg-[color-mix(in_srgb,var(--shop-accent)_20%,transparent)] pb-20"
-      style={{ "--shop-accent": accentColor }}
+      className="min-h-screen bg-(--bg-color) selection:bg-[color-mix(in_srgb,var(--shop-accent)_20%,transparent)] pb-20"
+      style={{ "--shop-accent": accentColor, fontFamily: "var(--font-stack)" }}
+      data-theme={shop.theme_name || "classic"}
     >
       <PageBackgroundPattern />
 

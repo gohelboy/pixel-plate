@@ -2,9 +2,8 @@
 
 import { Card } from "@/components/ui/card";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
-import { instagramProfileUrl } from "@/lib/instagram";
-import { mapsSearchUrl } from "@/lib/maps-links";
-import { ClipboardList, Instagram, MapPin, Phone, Store } from "lucide-react";
+import { CATEGORY_MAP } from "@/lib/shop/categories";
+import { ClipboardList, Store } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
@@ -98,6 +97,23 @@ export function ShopCard({ shop, index }) {
             </div>
           )}
 
+          {/* Category Badge */}
+          {(() => {
+            const cat = CATEGORY_MAP[shop.category] || CATEGORY_MAP.other;
+            const CatIcon = cat.icon;
+            return (
+              <div
+                className="absolute top-3 left-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-lg border flex items-center gap-1.5"
+                style={{ borderColor: `${cat.color}40` }}
+              >
+                <CatIcon className="h-3 w-3" style={{ color: cat.color }} />
+                <span className="text-[10px] font-semibold text-[#2C2C2C] dark:text-[#FAF8F3]">
+                  {cat.label}
+                </span>
+              </div>
+            );
+          })()}
+
           {/* Items Count Badge */}
           {shop.items_count > 0 && (
             <div
@@ -133,77 +149,6 @@ export function ShopCard({ shop, index }) {
               {shop.description}
             </p>
           )}
-
-          {/* Info Pills - Modern Badge Style */}
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            {shop.address && (
-              <a
-                href={mapsSearchUrl(shop.address)}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open address in Maps"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors max-w-[min(100%,14rem)]"
-                style={{
-                  backgroundColor:
-                    "color-mix(in srgb, var(--shop-card-accent) 8%, white)",
-                  borderColor:
-                    "color-mix(in srgb, var(--shop-card-accent) 20%, white)",
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <MapPin
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: "var(--shop-card-accent)" }}
-                />
-                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate">
-                  {shop.address}
-                </span>
-              </a>
-            )}
-            {shop.phone && (
-              <div
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border"
-                style={{
-                  backgroundColor:
-                    "color-mix(in srgb, var(--shop-card-accent) 8%, white)",
-                  borderColor:
-                    "color-mix(in srgb, var(--shop-card-accent) 20%, white)",
-                }}
-              >
-                <Phone
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: "var(--shop-card-accent)" }}
-                />
-                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4]">
-                  {shop.phone}
-                </span>
-              </div>
-            )}
-            {shop.instagram_handle && (
-              <a
-                href={instagramProfileUrl(shop.instagram_handle)}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Open Instagram profile"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors max-w-[min(100%,12rem)]"
-                style={{
-                  backgroundColor:
-                    "color-mix(in srgb, var(--shop-card-accent) 8%, white)",
-                  borderColor:
-                    "color-mix(in srgb, var(--shop-card-accent) 20%, white)",
-                }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Instagram
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: "var(--shop-card-accent)" }}
-                />
-                <span className="text-xs font-medium text-[#4A4A4A] dark:text-[#D4D4D4] truncate">
-                  @{shop.instagram_handle}
-                </span>
-              </a>
-            )}
-          </div>
         </div>
       </Card>
     </div>

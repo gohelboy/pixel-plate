@@ -27,6 +27,8 @@ export const shopFormSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, "Must be a valid hex color like #f97316")
     .optional(),
+  category: z.enum(["restaurant", "bakery", "grocery", "health", "fashion", "electronics", "services", "beauty", "home", "sports", "other"]).optional(),
+  theme_name: z.enum(["classic", "minimal", "midnight", "cafe", "neon", "candy", "ocean", "luxury"]).optional(),
   layout_mode: z.enum(["grid", "list", "showcase"]).optional(),
   upi_id: z
     .string()

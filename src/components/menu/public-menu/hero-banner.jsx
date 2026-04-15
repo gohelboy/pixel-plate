@@ -3,12 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 export function PublicMenuHeroBanner({ shopName, bannerUrl, accentColor }) {
-  const fallbackStyle = accentColor
-    ? {
-        background: `linear-gradient(135deg, color-mix(in srgb, ${accentColor} 20%, white) 0%, color-mix(in srgb, ${accentColor} 40%, white) 100%)`,
-      }
-    : undefined;
-
   return (
     <div className="relative h-[300px] sm:h-[400px] w-full overflow-hidden z-10">
       {bannerUrl ? (
@@ -22,11 +16,16 @@ export function PublicMenuHeroBanner({ shopName, bannerUrl, accentColor }) {
         />
       ) : (
         <div
-          className="w-full h-full dark:bg-linear-to-br dark:from-zinc-800 dark:to-zinc-900"
-          style={fallbackStyle}
+          className="w-full h-full"
+          style={{
+            background: `linear-gradient(135deg, var(--hero-fallback-from) 0%, var(--hero-fallback-to) 100%)`,
+          }}
         />
       )}
-      <div className="absolute inset-0 bg-linear-to-t from-[#FAF8F3] dark:from-[#0A0A0A] via-transparent to-transparent opacity-90" />
+      <div
+        className="absolute inset-0"
+        style={{ background: "var(--hero-overlay)" }}
+      />
 
       <Link
         href="/shops"

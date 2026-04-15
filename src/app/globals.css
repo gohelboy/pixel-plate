@@ -121,6 +121,243 @@
   }
 }
 
+/* ═══════════════════════════════════════════════════════
+   Theme Engine — Professional Design Tokens
+   Each preset controls every visual surface end-to-end.
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Classic: warm ivory, soft editorial feel ── */
+[data-theme="classic"] {
+  --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg-color: #FAF8F3;
+  --bg-pattern-opacity: 0.03;
+  --card-bg: rgba(255, 255, 255, 0.88);
+  --card-bg-hover: rgba(255, 255, 255, 1);
+  --card-border: #EAE6DD;
+  --card-border-hover: #D5CFBF;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --text-muted: #9B9B9B;
+  --radius-card: 1rem;
+  --radius-badge: 9999px;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-card-hover: 0 8px 30px rgba(0,0,0,0.10);
+  --surface-glass: rgba(255, 255, 255, 0.80);
+  --surface-glass-border: rgba(255, 255, 255, 0.50);
+  --image-overlay: linear-gradient(to top, var(--bg-color) 0%, transparent 60%);
+  --price-bg: rgba(255, 255, 255, 0.95);
+  --price-text: var(--shop-accent);
+  --search-bg: rgba(255, 255, 255, 0.80);
+  --search-border: rgba(0, 0, 0, 0.06);
+  --search-text: #1A1A1A;
+  --hero-fallback-from: color-mix(in srgb, var(--shop-accent) 12%, #FAF8F3);
+  --hero-fallback-to: color-mix(in srgb, var(--shop-accent) 25%, #FAF8F3);
+  --hero-overlay: linear-gradient(to top, #FAF8F3 0%, transparent 70%);
+}
+
+/* ── Minimal: Swiss-style, invisible UI, content-first ── */
+[data-theme="minimal"] {
+  --font-stack: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --bg-color: #FFFFFF;
+  --bg-pattern-opacity: 0;
+  --card-bg: #FFFFFF;
+  --card-bg-hover: #FAFAFA;
+  --card-border: #E5E5E5;
+  --card-border-hover: #D4D4D4;
+  --text-primary: #0A0A0A;
+  --text-secondary: #737373;
+  --text-muted: #A3A3A3;
+  --radius-card: 2px;
+  --radius-badge: 2px;
+  --shadow-card: none;
+  --shadow-card-hover: 0 1px 2px rgba(0,0,0,0.05);
+  --surface-glass: #FFFFFF;
+  --surface-glass-border: #E5E5E5;
+  --image-overlay: linear-gradient(to top, #FFFFFF 0%, transparent 50%);
+  --price-bg: #0A0A0A;
+  --price-text: #FFFFFF;
+  --search-bg: #FFFFFF;
+  --search-border: #E5E5E5;
+  --search-text: #0A0A0A;
+  --hero-fallback-from: #F5F5F5;
+  --hero-fallback-to: #E5E5E5;
+  --hero-overlay: linear-gradient(to top, #FFFFFF 0%, transparent 60%);
+}
+
+/* ── Midnight: deep space, ambient glow ── */
+[data-theme="midnight"] {
+  --font-stack: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", "Courier New", monospace;
+  --bg-color: #09090F;
+  --bg-pattern-opacity: 0.04;
+  --card-bg: rgba(22, 22, 32, 0.90);
+  --card-bg-hover: rgba(28, 28, 42, 0.95);
+  --card-border: #1E1E2E;
+  --card-border-hover: #2D2D44;
+  --text-primary: #E8E8F0;
+  --text-secondary: #8888A0;
+  --text-muted: #555570;
+  --radius-card: 0.875rem;
+  --radius-badge: 9999px;
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.5);
+  --shadow-card-hover: 0 8px 40px rgba(0,0,0,0.7);
+  --surface-glass: rgba(16, 16, 28, 0.85);
+  --surface-glass-border: rgba(255, 255, 255, 0.06);
+  --image-overlay: linear-gradient(to top, #09090F 0%, transparent 60%);
+  --price-bg: rgba(0, 0, 0, 0.70);
+  --price-text: #FFFFFF;
+  --search-bg: rgba(16, 16, 28, 0.80);
+  --search-border: rgba(255, 255, 255, 0.06);
+  --search-text: #E8E8F0;
+  --hero-fallback-from: #0D0D18;
+  --hero-fallback-to: #151525;
+  --hero-overlay: linear-gradient(to top, #09090F 0%, transparent 70%);
+}
+
+/* ── Cafe: warm espresso, paper textures ── */
+[data-theme="cafe"] {
+  --font-stack: Georgia, "Times New Roman", "Noto Serif", "Palatino Linotype", serif;
+  --bg-color: #F3EAE0;
+  --bg-pattern-opacity: 0.025;
+  --card-bg: #FFFBF5;
+  --card-bg-hover: #FFFFFF;
+  --card-border: #DDD0BE;
+  --card-border-hover: #C8B89E;
+  --text-primary: #2E1E10;
+  --text-secondary: #6B5740;
+  --text-muted: #A09080;
+  --radius-card: 0.625rem;
+  --radius-badge: 9999px;
+  --shadow-card: 0 2px 6px rgba(46,30,16,0.06), 0 1px 2px rgba(46,30,16,0.04);
+  --shadow-card-hover: 0 6px 20px rgba(46,30,16,0.12);
+  --surface-glass: rgba(255, 251, 245, 0.88);
+  --surface-glass-border: #DDD0BE;
+  --image-overlay: linear-gradient(to top, #F3EAE0 0%, transparent 55%);
+  --price-bg: #2E1E10;
+  --price-text: #FFFBF5;
+  --search-bg: rgba(255, 251, 245, 0.85);
+  --search-border: #DDD0BE;
+  --search-text: #2E1E10;
+  --hero-fallback-from: #E8D8C4;
+  --hero-fallback-to: #D4C0A8;
+  --hero-overlay: linear-gradient(to top, #F3EAE0 0%, transparent 60%);
+}
+
+/* ── Neon: pitch black, electric glow borders ── */
+[data-theme="neon"] {
+  --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bg-color: #050505;
+  --bg-pattern-opacity: 0.02;
+  --card-bg: #0D0D0D;
+  --card-bg-hover: #141414;
+  --card-border: color-mix(in srgb, var(--shop-accent) 40%, transparent);
+  --card-border-hover: var(--shop-accent);
+  --text-primary: #F5F5F5;
+  --text-secondary: #999999;
+  --text-muted: #555555;
+  --radius-card: 1rem;
+  --radius-badge: 9999px;
+  --shadow-card: 0 0 1px color-mix(in srgb, var(--shop-accent) 30%, transparent), 0 0 16px color-mix(in srgb, var(--shop-accent) 10%, transparent);
+  --shadow-card-hover: 0 0 2px var(--shop-accent), 0 0 30px color-mix(in srgb, var(--shop-accent) 20%, transparent);
+  --surface-glass: rgba(10, 10, 10, 0.90);
+  --surface-glass-border: color-mix(in srgb, var(--shop-accent) 25%, transparent);
+  --image-overlay: linear-gradient(to top, #050505 0%, transparent 55%);
+  --price-bg: var(--shop-accent);
+  --price-text: #FFFFFF;
+  --search-bg: rgba(10, 10, 10, 0.85);
+  --search-border: color-mix(in srgb, var(--shop-accent) 20%, transparent);
+  --search-text: #F5F5F5;
+  --hero-fallback-from: #0A0A0A;
+  --hero-fallback-to: color-mix(in srgb, var(--shop-accent) 8%, #111111);
+  --hero-overlay: linear-gradient(to top, #050505 0%, transparent 70%);
+}
+
+/* ── Candy: pastel dreamscape, bubbly ── */
+[data-theme="candy"] {
+  --font-stack: "Nunito", "Varela Round", "Quicksand", -apple-system, sans-serif;
+  --bg-color: #FFF5F8;
+  --bg-pattern-opacity: 0.015;
+  --card-bg: #FFFFFF;
+  --card-bg-hover: #FFFAFC;
+  --card-border: #FADCE6;
+  --card-border-hover: #F5C2D4;
+  --text-primary: #3D1233;
+  --text-secondary: #8A5477;
+  --text-muted: #C09AB0;
+  --radius-card: 1.5rem;
+  --radius-badge: 9999px;
+  --shadow-card: 0 4px 14px rgba(200,80,140,0.06);
+  --shadow-card-hover: 0 10px 30px rgba(200,80,140,0.12);
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  --surface-glass-border: #FADCE6;
+  --image-overlay: linear-gradient(to top, #FFF5F8 0%, transparent 55%);
+  --price-bg: #FFFFFF;
+  --price-text: var(--shop-accent);
+  --search-bg: rgba(255, 255, 255, 0.85);
+  --search-border: #FADCE6;
+  --search-text: #3D1233;
+  --hero-fallback-from: #FFE8F0;
+  --hero-fallback-to: #FFDBE5;
+  --hero-overlay: linear-gradient(to top, #FFF5F8 0%, transparent 60%);
+}
+
+/* ── Ocean: tidal blues, breezy coastal ── */
+[data-theme="ocean"] {
+  --font-stack: "Avenir Next", Avenir, "Segoe UI", -apple-system, sans-serif;
+  --bg-color: #EFF6FA;
+  --bg-pattern-opacity: 0.02;
+  --card-bg: rgba(255, 255, 255, 0.92);
+  --card-bg-hover: #FFFFFF;
+  --card-border: #C5DCE8;
+  --card-border-hover: #A0C8DC;
+  --text-primary: #0B2A40;
+  --text-secondary: #3D6880;
+  --text-muted: #7DA0B5;
+  --radius-card: 1rem;
+  --radius-badge: 9999px;
+  --shadow-card: 0 2px 8px rgba(11,42,64,0.05), 0 1px 2px rgba(11,42,64,0.03);
+  --shadow-card-hover: 0 8px 28px rgba(11,42,64,0.10);
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  --surface-glass-border: #C5DCE8;
+  --image-overlay: linear-gradient(to top, #EFF6FA 0%, transparent 55%);
+  --price-bg: #0B2A40;
+  --price-text: #FFFFFF;
+  --search-bg: rgba(255, 255, 255, 0.85);
+  --search-border: #C5DCE8;
+  --search-text: #0B2A40;
+  --hero-fallback-from: #D5EAF4;
+  --hero-fallback-to: #B8D8E8;
+  --hero-overlay: linear-gradient(to top, #EFF6FA 0%, transparent 65%);
+}
+
+/* ── Luxury: obsidian & champagne gold ── */
+[data-theme="luxury"] {
+  --font-stack: "Didot", "Bodoni MT", "Noto Serif Display", "Times New Roman", serif;
+  --bg-color: #080808;
+  --bg-pattern-opacity: 0;
+  --card-bg: #111111;
+  --card-bg-hover: #161616;
+  --card-border: #2A2520;
+  --card-border-hover: #C9A84C;
+  --text-primary: #F0EBE0;
+  --text-secondary: #A09880;
+  --text-muted: #605840;
+  --radius-card: 3px;
+  --radius-badge: 3px;
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.40);
+  --shadow-card-hover: 0 8px 32px rgba(0,0,0,0.60);
+  --surface-glass: rgba(14, 14, 14, 0.92);
+  --surface-glass-border: #2A2520;
+  --image-overlay: linear-gradient(to top, #080808 0%, transparent 50%);
+  --price-bg: #C9A84C;
+  --price-text: #080808;
+  --search-bg: rgba(14, 14, 14, 0.90);
+  --search-border: #2A2520;
+  --search-text: #F0EBE0;
+  --hero-fallback-from: #0E0E0E;
+  --hero-fallback-to: #1A1510;
+  --hero-overlay: linear-gradient(to top, #080808 0%, transparent 60%);
+}
+
 /* Performance optimizations */
 @layer utilities {
   /* Smooth scrolling */
