@@ -4,20 +4,24 @@ import { buildUpiPayUrl } from "@/lib/upi";
 import { Card } from "@/components/ui/card";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { formatPrice } from "@/lib/currency";
-import { Loader2, ClipboardList } from "lucide-react";
+import { Loader2, ClipboardList, Heart } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
 const itemPayButtonClass =
   "mt-4 inline-flex w-full items-center justify-center rounded-full border px-3 py-2 text-sm font-semibold transition-colors hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-950 bg-[color-mix(in_srgb,var(--shop-accent)_10%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border-[color-mix(in_srgb,var(--shop-accent)_30%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_30%,#27272a)]";
+const wishlistButtonClass =
+  "absolute top-3 right-3 z-10 inline-flex size-10 items-center justify-center rounded-full border bg-white/95 text-zinc-500 shadow-lg backdrop-blur-sm transition-colors hover:text-[var(--shop-accent)] outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-white/10 dark:bg-zinc-900/95 dark:text-zinc-300 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-950";
 
 export function MenuItemCard({
   item,
   index,
   currency,
   paymentConfig,
+  isWishlisted = false,
   onItemClick,
   onItemPayClick,
+  onToggleWishlist,
 }) {
   const [ref, isVisible] = useIntersectionObserver();
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -41,6 +45,11 @@ export function MenuItemCard({
   const handleItemPayClick = (event) => {
     event.stopPropagation();
     onItemPayClick?.(item);
+  };
+
+  const handleWishlistClick = (event) => {
+    event.stopPropagation();
+    onToggleWishlist?.(item);
   };
 
   return (
@@ -83,8 +92,31 @@ export function MenuItemCard({
               />
             </div>
           )}
+          <button
+            type="button"
+            aria-label={isWishlisted ? `Remove ${item.name} from saved items` : `Save ${item.name}`}
+            aria-pressed={isWishlisted}
+            title={isWishlisted ? "Remove from saved items" : "Save item"}
+            onClick={handleWishlistClick}
+            className={wishlistButtonClass}
+            style={
+              isWishlisted
+                ? {
+                    color: "var(--shop-accent)",
+                    borderColor:
+                      "color-mix(in srgb, var(--shop-accent) 30%, white)",
+                  }
+                : undefined
+            }
+          >
+            <Heart
+              className="size-4"
+              fill={isWishlisted ? "currentColor" : "none"}
+              aria-hidden="true"
+            />
+          </button>
           {item.price && (
-            <div className="absolute top-3 right-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg">
+            <div className="absolute top-3 left-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-lg">
               <span className="text-lg font-bold text-orange-600 dark:text-orange-500">
                 {formatPrice(item.price, currency)}
               </span>

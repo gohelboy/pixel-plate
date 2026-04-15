@@ -5,6 +5,7 @@ export function PublicMenuSearchBar({
   onSearchChange,
   onClear,
   filteredCount,
+  action,
 }) {
   return (
     <div className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-lg rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 shadow-lg p-2 flex items-center gap-2 max-w-4xl mx-auto ">
@@ -43,6 +44,7 @@ export function PublicMenuSearchBar({
           </button>
         ) : null}
       </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
       <div className="hidden sm:flex items-center gap-3 px-4 text-sm font-medium text-zinc-500 border-l border-zinc-200 dark:border-zinc-700 min-h-10">
         <span>
           {filteredCount} {filteredCount === 1 ? "Item" : "Items"}

@@ -1,8 +1,11 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { useLocalWishlist } from "@/hooks/use-local-wishlist";
 import { usePublicMenuData } from "@/hooks/use-public-menu-data";
 import { trackCatalogEvent } from "@/lib/analytics/public-catalog-client";
 import { filterMenuItemsByQuery } from "@/lib/menu/filter-menu-items";
+import { Heart, List } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatedSection } from "./public-menu/animated-section";
@@ -18,8 +21,10 @@ import { PublicMenuShopInfoCard } from "./public-menu/shop-info-card";
 export function PublicMenuView({ slug }) {
   const { shop, menuItems, loading, error } = usePublicMenuData(slug);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
   const searchParams = useSearchParams();
   const lastTrackedSearchRef = useRef("");
+  const menuItemIds = useMemo(() => menuItems.map((item) => item.id), [menuItems]);
 
   const filteredItems = useMemo(
     () => filterMenuItemsByQuery(menuItems, searchQuery),
@@ -43,6 +48,18 @@ export function PublicMenuView({ slug }) {
     }),
     [shop?.currency, shop?.name, shop?.upi_id],
   );
+  const { savedIds, savedCount, isSaved, toggleSaved } = useLocalWishlist(
+    shop?.id,
+    menuItemIds,
+  );
+  const savedIdSet = useMemo(() => new Set(savedIds), [savedIds]);
+  const visibleItems = useMemo(() => {
+    if (!showSavedOnly) {
+      return filteredItems;
+    }
+
+    return filteredItems.filter((item) => savedIdSet.has(item.id));
+  }, [filteredItems, savedIdSet, showSavedOnly]);
 
   const trackShopEvent = useCallback(
     ({ eventType, menuItemId = null, metadata = {} }) => {
@@ -133,6 +150,10 @@ export function PublicMenuView({ slug }) {
     trackShopEvent,
   ]);
 
+  useEffect(() => {
+    setShowSavedOnly(false);
+  }, [shop?.id]);
+
   if (loading) {
     return <PublicMenuLoadingView />;
   }
@@ -169,7 +190,33 @@ export function PublicMenuView({ slug }) {
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 onClear={() => setSearchQuery("")}
-                filteredCount={filteredItems.length}
+                filteredCount={visibleItems.length}
+                action={
+                  <Button
+                    type="button"
+                    variant={showSavedOnly ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setShowSavedOnly((current) => !current)}
+                    className="rounded-xl"
+                    style={
+                      showSavedOnly
+                        ? { backgroundColor: "var(--shop-accent)", color: "#fff" }
+                        : { color: "var(--shop-accent)" }
+                    }
+                  >
+                    {showSavedOnly ? (
+                      <>
+                        <List className="size-4" />
+                        All
+                      </>
+                    ) : (
+                      <>
+                        <Heart className="size-4" />
+                        Saved ({savedCount})
+                      </>
+                    )}
+                  </Button>
+                }
               />
             </div>
           ) : null}
@@ -177,12 +224,15 @@ export function PublicMenuView({ slug }) {
           <div className="max-w-4xl md:max-w-7xl mx-auto mt-8">
             <PublicMenuItemsSection
               menuItems={menuItems}
-              filteredItems={filteredItems}
+              filteredItems={visibleItems}
               searchQuery={searchQuery}
               onClearSearch={() => setSearchQuery("")}
               currency={shop.currency}
               paymentConfig={itemPaymentConfig}
               layoutMode={layoutMode}
+              isWishlistView={showSavedOnly}
+              savedCount={savedCount}
+              isWishlisted={isSaved}
               onItemClick={(item, index) =>
                 trackShopEvent({
                   eventType: "item_click",
@@ -204,6 +254,8 @@ export function PublicMenuView({ slug }) {
                   },
                 })
               }
+              onToggleWishlist={(item) => toggleSaved(item.id)}
+              onShowAllItems={() => setShowSavedOnly(false)}
             />
           </div>
         </div>
