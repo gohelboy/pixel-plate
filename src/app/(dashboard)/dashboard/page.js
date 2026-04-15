@@ -1,9 +1,14 @@
 import {
   ArrowRight,
+  BarChart3,
+  ContactRound,
+  Eye,
   ExternalLink,
   Globe,
+  MousePointerClick,
   Plus,
   QrCode,
+  Search,
   Settings,
   Store,
   Upload,
@@ -32,8 +37,38 @@ export default async function DashboardPage() {
     .eq("owner_id", user.id)
     .single();
 
-  const appUrl = typeof window !== "undefined" ? window.location.origin : "";
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || "https://digithela.vercel.app"
+  ).replace(/\/$/, "");
   const publicMenuUrl = shop ? `${appUrl}/menu/${shop.slug}` : "";
+
+  let analytics = {
+    catalog_views: 0,
+    qr_visits: 0,
+    item_clicks: 0,
+    searches: 0,
+    contact_clicks: 0,
+    phone_clicks: 0,
+    map_clicks: 0,
+    instagram_clicks: 0,
+    upi_clicks: 0,
+  };
+
+  if (shop) {
+    const { data, error } = await supabase.rpc("get_shop_analytics_summary", {
+      p_shop_id: shop.id,
+      p_days: 7,
+    });
+
+    if (error) {
+      console.error("Failed to load analytics summary:", error);
+    } else {
+      analytics = {
+        ...analytics,
+        ...(Array.isArray(data) ? (data[0] ?? {}) : (data ?? {})),
+      };
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -75,7 +110,7 @@ export default async function DashboardPage() {
       {!shop ? (
         /* Empty State for New Users */
         <Card className="relative overflow-hidden bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <div className="absolute top-0 right-0 p-16 bg-gradient-to-bl from-orange-100/50 to-transparent dark:from-orange-900/20 rounded-bl-full opacity-50 pointer-events-none" />
+          <div className="absolute top-0 right-0 p-16 bg-linear-to-bl from-orange-100/50 to-transparent dark:from-orange-900/20 rounded-bl-full opacity-50 pointer-events-none" />
           <div className="p-8 sm:p-12 text-center max-w-lg mx-auto relative z-10">
             <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-orange-50 dark:bg-orange-900/20 flex items-center justify-center">
               <Store className="h-8 w-8 text-orange-600 dark:text-orange-500" />
@@ -140,12 +175,77 @@ export default async function DashboardPage() {
                 />
               </div>
             </section>
+
+            <section className="mt-8">
+              <Card className="p-6 bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 shadow-sm">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="inline-flex items-center gap-2 rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                      <BarChart3 className="h-3.5 w-3.5" />
+                      Last 7 days
+                    </div>
+                    <h3 className="mt-3 text-lg font-semibold text-zinc-900 dark:text-white">
+                      Customer activity
+                    </h3>
+                    <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                      Track how customers discover and interact with your public
+                      catalog.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-3">
+                  <AnalyticsStat
+                    icon={Eye}
+                    label="Catalog views"
+                    value={analytics.catalog_views}
+                  />
+                  <AnalyticsStat
+                    icon={QrCode}
+                    label="QR visits"
+                    value={analytics.qr_visits}
+                  />
+                  <AnalyticsStat
+                    icon={MousePointerClick}
+                    label="Item taps"
+                    value={analytics.item_clicks}
+                  />
+                  <AnalyticsStat
+                    icon={Search}
+                    label="Searches"
+                    value={analytics.searches}
+                  />
+                  <AnalyticsStat
+                    icon={ContactRound}
+                    label="Contact taps"
+                    value={analytics.contact_clicks}
+                  />
+                  <AnalyticsStat
+                    icon={Globe}
+                    label="UPI taps"
+                    value={analytics.upi_clicks}
+                  />
+                </div>
+
+                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <MiniBreakdown
+                    label="Phone"
+                    value={analytics.phone_clicks}
+                  />
+                  <MiniBreakdown label="Maps" value={analytics.map_clicks} />
+                  <MiniBreakdown
+                    label="Instagram"
+                    value={analytics.instagram_clicks}
+                  />
+                </div>
+              </Card>
+            </section>
           </div>
 
           {/* Sidebar/Secondary Column */}
           <div className="space-y-6">
             {/* Live Status Card */}
-            <Card className="p-6 bg-gradient-to-br from-zinc-900 to-zinc-800 text-white border-none shadow-lg relative overflow-hidden">
+            <Card className="p-6 bg-linear-to-br from-zinc-900 to-zinc-800 text-white border-none shadow-lg relative overflow-hidden">
               <div className="absolute top-0 right-0 p-12 bg-white/5 rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none" />
               <div className="relative z-10">
                 <div className="flex items-center gap-2 mb-4">
@@ -218,5 +318,30 @@ function ActionCard({ href, icon: Icon, title, description, color }) {
         </p>
       </Card>
     </Link>
+  );
+}
+
+function AnalyticsStat({ icon: Icon, label, value }) {
+  return (
+    <div className="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
+      <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+        <Icon className="h-4 w-4" />
+        <span className="text-sm font-medium">{label}</span>
+      </div>
+      <div className="mt-3 text-2xl font-bold text-zinc-900 dark:text-white">
+        {value ?? 0}
+      </div>
+    </div>
+  );
+}
+
+function MiniBreakdown({ label, value }) {
+  return (
+    <div className="rounded-xl border border-dashed border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800">
+      <span className="text-zinc-500 dark:text-zinc-400">{label}</span>
+      <div className="mt-1 text-lg font-semibold text-zinc-900 dark:text-white">
+        {value ?? 0}
+      </div>
+    </div>
   );
 }

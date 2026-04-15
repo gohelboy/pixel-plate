@@ -29,7 +29,7 @@ export async function GET(request, { params }) {
     }
 
     const appUrl = getOriginFromRequest(request);
-    const menuUrl = `${appUrl}/menu/${shop.slug}`;
+    const menuUrl = `${appUrl}/menu/${shop.slug}?ref=qr`;
 
     const { dataUrl, svg } = await generateQrPayload(menuUrl);
 

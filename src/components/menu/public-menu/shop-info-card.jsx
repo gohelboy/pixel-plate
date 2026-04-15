@@ -12,7 +12,7 @@ import {
 import Image from "next/image";
 import { useState } from "react";
 
-export function PublicMenuShopInfoCard({ shop }) {
+export function PublicMenuShopInfoCard({ shop, onTrackEvent }) {
   const [isUpiOpen, setIsUpiOpen] = useState(false);
   const hasPaymentInfo = Boolean(shop.upi_qr_url || shop.upi_id);
   const upiPayLink = shop.upi_id
@@ -21,6 +21,19 @@ export function PublicMenuShopInfoCard({ shop }) {
   const description =
     shop.description ||
     "Welcome to our digital catalog. Browse items and details below.";
+
+  const toggleUpi = (placement) => {
+    setIsUpiOpen((current) => {
+      const next = !current;
+      if (next) {
+        onTrackEvent?.({
+          eventType: "upi_expand",
+          metadata: { placement },
+        });
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="relative bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl p-4 sm:p-8 border border-white/20 dark:border-zinc-700/30 shadow-2xl max-w-4xl mx-auto mb-4 sm:mb-8">
@@ -55,7 +68,7 @@ export function PublicMenuShopInfoCard({ shop }) {
             {hasPaymentInfo && (
               <button
                 type="button"
-                onClick={() => setIsUpiOpen((v) => !v)}
+                onClick={() => toggleUpi("desktop_header")}
                 aria-label={
                   isUpiOpen ? "Collapse UPI QR code" : "Expand UPI QR code"
                 }
@@ -80,6 +93,11 @@ export function PublicMenuShopInfoCard({ shop }) {
             {shop.address && (
               <a
                 href={mapsSearchUrl(shop.address)}
+                onClick={() =>
+                  onTrackEvent?.({
+                    eventType: "contact_maps_click",
+                    metadata: { placement: "desktop" },
+                  })}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open address in Maps"
@@ -93,6 +111,11 @@ export function PublicMenuShopInfoCard({ shop }) {
             {shop.phone && (
               <a
                 href={`tel:${shop.phone}`}
+                onClick={() =>
+                  onTrackEvent?.({
+                    eventType: "contact_phone_click",
+                    metadata: { placement: "desktop" },
+                  })}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
               >
                 <Phone className="h-4 w-4" />
@@ -102,6 +125,11 @@ export function PublicMenuShopInfoCard({ shop }) {
             {shop.instagram_handle && (
               <a
                 href={instagramProfileUrl(shop.instagram_handle)}
+                onClick={() =>
+                  onTrackEvent?.({
+                    eventType: "contact_instagram_click",
+                    metadata: { placement: "desktop" },
+                  })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-sm hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] dark:hover:bg-[color-mix(in_srgb,var(--shop-accent)_25%,#18181b)] transition-colors"
@@ -120,6 +148,11 @@ export function PublicMenuShopInfoCard({ shop }) {
         {shop.phone && (
           <a
             href={`tel:${shop.phone}`}
+            onClick={() =>
+              onTrackEvent?.({
+                eventType: "contact_phone_click",
+                metadata: { placement: "mobile" },
+              })}
             className="w-full size-8 flex items-center justify-center  gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
             style={{ color: "var(--shop-accent)" }}
           >
@@ -130,6 +163,11 @@ export function PublicMenuShopInfoCard({ shop }) {
         {shop.address && (
           <a
             href={mapsSearchUrl(shop.address)}
+            onClick={() =>
+              onTrackEvent?.({
+                eventType: "contact_maps_click",
+                metadata: { placement: "mobile" },
+              })}
             target="_blank"
             rel="noopener noreferrer"
             title="Open address in Maps"
@@ -143,6 +181,11 @@ export function PublicMenuShopInfoCard({ shop }) {
         {shop.instagram_handle && (
           <a
             href={instagramProfileUrl(shop.instagram_handle)}
+            onClick={() =>
+              onTrackEvent?.({
+                eventType: "contact_instagram_click",
+                metadata: { placement: "mobile" },
+              })}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full size-8 flex items-center justify-center  gap-1.5 px-2.5 py-1 rounded-full bg-[color-mix(in_srgb,var(--shop-accent)_8%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border border-[color-mix(in_srgb,var(--shop-accent)_25%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_25%,#27272a)] text-xs max-w-full min-w-0 hover:bg-[color-mix(in_srgb,var(--shop-accent)_15%,white)] transition-colors"
@@ -155,7 +198,7 @@ export function PublicMenuShopInfoCard({ shop }) {
         {hasPaymentInfo && (
           <button
             type="button"
-            onClick={() => setIsUpiOpen((v) => !v)}
+            onClick={() => toggleUpi("mobile_header")}
             aria-label={
               isUpiOpen ? "Collapse UPI QR code" : "Expand UPI QR code"
             }
@@ -229,6 +272,14 @@ export function PublicMenuShopInfoCard({ shop }) {
                       {upiPayLink ? (
                         <a
                           href={upiPayLink}
+                          onClick={() =>
+                            onTrackEvent?.({
+                              eventType: "upi_pay_click",
+                              metadata: {
+                                placement: "upi_panel",
+                                target: "upi_id",
+                              },
+                            })}
                           className="font-semibold underline underline-offset-2"
                           style={{ color: "var(--shop-accent)" }}
                         >
@@ -241,6 +292,14 @@ export function PublicMenuShopInfoCard({ shop }) {
                     {upiPayLink && (
                       <a
                         href={upiPayLink}
+                        onClick={() =>
+                          onTrackEvent?.({
+                            eventType: "upi_pay_click",
+                            metadata: {
+                              placement: "upi_panel",
+                              target: "button",
+                            },
+                          })}
                         className="inline-flex w-fit items-center justify-center rounded-full px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:opacity-90"
                         style={{ backgroundColor: "var(--shop-accent)" }}
                       >

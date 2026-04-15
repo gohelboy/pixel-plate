@@ -18,6 +18,7 @@ export function PublicMenuItemsSection({
   onClearSearch,
   currency,
   layoutMode = "grid",
+  onItemClick,
 }) {
   if (menuItems.length === 0) {
     return (
@@ -43,6 +44,7 @@ export function PublicMenuItemsSection({
             item={item}
             index={index}
             currency={currency}
+            onItemClick={onItemClick}
           />
         ))}
       </div>

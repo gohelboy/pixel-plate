@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { usePublicMenuData } from "@/hooks/use-public-menu-data";
+import { trackCatalogEvent } from "@/lib/analytics/public-catalog-client";
 import { filterMenuItemsByQuery } from "@/lib/menu/filter-menu-items";
-
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatedSection } from "./public-menu/animated-section";
 import { PublicMenuBrandFooter } from "./public-menu/brand-footer";
 import { PublicMenuHeroBanner } from "./public-menu/hero-banner";
@@ -17,11 +18,112 @@ import { PublicMenuShopInfoCard } from "./public-menu/shop-info-card";
 export function PublicMenuView({ slug }) {
   const { shop, menuItems, loading, error } = usePublicMenuData(slug);
   const [searchQuery, setSearchQuery] = useState("");
+  const searchParams = useSearchParams();
+  const lastTrackedSearchRef = useRef("");
 
   const filteredItems = useMemo(
     () => filterMenuItemsByQuery(menuItems, searchQuery),
     [menuItems, searchQuery],
   );
+
+  const trafficSource = useMemo(() => {
+    const ref = searchParams.get("ref");
+    if (ref === "qr") return "qr";
+    if (ref === "share") return "share";
+    return "direct";
+  }, [searchParams]);
+  const accentColor = shop?.theme_color || "#f97316";
+  const layoutMode = shop?.layout_mode || "grid";
+  const normalizedSearchQuery = searchQuery.trim().replace(/\s+/g, " ");
+
+  const trackShopEvent = useCallback(
+    ({ eventType, menuItemId = null, metadata = {} }) => {
+      if (!shop?.id) {
+        return;
+      }
+
+      trackCatalogEvent({
+        shopId: shop.id,
+        eventType,
+        source: trafficSource,
+        menuItemId,
+        metadata: {
+          slug: shop.slug,
+          ...metadata,
+        },
+      });
+    },
+    [shop?.id, shop?.slug, trafficSource],
+  );
+
+  useEffect(() => {
+    if (!shop?.id) {
+      return;
+    }
+
+    const key = `digithela.catalog.view.${shop.id}.${trafficSource}`;
+
+    try {
+      if (window.sessionStorage.getItem(key)) {
+        return;
+      }
+
+      window.sessionStorage.setItem(key, "1");
+    } catch {
+      // If sessionStorage is unavailable, still attempt the event below.
+    }
+
+    trackShopEvent({
+      eventType: "catalog_view",
+      metadata: {
+        layout_mode: layoutMode,
+      },
+    });
+  }, [shop?.id, trafficSource, layoutMode, trackShopEvent]);
+
+  useEffect(() => {
+    if (!shop?.id) {
+      return;
+    }
+
+    if (normalizedSearchQuery.length < 2) {
+      lastTrackedSearchRef.current = "";
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      const fingerprint = [
+        shop.id,
+        trafficSource,
+        normalizedSearchQuery.toLowerCase(),
+        filteredItems.length,
+      ].join(":");
+
+      if (lastTrackedSearchRef.current === fingerprint) {
+        return;
+      }
+
+      lastTrackedSearchRef.current = fingerprint;
+
+      trackShopEvent({
+        eventType: "search_used",
+        metadata: {
+          query: normalizedSearchQuery,
+          result_count: filteredItems.length,
+          total_count: menuItems.length,
+        },
+      });
+    }, 600);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [
+    shop?.id,
+    trafficSource,
+    normalizedSearchQuery,
+    filteredItems.length,
+    menuItems.length,
+    trackShopEvent,
+  ]);
 
   if (loading) {
     return <PublicMenuLoadingView />;
@@ -30,9 +132,6 @@ export function PublicMenuView({ slug }) {
   if (error || !shop) {
     return <PublicMenuNotFoundView message={error} />;
   }
-
-  const accentColor = shop.theme_color || "#f97316";
-  const layoutMode = shop.layout_mode || "grid";
 
   return (
     <div
@@ -50,7 +149,7 @@ export function PublicMenuView({ slug }) {
       <div className="relative z-20 -mt-32 sm:-mt-40 pt-4">
         <div className="container mx-auto px-4">
           <AnimatedSection delay={0}>
-            <PublicMenuShopInfoCard shop={shop} />
+            <PublicMenuShopInfoCard shop={shop} onTrackEvent={trackShopEvent} />
           </AnimatedSection>
         </div>
 
@@ -75,6 +174,17 @@ export function PublicMenuView({ slug }) {
               onClearSearch={() => setSearchQuery("")}
               currency={shop.currency}
               layoutMode={layoutMode}
+              onItemClick={(item, index) =>
+                trackShopEvent({
+                  eventType: "item_click",
+                  menuItemId: item.id,
+                  metadata: {
+                    item_name: item.name,
+                    position: index + 1,
+                    layout_mode: layoutMode,
+                  },
+                })
+              }
             />
           </div>
         </div>
