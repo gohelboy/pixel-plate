@@ -28,6 +28,7 @@
 
 - Keep new feature slices small and validate user appetite early. If the user rejects a feature direction, remove it cleanly from UI, validation, analytics, and schema instead of leaving partial traces behind.
 - Match the requested UI simplicity. If the user wants a direct inline action, avoid introducing an extra component abstraction unless it clearly solves a real reuse or maintenance problem.
+- For mobile Web Share flows, do not over-gate `navigator.share()` behind `navigator.canShare()` for simple text/url payloads. Prefer trying native share first when available, then fall back to copy only on actual failure.
 
 ## Migration Constraint Tightening
 

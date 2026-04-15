@@ -191,16 +191,19 @@ export function PublicMenuShopInfoCard({ shop, onTrackEvent }) {
       url,
     };
 
+    if (!navigator.share) {
+      try {
+        await copyShareLink(url);
+      } catch (copyError) {
+        console.error("Copy fallback failed:", copyError);
+        toast.error("Failed to share catalog");
+      }
+      return;
+    }
+
     try {
       setIsSharing(true);
-      if (
-        navigator.share &&
-        (!navigator.canShare || navigator.canShare(shareData))
-      ) {
-        await navigator.share(shareData);
-      } else {
-        await copyShareLink(url);
-      }
+      await navigator.share(shareData);
     } catch (error) {
       if (error?.name === "AbortError") {
         return;
