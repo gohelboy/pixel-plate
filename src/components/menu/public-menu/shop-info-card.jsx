@@ -1,6 +1,7 @@
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { instagramProfileUrl } from "@/lib/instagram";
 import { mapsSearchUrl } from "@/lib/maps-links";
+import { buildUpiPayUrl } from "@/lib/upi";
 import { cn } from "@/lib/utils";
 import {
   ChevronDown,
@@ -109,9 +110,10 @@ export function PublicMenuShopInfoCard({ shop, onTrackEvent }) {
   const [isUpiOpen, setIsUpiOpen] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const hasPaymentInfo = Boolean(shop.upi_qr_url || shop.upi_id);
-  const upiPayLink = shop.upi_id
-    ? `upi://pay?pa=${encodeURIComponent(shop.upi_id)}&pn=${encodeURIComponent(shop.name)}`
-    : null;
+  const upiPayLink = buildUpiPayUrl({
+    upiId: shop.upi_id,
+    payeeName: shop.name,
+  });
   const description =
     shop.description ||
     "Welcome to our digital catalog. Browse items and details below.";

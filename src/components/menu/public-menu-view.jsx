@@ -35,6 +35,14 @@ export function PublicMenuView({ slug }) {
   const accentColor = shop?.theme_color || "#f97316";
   const layoutMode = shop?.layout_mode || "grid";
   const normalizedSearchQuery = searchQuery.trim().replace(/\s+/g, " ");
+  const itemPaymentConfig = useMemo(
+    () => ({
+      upiId: shop?.upi_id || "",
+      payeeName: shop?.name || "",
+      currency: shop?.currency || "",
+    }),
+    [shop?.currency, shop?.name, shop?.upi_id],
+  );
 
   const trackShopEvent = useCallback(
     ({ eventType, menuItemId = null, metadata = {} }) => {
@@ -173,6 +181,7 @@ export function PublicMenuView({ slug }) {
               searchQuery={searchQuery}
               onClearSearch={() => setSearchQuery("")}
               currency={shop.currency}
+              paymentConfig={itemPaymentConfig}
               layoutMode={layoutMode}
               onItemClick={(item, index) =>
                 trackShopEvent({
@@ -182,6 +191,16 @@ export function PublicMenuView({ slug }) {
                     item_name: item.name,
                     position: index + 1,
                     layout_mode: layoutMode,
+                  },
+                })
+              }
+              onItemPayClick={(item) =>
+                trackShopEvent({
+                  eventType: "upi_pay_click",
+                  menuItemId: item.id,
+                  metadata: {
+                    placement: "item_card",
+                    target: "button",
                   },
                 })
               }

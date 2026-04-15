@@ -1,5 +1,6 @@
 "use client";
 
+import { buildUpiPayUrl } from "@/lib/upi";
 import { Card } from "@/components/ui/card";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { formatPrice } from "@/lib/currency";
@@ -7,10 +8,40 @@ import { Loader2, ClipboardList } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
-export function MenuItemCard({ item, index, currency, onItemClick }) {
+const itemPayButtonClass =
+  "mt-4 inline-flex w-full items-center justify-center rounded-full border px-3 py-2 text-sm font-semibold transition-colors hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-zinc-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-950 bg-[color-mix(in_srgb,var(--shop-accent)_10%,white)] dark:bg-[color-mix(in_srgb,var(--shop-accent)_15%,#18181b)] border-[color-mix(in_srgb,var(--shop-accent)_30%,white)] dark:border-[color-mix(in_srgb,var(--shop-accent)_30%,#27272a)]";
+
+export function MenuItemCard({
+  item,
+  index,
+  currency,
+  paymentConfig,
+  onItemClick,
+  onItemPayClick,
+}) {
   const [ref, isVisible] = useIntersectionObserver();
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const numericPrice = Number(item.price);
+  const canShowItemPayCta =
+    Boolean(paymentConfig?.upiId) &&
+    paymentConfig?.currency === "INR" &&
+    Number.isFinite(numericPrice) &&
+    numericPrice > 0;
+  const itemUpiPayLink = canShowItemPayCta
+    ? buildUpiPayUrl({
+        upiId: paymentConfig.upiId,
+        payeeName: paymentConfig.payeeName,
+        amount: numericPrice,
+        currency: "INR",
+        note: `Payment for ${item.name}`,
+      })
+    : null;
+
+  const handleItemPayClick = (event) => {
+    event.stopPropagation();
+    onItemPayClick?.(item);
+  };
 
   return (
     <div
@@ -69,6 +100,16 @@ export function MenuItemCard({ item, index, currency, onItemClick }) {
               {item.description}
             </p>
           )}
+          {itemUpiPayLink ? (
+            <a
+              href={itemUpiPayLink}
+              onClick={handleItemPayClick}
+              className={itemPayButtonClass}
+              style={{ color: "var(--shop-accent)" }}
+            >
+              Pay via UPI
+            </a>
+          ) : null}
         </div>
       </Card>
     </div>
